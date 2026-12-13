@@ -21,11 +21,9 @@ the libraries). It opens the mode used last; `Honkai Creator.bat --video`, `--cu
 Builds **intro + content clips + outro** with music, cutting each clip by rules picked from its file name and its preset (SUPERSTRING, MEMORIAL, STARWARD, ANOMALY).
 
 ## Use
-- Classic window: `Honkai Creator.bat --classic` → **Open recording folder…** → check the cuts in the lists → **▶ Render video**.
+- In the app: **Recordings** → **Make project** → **Clips** → **Music** → **Render** (the pages below).
 - Folder import: `intro*` → Intro, `outro*` → Outro, other videos (MKV, MP4…) → Content in name order, WAV/MP3 → Music. The preset comes from the folder name. Output: `<preset>.mp4` in the Windows Videos folder (its `.txt` next to it), overwritten without asking.
-- You can also add, remove and reorder files by hand, and save or load projects (`.vmproj`).
-- Click a list's title (▾ Intro, ▾ Content…) to fold it: it shrinks to its title and the open lists take its room (in the top row,
-  its width too). Open lists share the height by how many files they hold. Folded lists stay folded next time.
+- You can also add, remove and reorder files by hand on the Clips page; the project is saved as a `.vmproj`.
 - Without the window: `.venv\Scripts\python main.py <folder> [--preset ANOMALY] [-o out.mp4] [--dry-run]`
 
 ## 🎬 Recordings (sorts the recorder's clips)
@@ -47,7 +45,7 @@ Open it from the recorder's tray (**Open Recordings**, or double-click its icon)
   - The **card** is found by score in the Template Generator's output folder (its fight lines `WoP ► Alien Guard: Supplement ► 47904`). A score that matches the card is confirmed.
 - Each team/fight gets its **best take**: highest score, then the newest. Other takes are the small pictures under it: click one to use it, double-click any picture to watch it.
 - **Make project** writes `<PRESET>\<card name>.vmproj` (intro, outro, music and settings from that preset's `<PRESET>.vmproj`, the card picture, the clips in order Team 1, fight 1, Team 2…) and opens it in Video Maker. You only pick the music there.
-- `main.py --identify FILE…` prints the same reading without the window; `main.py --open project.vmproj` opens a project in the main window.
+- `main.py --identify FILE…` prints the same reading without the window.
 - **SUPERSTRING**: recognised by its HUD (`Exalted: Nirvana`, `Bonus Pts`); its value is the **Bonus Pts** read just before the results screen (782), the results' Score (3782) is kept aside. Size check: Memorial Arena scores have 5 digits, SUPERSTRING Bonus Pts 3; a reading of another size is dropped as a misread.
 - **Star Rail** (STARWARD / ANOMALY): recognised by its HUD (`Your Turn`, `TOTAL DAMAGE`, `Cycles Used`…). The boss/Knight name above its bar is read (`Banacademic`, `Asat Pramad`), and Pure Fiction's `Points`. Anomaly's cycle count isn't read (one stylised digit). Tested on clips cut from finished videos, not yet on raw recordings.
 
@@ -192,10 +190,10 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
 - The Template Generator's folder is taken from `card_folder` (its parent), or `template_generator_dir` in `user_settings.json`.
 
 ### 🎞 Clips step (in the same window)
-**Make project** now opens the **Clips** page instead of Video Maker's old window. It shows the video in play order: a bar of the
+**Make project** opens the **Clips** page. It shows the video in play order: a bar of the
 whole video (each clip as long as it lasts in it), then Intro, Card, Content, Character cards and Outro, each clip with its picture, its
 rule and the part kept (bar over the full clip, kept seconds). **Add** (per section), **▲ ▼** to reorder, **✕** to take a clip out of
-the project (the file stays), double-click to watch, click a section's title to fold it (shared with the old window). Every change is
+the project (the file stays), double-click to watch, click a section's title to fold it. Every change is
 saved in the project file at once. The ✎ round button opens the preset's **cut rules** in a sheet over the page (name, part, file name, start, end, length, speed,
 volume, mute; ▲ ▼ to reorder, ✕, + Add). **Save** checks them and writes rules.json (the hand-written original is kept once as
 `rules.json.bak`). On the Music page, ✎ opens the **music rules** (each track's parts: plays during / from / for) and the preset's
@@ -215,7 +213,7 @@ really plays (as the render does it: in order, "2×" repeats, "fill" shares the 
 is a loop, "silent" means the music ends before that part). **Pick…** opens the music picker over the page (your library on the left: search, ▶ to listen, click a track to add it,
 Enter adds the first match, **Choose folder…**; the playlist on the right: ▶ ▲ ▼ ✕ and the 1×/2×/3×/4×/fill chip, with a check of
 the picked music against the content's length; **Use this playlist** or **Cancel** / Esc), **Add** a file; per track
-**▲ ▼ ✕** and the chip that cycles *as the rule says → 2× → 3× → 4× → fill*. The playlist is remembered per preset, like in the old window.
+**▲ ▼ ✕** and the chip that cycles *as the rule says → 2× → 3× → 4× → fill*. The playlist is remembered per preset.
 On the right, the sound settings (volume, plays during, loop, fades, ducking, loudness): type a value and press Enter, or click a
 switch / the ‹ › arrows. Everything is saved in the project at once. **Next: Render** goes to the Render page.
 
@@ -223,7 +221,7 @@ switch / the ‹ › arrows. Everything is saved in the project at once. **Next:
 The YouTube thumbnail (the one made in the Card step; the card when there is none, e.g. Star Rail), the video's length and the output file (**Change…**, **Open folder**, **Write description**, **Copy tags**); on the right the
 video settings (resolution and codec with the ‹ › arrows, fps, quality, fade between clips, how long still pictures last). **Render
 video** renders in the background (progress bar; the round ✕ cancels), writes the description (.txt) next to the video, then goes to
-**Done**. Video Maker's classic window (`main.py --classic`, or `main.py --open <project>`) still works on the same project files.
+**Done**.
 
 ### ✅ Done step (after the render)
 Click **Done** in the left bar once the video is rendered in Video Maker. It finds the project of the chosen takes (the one Make

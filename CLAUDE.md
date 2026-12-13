@@ -31,16 +31,15 @@ User-facing docs are in `README.md` (and each tool's own README). Keep them up t
     them. Uploads stay private until the user switches them in Studio. Never upload twice
     (`<video>.youtube.json`).
 11. GIMP renders (Card step) can come out cut short when VRAM is full. Warn about it, don't try to "fix" it.
-12. The classic Video Maker window (`main.py --classic`, `videomaker/gui.py`) stays until the user says to retire it.
-13. Don't edit `_backup*` folders. They are the user's snapshots.
-14. **Goal: a public GitHub project.** Write new code generically (per game / per mode data in JSON, no personal paths,
+12. Don't edit `_backup*` folders. They are the user's snapshots.
+13. **Goal: a public GitHub project.** Write new code generically (per game / per mode data in JSON, no personal paths,
     no hard-coded preset lists where data can say it). Never ship secrets (`youtube/client_secret.json`, `token.json`,
     `Card_Maker/secrets/`), game art, `.xcf` templates or user settings/caches.
-15. **Canvas pages share `creator/canvaspage.py`** (CanvasPage): repaint = `begin_paint()` → Paint → `present(p, base)`.
+14. **Canvas pages share `creator/canvaspage.py`** (CanvasPage): repaint = `begin_paint()` → Paint → `present(p, base)`.
     Hover is an overlay (`set_hover`), never a repaint: page code must not repaint on mouse moves. Values dragged
     live use `Slider` (`self.drags`; an area drawn on a picture: `AreaDrag`); `slide(direction)` before a page change animates it. Settings files are
     watched with `creator/watch.py` (no reload buttons). In-app JSON editing uses `creator/sheet.py`.
-16. **Text never leaves its box**: measure with `p.tw()` / `p.wrap()` / `p.text(..., width=, lines=)` / `self.fit()`.
+15. **Text never leaves its box**: measure with `p.tw()` / `p.wrap()` / `p.text(..., width=, lines=)` / `self.fit()`.
     No `7.2 * len(text)` width guesses, no wrapped text without a reserved height.
 
 ## Model & effort (applies the global `~/.claude/CLAUDE.md`)
@@ -59,7 +58,7 @@ apply here. Typical tiers in this project:
 ## Layout
 
 ```
-main.py                 # entry: shell (no args) + Video Maker CLI (--classic, --study, --phases, --inbox, --identify…)
+main.py                 # entry: shell (no args) + Video Maker CLI (--study, --phases, --inbox, --identify…)
 Honkai Creator.bat      # launcher: creates .venv, installs libs, starts pythonw main.py
 creator/                # shell.py (window + modes), switcher.py, settings.py, appearance.py (backdrop), folders.py,
                         # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py,
@@ -70,9 +69,9 @@ videomaker/             # launcher.py (Recordings: the wizard's shell — loadin
                         # the look and the model), pages/ (one mixin per step: recordings, card, clips, music, render,
                         # done + PublishDialog; common.py = model, recorder folders, helpers several pages share), engine.py (render),
                         # rules.py, description.py (YouTube .txt), identify.py (Windows OCR), phases.py + studypage.py
-                        # (Phase Study mode; studygui.py = the classic window's Study),
+                        # (Phase Study mode),
                         # cardstep.py / tgpage.py / tgmode.py (Template Generator as a page), charsheet.py,
-                        # cleanup.py (Done), youtube.py (Publish), musicpicker.py, theme.py, gui.py (classic)
+                        # cleanup.py (Done), youtube.py (Publish), musicpicker.py (UserConfig: user_settings.json), theme.py (app id, title bar)
 Template_Generator/     # GIMP 3 templates (.xcf), profiles.py, template_engine.py, descriptions.json, output\,
                         # games/<GAME>/ (library.json + pictures/<kind>/<style>/), library/ (lib.py, extract.py),
                         # modes/<MODE>/mode.json (Card page slot columns, read by videomaker/slotform.py),
@@ -102,7 +101,6 @@ Each mode is a `tk.Frame` with `keys`, `save()`, optional `can_close()` / `reope
 
 ```powershell
 .\.venv\Scripts\python main.py                      # open Honkai Creator (last mode)
-.\.venv\Scripts\python main.py --classic            # classic Video Maker window
 .\.venv\Scripts\python main.py <folder> --dry-run   # show how each clip will be cut
 .\.venv\Scripts\python main.py --identify FILE...   # what each recording is
 .\.venv\Scripts\python main.py --phases VIDEO -p SUPERSTRING

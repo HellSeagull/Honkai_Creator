@@ -1,8 +1,6 @@
 """Clips step: the project's sections and their clips."""
 from __future__ import annotations
 
-import subprocess
-import sys
 from pathlib import Path
 from tkinter import filedialog
 
@@ -70,15 +68,6 @@ class ClipsPage:
             files[i], files[j] = files[j], files[i]
             self.save_clips()
             self.redraw()
-
-    def open_old_window(self):
-        if not self.cproj_key[0]:
-            return
-        exe = Path(sys.executable)
-        pyw = exe.with_name("pythonw.exe") if exe.with_name("pythonw.exe").exists() else exe
-        subprocess.Popen([str(pyw), str(APP_DIR / "main.py"), "--open", self.cproj_key[0]], cwd=str(APP_DIR))
-        self.message = "Opening Video Maker's window to render (it reads this project)…"
-        self.redraw()
 
     def layout_clips(self, p: "Paint", w: float, h: float, cols):
         proj = self.clips_project(cols)

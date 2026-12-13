@@ -8,8 +8,6 @@ videos saved for the preset (open, remove, check accuracy).
 The page itself is one Paint (CanvasPage). What moves all the time (the frame, the timeline, the playhead) is a
 "live" layer of canvas items over it, redrawn on its own: playing, scrubbing and dragging a cut never repaint
 the page. The page repaints only when the part under the playhead changes (the Parts list follows it).
-
-The classic Video Maker window still opens videomaker/studygui.py (StudyWindow).
 """
 from __future__ import annotations
 
