@@ -18,8 +18,9 @@ from creator import appearance as ap
 from creator.canvaspage import CanvasPage
 from creator.switcher import draw_switch
 from creator.folders import FOLDERS, same
-from videomaker.launcher import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, Recordings,
-                                 backdrop, ribbon_band, rounded_picture)
+from creator.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band,
+                          rounded_picture)
+from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
 PICS = [("Pictures", "*.png *.jpg *.jpeg *.webp *.bmp"), ("All files", "*.*")]

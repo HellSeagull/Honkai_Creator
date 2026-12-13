@@ -1,0 +1,330 @@
+"""Render step: video settings, the render, the YouTube description and tags."""
+from __future__ import annotations
+
+import os
+import subprocess
+import threading
+import time
+from pathlib import Path
+from tkinter import filedialog
+
+from .. import cardstep as cs
+from .. import cleanup
+from .. import description
+from ..engine import CODECS, Cancelled, Renderer, plan
+from ..engine import Project, output_default
+from ..rules import SECTIONS
+from creator.look import YELLOW, WHITE, DIM, FAINT, GOLD_HEX, rounded_picture, Paint
+from .common import fmt_len
+
+
+class RenderPage:
+    """Render step: video settings, the render, the YouTube description and tags.
+    A mixin of videomaker.launcher.Recordings (no __init__)."""
+    # ================================================================ Render page
+    RESOLUTIONS = ["2560x1440", "1920x1080", "1280x720", "3840x2160", "1080x1920"]
+    CODEC_HINTS = {"av1-gpu": "NVIDIA AV1: about half the size of x264, as fast (RTX 40+; else x264 is used)",
+                   "x264": "plays everywhere, the biggest file", "x265": "15-20 % smaller than x264, about 8× slower"}
+
+    def render_ribbon(self, cols) -> list[str]:
+        proj = self.clips_project(cols)
+        if not proj:
+            return ["Render", "no project yet"]
+        s = proj.settings
+        return [f"{s.get('width')}×{s.get('height')}  {s.get('fps')} fps", str(s.get("codec")),
+                Path(output_default(proj)).name]
+
+    def layout_render(self, p: "Paint", w: float, h: float, cols):
+        proj = self.clips_project(cols)
+        px0, py0, px1, py1 = 120, 160, w - 36, h - 140
+        p.glass((px0, py0, px1, py1), 20)
+        if not proj:
+            self.notices(p, w, h)
+            p.text((px0 + px1) / 2, (py0 + py1) / 2 - 14, "No project yet", 15, "semi", anchor="center")
+            p.text((px0 + px1) / 2, (py0 + py1) / 2 + 16, "Pick the takes on Recordings, then Make project.", 11,
+                   fill=DIM, anchor="center")
+            self.big_button(p, w, h, "Recordings", lambda: self.show_page("video"), True, "next")
+            return
+        s = proj.settings
+        rules = self.clip_rules()
+        self.clip_media([f for sec in SECTIONS for f in getattr(proj, sec)] + list(proj.music))
+        rows = self.clip_rows(rules)
+        total = sum(k or 0 for r in rows.values() for *_, k in r)
+        n_clips = sum(len(r) for r in rows.values())
+        out = output_default(proj)
+        self.notices(p, w, h, self.message or "Check the settings, then Render video. The description (.txt) is "
+                                              "written next to the video at the end.")
+
+        # ---- left: what will be made
+        ix0, ix1 = px0 + 28, px1 - 28
+        lx1 = ix0 + (ix1 - ix0) * 0.42
+        y = py0 + 24
+        if not proj.thumbnail and self.run_thumbnail():          # made after Make project
+            self.set_thumbnail(self.run_thumbnail())
+            proj.thumbnail = self.run_thumbnail()
+        cover = proj.cover()
+        pic = self.picture(cover) if cover else None
+        cw = lx1 - ix0
+        ch = cw * 9 / 16
+        if pic is not None:
+            x0, y0, x1, y1 = p.B((ix0, y, ix0 + cw, y + ch))
+            p.composite(rounded_picture(pic, (x1 - x0, y1 - y0), p.K(14)), x0, y0)
+            is_thumb = cover == proj.thumbnail
+            tag = "THUMBNAIL" if is_thumb else "CARD  ·  no thumbnail yet" if cs.THUMB_OF.get(proj.preset) else "CARD"
+            tb = (ix0 + 10, y + 10, ix0 + 26 + p.tw(tag, 8, "semi"), y + 32)
+            p.glass(tb, 11, tint=(10, 8, 30, 150))
+            p.text(tb[0] + 8, y + 21, tag, 8, "semi", fill=GOLD_HEX, anchor="w")
+        else:
+            p.glass((ix0, y, ix0 + cw, y + ch), 14, tint=(0, 0, 0, 60))
+            p.text(ix0 + cw / 2, y + ch / 2, "no thumbnail or card", 11, fill=FAINT, anchor="center")
+        y += ch + 18
+        p.text(ix0, y, fmt_len(total), 26, "semi")
+        p.text(ix0 + 150, y + 10, f"{n_clips} clips  ·  {len(proj.music)} music track{'s' if len(proj.music) != 1 else ''}",
+               11, fill=DIM)
+        y += 52
+        p.text(ix0, y, "OUTPUT", 9, "semi", fill=GOLD_HEX)
+        y += 20
+        p.text(ix0, y, self.fit(out, 10, "", cw), 10, fill=WHITE)
+        y += 26
+        txt = Path(out).with_suffix(".txt")
+        chips = [("Change…", "folder", self.pick_output, "rout"),
+                 ("Open folder", "folder", lambda: self.open_output(out), "ropen"),
+                 ("Write description", "edit", self.write_description, "rdesc"),
+                 ("Copy tags", "check", self.copy_tags, "rtags")]
+        cx = ix0
+        for label, ic, fn, key in chips:
+            bw = 46 + p.tw(label, 10, "semi")
+            if cx + bw > lx1 + 4:
+                cx, y = ix0, y + 38
+            box = (cx, y, cx + bw, y + 30)
+            p.glass(box, 15, tint=(255, 255, 255, 50 if self.hover_key == key else 22))
+            p.icon(cx + 18, y + 15, ic, 9)
+            p.text(cx + 32, y + 15, label, 10, "semi", anchor="w")
+            self.hits.append((box, fn, key))
+            cx += bw + 10
+        y += 44
+        if Path(out).exists():
+            st = Path(out).stat()
+            p.text(ix0, y, f"Already rendered {time.strftime('%d/%m %H:%M', time.localtime(st.st_mtime))}, "
+                           f"{cleanup.fmt_size(st.st_size)}: rendering again replaces it"
+                   + (" (and its description)." if txt.exists() else "."), 9, fill=FAINT, width=cw, lines=2)
+
+        # ---- right: video settings
+        rx0 = lx1 + 40
+        p.glass((rx0, py0 + 24, ix1, py1 - 24), 16, tint=(10, 8, 30, 70))
+        y = py0 + 40
+        rows_v = (("Resolution", "res", "cycle", ""), ("Frames per second", "fps", "num", "fps"),
+                  ("Codec", "codec", "cycle", ""), ("Quality", "crf", "num", "lower = better, bigger (23 = good)"),
+                  ("Fade between clips", "fade", "num", "s, 0 = hard cut"),
+                  ("Still pictures last", "image_duration", "num", "s (when the rule doesn't say)"))
+        # the fields' column starts where the longest hint still fits inside the panel
+        fx = ix1 - 20 - max(230, 80 + max(p.tw(r[3], 8) for r in rows_v))
+        fx = max(fx, rx0 + 28 + max(p.tw(r[0], 10) for r in rows_v) + 16)
+        p.text(rx0 + 20, y + 8, "VIDEO", 9, "semi", fill=GOLD_HEX, anchor="w")
+        y += 30
+        res = f"{s.get('width')}x{s.get('height')}"
+        for label, key, kind, hint in rows_v:
+            p.text(rx0 + 28, y + 14, label, 10, fill=DIM, anchor="w")
+            if kind == "num":
+                e = self.sound_entry(key, s.get(key, ""))
+                self.widgets.append((e.frame, (fx, y, fx + 70, y + 28)))
+                p.text(fx + 80, y + 14, self.fit(hint, 8, "", ix1 - 12 - fx - 80), 8, fill=FAINT, anchor="w")
+            else:
+                cur = res if key == "res" else str(s.get(key))
+                box = (fx, y + 1, fx + 230, y + 27)
+                p.glass(box, 13, tint=(255, 255, 255, 30))
+                p.text((box[0] + box[2]) / 2, y + 14, cur, 10, "semi", anchor="center")
+                for d, ic, bx in ((-1, "left", box[0] + 14), (1, "right", box[2] - 14)):
+                    hk = ("rcyc", key, d)
+                    p.icon(bx, y + 14, ic, 8, WHITE if self.hover_key == hk else DIM)
+                    self.hits.append(((bx - 13, box[1], bx + 13, box[3]), lambda k=key, d=d: self.cycle_video(k, d), hk))
+                if key == "codec":
+                    y += 30
+                    p.text(fx + 230, y + 8, self.fit(self.CODEC_HINTS.get(cur, ""), 8, "", fx + 230 - rx0 - 28), 8,
+                           fill=FAINT, anchor="e")
+            y += 38
+
+        # ---- progress
+        f, msg = self.rprog
+        if self.rendering or msg:
+            by0 = py1 - 90
+            p.rect((rx0 + 28, by0, ix1 - 28, by0 + 8), (255, 255, 255, 30))
+            p.rect((rx0 + 28, by0, rx0 + 28 + (ix1 - rx0 - 56) * max(0.0, min(1.0, f)), by0 + 8), YELLOW + (255,))
+            p.text(rx0 + 28, by0 + 18, self.fit(f"{f * 100:4.1f} %   {msg}", 10, "", ix1 - rx0 - 56), 10, fill=DIM)
+
+        if self.rendering:
+            bx, by, bw, bh = self.big_button(p, w, h, f"Rendering… {self.rprog[0] * 100:.0f} %", lambda: None, False,
+                                             "render")
+            self.round_button(p, w - 36 - 37, by + bh / 2, "close", self.cancel_render, "rcancel")
+        else:
+            bx, by, bw, bh = self.big_button(p, w, h, "Render video", self.start_render, True, "render")
+            self.round_button(p, w - 36 - 37, by + bh / 2, "folder", lambda: self.open_output(out), "rfolder")
+
+    def cycle_video(self, key, d):
+        self.commit_sound()
+        s = self.cproj.settings
+        if key == "res":
+            cur = f"{s.get('width')}x{s.get('height')}"
+            opts = self.RESOLUTIONS if cur in self.RESOLUTIONS else [cur] + self.RESOLUTIONS
+            wv, hv = opts[(opts.index(cur) + d) % len(opts)].split("x")
+            s["width"], s["height"] = int(wv), int(hv)
+        else:
+            opts = list(CODECS)
+            cur = s.get("codec")
+            s["codec"] = opts[((opts.index(cur) if cur in opts else 0) + d) % len(opts)]
+        self.save_clips()
+        self.redraw()
+
+    def pick_output(self):
+        proj = self.cproj
+        cur = output_default(proj)
+        f = filedialog.asksaveasfilename(parent=self, defaultextension=".mp4", filetypes=[("MP4", "*.mp4")],
+                                         initialdir=str(Path(cur).parent), initialfile=Path(cur).name)
+        if f:
+            proj.settings["output"] = str(Path(f)).replace("\\", "/")
+            self.save_clips()
+            self.redraw()
+
+    def open_output(self, out):
+        out = Path(out)
+        if out.exists():
+            subprocess.Popen(f'explorer /select,"{out}"')
+        elif out.parent.is_dir():
+            os.startfile(out.parent)
+
+    def render_inputs(self):
+        """(project, rules, output) ready to use, or None with the reason in the notices."""
+        self.commit_sound()
+        proj, rules = self.cproj, self.clip_rules()
+        if rules is None:
+            self.message = "⚠ No rules for this preset: fix rules.json (✎ on the Clips page)."
+        elif not any(getattr(proj, sec) for sec in SECTIONS):
+            self.message = "Add some clips first (Clips page)."
+        elif missing := [f for sec in SECTIONS for f in getattr(proj, sec) if not Path(f).exists()]:
+            self.message = f"⚠ File not found: {Path(missing[0]).name}" + (f" (+{len(missing) - 1})" if len(missing) > 1 else "")
+        else:
+            return proj, rules, output_default(proj)     # the automatic name isn't saved: it follows the folder
+        self.redraw()
+        return None
+
+    def description_text(self, proj, rules) -> str:
+        cfg, values = self.book.description(proj.preset)
+        return description.build(plan(proj, rules), proj.card[0] if proj.card else None, cfg, values, proj.music,
+                                 preset=proj.preset)
+
+    def start_render(self):
+        if self.rendering:
+            return
+        got = self.render_inputs()
+        if not got:
+            return
+        proj, rules, out = got
+        self.remember_music()
+        import copy
+        proj = copy.deepcopy(proj)                 # edits made while it renders don't change this render
+        self.rendering, self.rprog = True, (0.0, "Starting…")
+        self.message = f"Rendering {Path(out).name}…"
+        self.renderer = Renderer(proj, rules, lambda f, m: self.calls.put(
+            lambda f=f, m=m: (setattr(self, "rprog", (f, m)), self.redraw_later())))
+
+        def work():
+            try:
+                self.renderer.render(out)
+                left = 0
+                try:
+                    self.calls.put(lambda: (setattr(self, "rprog", (1.0, "Writing the description (looking up the "
+                                                                         "songs on YouTube)…")), self.redraw_later()))
+                    text = self.description_text(proj, rules)
+                    description.write(out, text)
+                    left = text.count("?:??")
+                except Exception:                  # never fail a render over the description
+                    pass
+                self.calls.put(lambda: self.render_done(out, left))
+            except Cancelled:
+                self.calls.put(lambda: self.render_end("Render cancelled.", (0.0, "")))
+            except Exception as e:
+                msg = str(e)
+                self.calls.put(lambda: self.render_end(f"⚠ Render failed: {msg[:300]}", (0.0, "")))
+        threading.Thread(target=work, daemon=True).start()
+        self.redraw()
+
+    def render_end(self, message, prog):
+        self.rendering, self.renderer, self.rprog = False, None, prog
+        self.message = message
+        self.redraw()
+
+    def render_done(self, out, left):
+        self._final_thumbs.pop(out, None)
+        self.render_end(f"Done: {Path(out).name} (+ its description)"
+                        + (f". {left} chapter time(s) left as ?:??" if left else ""), (1.0, "Done"))
+        if self.page == "render":
+            self.show_page("done")
+            self.message = f"Rendered {Path(out).name}. Publish it, or clean up."
+            self.redraw()
+
+    def cancel_render(self):
+        if self.renderer:
+            self.renderer.cancel()
+            self.rprog = (self.rprog[0], "Cancelling…")
+            self.redraw()
+
+    def write_description(self, project_file: str = "", why: str = ""):
+        """Write (again) the video's .txt: the open project's, or project_file's (the Done page's)."""
+        if project_file:
+            try:
+                proj = Project.load(project_file)
+                self.clip_rules()
+                rules = self.book.ruleset(proj.preset)
+                out = output_default(proj)
+            except Exception as e:
+                self.message = f"⚠ Description failed: {e}"
+                return self.redraw()
+        else:
+            got = self.render_inputs()
+            if not got:
+                return
+            proj, rules, out = got
+        self.message = (why + " " if why else "") + "Writing the description (looking up the songs on YouTube)…"
+        self.redraw()
+
+        def work():
+            try:
+                text = self.description_text(proj, rules)
+                path = description.write(out, text)
+                n = text.count("?:??")
+                msg = (why + " " if why else "") + f"Description written: {Path(path).name}" + (
+                    f" ({n} chapter time(s) left as ?:??: they are filled in by the render)" if n else "")
+            except Exception as e:
+                msg = f"⚠ Description failed: {e}"
+            self.calls.put(lambda: (setattr(self, "message", msg), self.redraw()))
+        threading.Thread(target=work, daemon=True).start()
+
+    def copy_tags(self):
+        got = self.render_inputs()
+        if not got:
+            return
+        proj, rules, out = got
+        cfg, values = self.book.description(proj.preset)
+
+        def work():
+            try:
+                tags = description.tags_text(plan(proj, rules), proj.card[0] if proj.card else None, cfg, values,
+                                             preset=proj.preset)
+            except Exception as e:
+                tags = None
+                err = str(e)
+
+            def ui():
+                if tags:
+                    self.clipboard_clear()
+                    self.clipboard_append(tags)
+                    self.update()
+                    self.message = (f"Tags copied: {tags.count(',') + 1} tags, "
+                                    f"{description.yt_len(tags.split(','))}/{description.TAGS_LIMIT} characters")
+                elif tags is None:
+                    self.message = f"⚠ Tags failed: {err}"
+                else:
+                    self.message = "No tags for this preset (\"tags\" in rules.json)"
+                self.redraw()
+            self.calls.put(ui)
+        threading.Thread(target=work, daemon=True).start()

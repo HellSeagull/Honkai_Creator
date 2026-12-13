@@ -62,8 +62,12 @@ apply here. Typical tiers in this project:
 main.py                 # entry: shell (no args) + Video Maker CLI (--classic, --study, --phases, --inbox, --identify…)
 Honkai Creator.bat      # launcher: creates .venv, installs libs, starts pythonw main.py
 creator/                # shell.py (window + modes), switcher.py, settings.py, appearance.py (backdrop), folders.py,
-                        # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py
-videomaker/             # launcher.py (Recordings → Clips → Music → Render → Done pages), engine.py (render),
+                        # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py,
+                        # look.py (the shared look: colours, fonts, icons, glass/pill/backdrop helpers, Paint)
+                        # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
+videomaker/             # launcher.py (Recordings: the wizard's shell — loading, navigation, paint dispatch; still re-exports
+                        # the look and the model), pages/ (one mixin per step: recordings, card, clips, music, render,
+                        # done + PublishDialog; common.py = model, recorder folders, helpers several pages share), engine.py (render),
                         # rules.py, description.py (YouTube .txt), identify.py (Windows OCR), phases.py + studypage.py
                         # (Phase Study mode; studygui.py = the classic window's Study),
                         # cardstep.py / tgpage.py / tgmode.py (Template Generator as a page), charsheet.py,
@@ -86,6 +90,7 @@ Card_Maker/cardmaker/   # HSR card mode (HoYoLAB data, Pillow renderer)
 Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip
 rules.json              # presets SUPERSTRING / MEMORIAL / STARWARD / ANOMALY: cuts, music, description, tags
 study/                  # phase library, cycles digits, cache (cache is safe to delete)
+checks.json, history.json  # local: test files for tools/check.py (never recycled by Done), score history
 creator.json, user_settings.json, musicvideo.json   # app state (last mode, backdrop strength, playlists, folders)
 ```
 
@@ -100,7 +105,10 @@ Each mode is a `tk.Frame` with `keys`, `save()`, optional `can_close()` / `reope
 .\.venv\Scripts\python main.py --identify FILE...   # what each recording is
 .\.venv\Scripts\python main.py --phases VIDEO -p SUPERSTRING
 .\.venv\Scripts\python -m py_compile <file.py>      # quick syntax check (no test suite)
+.\.venv\Scripts\python tools\check.py               # compile all + compare card/recording readings with saved ones
+.\.venv\Scripts\python tools\check.py --save        # save the current readings as expected (checks.json, local)
 ```
 
-There is no test suite. Check changes with `py_compile`, the CLI commands above and, for UI work, by running the
-app. The project is not a git repository.
+There is no test suite. Check changes with `tools\check.py`, the CLI commands above and, for UI work, by running the
+app. Git: public repo https://github.com/HellSeagull/Honkai_Creator (SHA-256 objects, branch `main`); commit as
+`HellSeagull <HellSeagull@users.noreply.github.com>` (repo config), never with personal paths, links or emails.

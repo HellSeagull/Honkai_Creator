@@ -32,8 +32,10 @@ from creator.watch import watch
 from . import cleanup
 from . import phases as P
 from .engine import VIDEO_EXT, PresetBook, default_rules_path
-from .launcher import (DIM, FAINT, GOLD, GOLD_HEX, SIDE_COL, SIDE_W, SIDEBAR, UI, UI_SEMI, WHITE, YELLOW, YELLOW_HI,
-                       YELLOW_HEX, YELLOW_INK, Paint, Recordings, backdrop, font_of, ribbon_band)
+from creator.look import (DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, SIDEBAR, UI, UI_SEMI, WHITE, YELLOW, YELLOW_HI,
+                          YELLOW_HEX, YELLOW_INK, Paint, backdrop, font_of, ribbon_band)
+from .pages.common import SIDE_COL
+from .launcher import Recordings
 from .tgpage import PANEL_TINT
 
 VIDEO_TYPES = [("Videos", " ".join(f"*{e}" for e in sorted(VIDEO_EXT))), ("All files", "*.*")]

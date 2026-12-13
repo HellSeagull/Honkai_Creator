@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from videomaker.engine import videos_dir
-from videomaker.launcher import GAMES, recorder_base, recorder_folder, set_recorder_base
+from videomaker.pages.common import GAMES, recorder_base, recorder_folder, set_recorder_base
 from videomaker.musicpicker import DEFAULT_CARD_FOLDER, UserConfig
 
 ROOT = Path(__file__).resolve().parent.parent

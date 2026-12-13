@@ -67,11 +67,33 @@ FO_DELETE = 3
 FOF_SILENT, FOF_NOCONFIRMATION, FOF_ALLOWUNDO, FOF_NOERRORUI = 0x4, 0x10, 0x40, 0x400
 
 
+CHECKS = Path(__file__).resolve().parent.parent / "checks.json"
+
+
+def protected() -> set[str]:
+    """Test files that are never recycled: the recordings listed in checks.json (tools/check.py), each
+    folder there meaning every file in it, plus the recorder's .json next to each."""
+    import json
+    try:
+        entries = json.loads(CHECKS.read_text(encoding="utf-8-sig")).get("identify", [])
+    except (OSError, ValueError):
+        return set()
+    out = set()
+    for e in entries:
+        q = Path(e)
+        files = [f for f in q.iterdir() if f.is_file()] if q.is_dir() else [q]
+        for f in files:
+            out |= {os.path.normcase(str(f.resolve())), os.path.normcase(str(f.with_suffix(".json").resolve()))}
+    return out
+
+
 def recycle(paths: list[str | Path]) -> tuple[list[Path], list[Path]]:
-    """Send files to the Recycle Bin (never a permanent delete). Returns (recycled, failed)."""
+    """Send files to the Recycle Bin (never a permanent delete). Returns (recycled, failed).
+    Test files (checks.json, see protected()) are skipped: they are in neither list."""
     done, failed = [], []
+    keep = protected()
     for p in (Path(x) for x in paths):
-        if not p.is_file():
+        if not p.is_file() or os.path.normcase(str(p.resolve())) in keep:
             continue
         op = _SHFILEOPSTRUCTW(None, FO_DELETE, str(p.resolve()) + "\0\0", None,
                               FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_SILENT | FOF_NOERRORUI, False, None, None)

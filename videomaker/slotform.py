@@ -25,7 +25,7 @@ from PIL import Image, ImageFilter
 from Template_Generator.library.lib import GAMES, Library, safe
 
 from . import cardstep as cs
-from .launcher import DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, YELLOW_INK
+from creator.look import DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, YELLOW_INK
 
 MODES = Path(__file__).resolve().parent.parent / "Template_Generator" / "modes"
 NONE = "(none)"

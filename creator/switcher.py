@@ -17,6 +17,7 @@ MODES = {
     "musicvideo": ("Music Video", "\ue8d6", "A song + videos: beat cuts, visualizer, lyrics"),
     "templates": ("Template Generator", "", "Every card and thumbnail template"),
     "study": ("Phase Study", "\ue9d9", "Label fight phases, teach auto-detect"),
+    "history": ("Score History", "\ue9d2", "Your scores per boss, run after run"),
     "library": ("Library", "\ue8b9", "Characters, bosses, gear: the pictures of the cards"),
     "settings": ("Settings", "", "Background, look and folders"),
 }

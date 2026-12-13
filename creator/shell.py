@@ -86,6 +86,9 @@ class Shell(BaseTk):
         if name == "musicvideo":
             from musicvideo.page import MusicVideoPage
             return MusicVideoPage(self)
+        if name == "history":
+            from creator.historypage import HistoryPage
+            return HistoryPage(self)
         if name == "cards":
             from cardmaker.app import CardMaker
             return CardMaker(self)

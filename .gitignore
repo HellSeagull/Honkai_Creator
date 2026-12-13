@@ -81,3 +81,7 @@ Recorder/assets/icon*.ico
 Card_Maker/app/icon-source.png
 Card_Maker/app/card-maker.ico
 Card_Maker/web/icon-*.png
+
+# Local check lists (tools/check.py): your own test files
+checks.json
+history.json

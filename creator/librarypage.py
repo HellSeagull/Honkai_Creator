@@ -24,8 +24,8 @@ from creator.canvaspage import CanvasPage, ScrollDrag
 from creator.switcher import draw_switch
 from creator.watch import watch
 from Template_Generator.library.lib import Library, games
-from videomaker.launcher import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, Recordings,
-                                 backdrop, ribbon_band)
+from creator.look import SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band
+from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
 PICS = [("Pictures", "*.png *.jpg *.jpeg *.webp *.bmp"), ("All files", "*.*")]

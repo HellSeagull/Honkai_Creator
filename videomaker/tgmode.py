@@ -11,8 +11,9 @@ import tkinter as tk
 from PIL import Image, ImageTk
 
 from . import cardstep as cs
-from .launcher import (APP_DIR, _wall_key, SIDE_W, SIDEBAR, DIM, FAINT, GOLD, WHITE, Paint, Recordings, backdrop,
-                       ribbon_band)
+from creator.look import _wall_key, SIDE_W, SIDEBAR, DIM, FAINT, GOLD, WHITE, Paint, backdrop, ribbon_band
+from .pages.common import APP_DIR
+from .launcher import Recordings
 from .tgpage import PANEL_TINT, TemplatePage
 from creator.canvaspage import CanvasPage
 from creator.switcher import draw_switch

@@ -30,8 +30,9 @@ from creator.librarypage import LibraryPage
 from creator.switcher import draw_switch
 from creator.watch import watch
 from videomaker.engine import AUDIO_EXT, VIDEO_EXT, render_dir
-from videomaker.launcher import (DIM, FAINT, GOLD, GOLD_HEX, SIDE_COL, SIDE_W, WHITE, YELLOW, YELLOW_INK, Paint,
-                                 Recordings, ribbon_band)
+from creator.look import DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, WHITE, YELLOW, YELLOW_INK, Paint, ribbon_band
+from videomaker.pages.common import SIDE_COL
+from videomaker.launcher import Recordings
 from videomaker.musicpicker import UserConfig
 from videomaker.tgpage import PANEL_TINT
 

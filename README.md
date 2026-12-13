@@ -9,6 +9,7 @@ One window for every Honkai tool. The icon at the **top left** opens the mode sw
 - **Music Video**: a song + a list of videos → a video cut on the beat, with a circle visualizer around your logo and the
   song's lyrics. See Music Video below.
 - **Library**: the pictures the cards use (characters, bosses, weapons, stigmata…), per game. See Library below.
+- **Score History**: your score on each boss, video after video, per preset. See Score History below.
 - **Settings** (gear, under a line): the backdrop of every mode (see Background below).
 - **Also open**: the **Recorder** (`Recorder\`, tray app, Alt+F10 saves) stays its own program; the switcher starts it.
 
@@ -230,14 +231,17 @@ project wrote, or the newest `.vmproj` of the preset that uses them) and its ren
   YouTube title (first line of the `.txt`; `|` and `:` become `｜` `：`).
 - **Takes used in the video**, **Other takes of this run**, and (unticked by default) **Files not recognised**: to the **Recycle Bin**
   with the recorder's `.json`. Nothing is deleted for good.
-- Always kept: the card and its description, the `.vmproj`, the preset folders (`Output` included).
+- Always kept: the card and its description, the `.vmproj`, the preset folders (`Output` included), and the test recordings
+  listed in `checks.json` (see Checking a change).
+- The run's scores go into the Score History (`history.json`); a score above your best on that boss shows **★ New best** in Notices.
 - SUPERSTRING: **Label the fight in Study first** opens the Phase Study page on the chosen take, to add it to the phase library
   before the take goes to the Recycle Bin. The ← button in its side bar comes back here; if you saved the phases, the description is
   rewritten with them.
 
 ### ▶ Publish on YouTube (Done step)
 **Publish on YouTube** under the finished video opens a window filled from its `.txt`: title (line 1), description, tags (the TAGS
-section), the card as thumbnail (**Change…** for another picture), visibility, an optional time to go public, and the playlist (remembered
+section), the card as thumbnail (**Change…** for another picture), visibility, an optional time to go public (type it, or one click: **Now**, **Today / Tomorrow / Saturday** at the hour you
+used last time, 18:00 at first), and the playlist (remembered
 per preset). **Upload** asks once more, then uploads in the background: a bar under the video shows the percentage, MB sent, speed and time
 left, and **Cancel** stops it within a few seconds, closes the upload on YouTube's side and deletes the unfinished video YouTube already
 made for it (only that one: same title, created after the upload started); if it can't be found, Notices says so and you delete it
@@ -401,6 +405,18 @@ lyrics are shown with the sung word lit. Steps (left bar):
 
 Defaults of the look are in `musicvideo\styles.json` (sizes are fractions of the picture, so any resolution works); your changes
 and each song's plan are kept in `musicvideo.json`. Song and video studies are cached in `study\cache\mv\` (safe to delete).
+
+## 📈 Score History
+**Score History** in the mode switcher. Every video finished on the Done step (**It's done · Clean up**) adds a line to
+`history.json` at the root (yours, not shared): date, preset, title, each fight's boss and score (or cycles), the total and the
+YouTube link once published. The left bar lists the presets; the page shows each boss with its best and last score and a small chart
+of every run (gold dot: the best), and the latest videos on the right. It follows the file: no reload needed.
+
+## Checking a change
+There is no test suite. `.venv\Scripts\python tools\check.py` compiles every `.py`, then reads your test files again and lists what
+reads differently from last time. The test files are listed in `checks.json` (made on the first run; yours, not shared):
+`"identify"` = recordings (files or folders), `"charsheet"` = character cards. `--save` keeps the current readings as the expected ones.
+Recordings listed there are never sent to the Recycle Bin by the Done step.
 
 ## Library
 
