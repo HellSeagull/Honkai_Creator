@@ -1,0 +1,68 @@
+{
+ "_help": "What extract.py copies out of each GIMP template: per layer group, the kind of picture and its style; 'full': also exported whole (--full) for the automatic placement. aliases: other spellings of one entry (lower case, letters and digits only).",
+ "types": {
+  "HI3": ["QUA", "MECH", "BIO", "PSY", "IMG", "SD"],
+  "HSR": ["Physical", "Fire", "Ice", "Lightning", "Wind", "Quantum", "Imaginary"]
+ },
+ "kinds": {
+  "character": {"label": "Characters", "typed": true, "defaults": {"HI3": ["weapon", "stigmata"]}},
+  "boss": {"label": "Bosses", "typed": true},
+  "weapon": {"label": "Weapons"},
+  "stigmata": {"label": "Stigmata"},
+  "astral": {"label": "Astral Ops"},
+  "state": {"label": "States"},
+  "prop": {"label": "Props"},
+  "mode": {"label": "Game modes"},
+  "splash": {"label": "Splash art"},
+  "king": {"label": "Kings"},
+  "logo": {"label": "Logos"}
+ },
+ "templates": [
+  {"template": "Template_Abyss_HD", "game": "HI3", "groups": [
+   {"group": "Valkyries", "kind": "character", "style": "card"},
+   {"group": "Weapons", "kind": "weapon", "style": "card"},
+   {"group": "Stigmata", "kind": "stigmata", "style": "card"},
+   {"group": "Boss", "kind": "boss", "style": "card"},
+   {"group": "AstralOps", "kind": "astral", "style": "card"},
+   {"group": "States", "kind": "state", "style": "card"}]},
+  {"template": "Template_MA_HD", "game": "HI3", "groups": [
+   {"group": "Valkyrie", "kind": "character", "style": "memorial"},
+   {"group": "Boss", "kind": "boss", "style": "memorial"},
+   {"group": "AstralOp", "kind": "astral", "style": "memorial"}]},
+  {"template": "Template_Thumbnail", "game": "HI3", "groups": [
+   {"group": "Characters", "kind": "character", "style": "thumbnail", "skip": ["Calque copié #1"]},
+   {"group": "Boss", "kind": "boss", "style": "thumbnail"}]},
+  {"template": "Template_Thumbnail_MA", "game": "HI3", "groups": [
+   {"group": "Valkyries", "kind": "character", "style": "thumbnail_ma", "skip": ["Calque copié"]},
+   {"group": "Boss", "kind": "boss", "style": "thumbnail_ma"},
+   {"group": "Props", "kind": "prop", "style": "thumbnail_ma"}]},
+  {"template": "Template_HSR_Starward", "game": "HSR", "groups": [
+   {"group": "Characters", "kind": "character", "style": "starward", "mask": false, "full": true},
+   {"group": "Boss", "kind": "boss", "style": "starward", "mask": false, "full": true},
+   {"group": "Game Mode", "kind": "mode", "style": "starward"}]},
+  {"template": "HSR_Anomaly", "game": "HSR", "groups": [
+   {"group": "Splash", "kind": "splash", "style": "anomaly", "mask": false, "full": true},
+   {"group": "King", "kind": "king", "style": "anomaly"}]}
+ ],
+ "aliases": {
+  "HI3": {
+   "crtribunal": "cruisingtribunal",
+   "nihilius": "husknihilius",
+   "mysticism": "huskmysticism",
+   "existentialism": "huskexistentialism",
+   "pluralism": "huskpluralism",
+   "assaka": "sahaassaka",
+   "yaekasumi": "kasumi",
+   "kevindiabolic": "diabolickevin",
+   "fgo": "falsegodotto",
+   "shadowknight": "sk",
+   "elfpb": "elfbunny",
+   "elfpbunny": "elfbunny",
+   "mmgv": "mmg",
+   "thel": "thelema"
+  },
+  "HSR": {
+   "bsam": "darksam"
+  }
+ }
+}

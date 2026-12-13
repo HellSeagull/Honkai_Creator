@@ -1,0 +1,159 @@
+{
+ "_help": "The Card page of this template: one column per slot, filled from the picture library. 'field' + 'slot' = the template's form field (profiles.py) the picture goes to; fields under a column are paths in its settings ('.text' = a text layer). 'replaces': the form sections the columns take the place of. An upload's 'box' (x, y, w, h) with 'cover' + 'clip': it covers that box and is cut to it. 'one_field': texts fields (profiles.py ids) shown as one line: the text of the layer in use. 'output_side': Output is a panel down the right of the form (never scrolled) when the window is wide enough.",
+ "template": "Template_Thumbnail",
+ "game": "HI3",
+ "style": "thumbnail",
+ "replaces": [
+  "Boss",
+  "Characters (tick the ones to show)",
+  "Support / DPS banners",
+  "Other layers (tick the ones to show)"
+ ],
+ "one_field": [
+  "ranks",
+  "scores",
+  "weather"
+ ],
+ "output_side": true,
+ "columns": [
+  {
+   "id": "boss",
+   "label": "Boss",
+   "kind": "boss",
+   "field": "boss",
+   "slot": "",
+   "fields": [
+    {
+     "key": "_upload.boss.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "115%",
+      "130%",
+      "150%"
+     ],
+     "when": "_upload.boss.pic"
+    },
+    {
+     "key": "_upload.boss.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.boss.pic"
+    },
+    {
+     "key": "_upload.boss.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.boss.pic"
+    },
+    {
+     "key": "_upload.boss.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.boss.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Boss",
+    "box": [
+     960,
+     0,
+     960,
+     1080
+    ],
+    "cover": true,
+    "clip": true,
+    "face": {
+     "size": 4.17,
+     "up": 0.31
+    },
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Middle",
+     "flip": "No"
+    }
+   }
+  },
+  {
+   "id": "chars",
+   "label": "Characters shown",
+   "kind": "character",
+   "field": "chars",
+   "multi": true,
+   "tile": 90,
+   "allow_new": true,
+   "upload": {
+    "look": "Thumbnail",
+    "box": [
+     0,
+     0,
+     960,
+     1080
+    ],
+    "cover": true,
+    "clip": true,
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Top",
+     "flip": "No"
+    }
+   },
+   "fields": [
+    {
+     "key": "_upload.chars.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "115%",
+      "130%",
+      "150%"
+     ],
+     "when": "_upload.chars.pic"
+    },
+    {
+     "key": "_upload.chars.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.chars.pic"
+    },
+    {
+     "key": "_upload.chars.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.chars.pic"
+    },
+    {
+     "key": "_upload.chars.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.chars.pic"
+    }
+   ]
+  }
+ ]
+}

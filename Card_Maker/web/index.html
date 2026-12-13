@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card Maker HSR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/web/manifest.webmanifest">
+<meta name="theme-color" content="#0c0d12">
+<link rel="icon" type="image/png" sizes="32x32" href="/web/icon-32.png">
+<link rel="icon" type="image/png" sizes="128x128" href="/web/icon-128.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/web/icon-192.png">
+<link rel="icon" type="image/png" sizes="256x256" href="/web/icon-256.png">
+<link rel="stylesheet" href="/web/style.css">
+<script src="/web/vendor/html-to-image.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <h1>Card Maker <span>HSR</span></h1>
+  <div class="group">
+    <input id="uid" type="text" inputmode="numeric" placeholder="UID (optional)" maxlength="10" title="Leave empty to use the account linked to your HoYoLAB login">
+    <button id="hoyolab" class="primary" title="All your characters, from HoYoLAB Battle Chronicle (needs set-hoyolab-login.bat)">My HoYoLAB</button>
+    <select id="cached" title="Showcases saved on this PC"><option value="">Saved showcases…</option></select>
+  </div>
+  <div class="group">
+    <button id="new">New build</button>
+    <select id="builds" title="Your saved builds"><option value="">Saved builds…</option></select>
+    <button id="save">Save build</button>
+    <button id="delete" title="Delete the selected saved build">Delete</button>
+  </div>
+  <div class="group">
+    <button id="export-json" title="Download this build as a JSON file">JSON ↓</button>
+    <label class="button" title="Load a build or an Enka JSON file">JSON ↑<input id="import-json" type="file" accept=".json" hidden></label>
+    <select id="lang" title="Game text language"><option value="en">English</option><option value="fr">Français</option></select>
+    <button id="png" class="primary">Export PNG</button>
+    <button id="quit" title="Stop the local server and close">Quit</button>
+  </div>
+</header>
+<div id="status" class="status"></div>
+<nav id="roster" class="roster"></nav>
+<main>
+  <section class="preview"><div id="card-wrap" class="card-wrap"><div id="card"></div></div></section>
+  <section id="editor" class="editor"></section>
+</main>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>

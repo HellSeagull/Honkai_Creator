@@ -1,0 +1,632 @@
+"""What is this recording? Reads a few frames with the Windows OCR (built into Windows 10/11, no download).
+
+  fight  : the boss name above its life bar, the final score from the results screen at the end
+           ("Memorial Arena / Max Combo / Time / Score 39986"), or else the HUD's "Score" counter.
+  team   : the ~20 s character screen shown before each Memorial Arena fight ("Character Skills",
+           "Character Stigmata"); the names read at the top left are matched with the card's
+           "Team N: a, b, c" lines, which says which team it is.
+
+The card is the Template Generator's .txt (next to its .png): its fight lines ("WoP ► Alien Guard:
+Supplement ► 47904") give the bosses, and the team lines give the teams. Without a card, the boss is
+matched with the Template Generator's boss list (descriptions.json).
+
+Results are cached in study/cache/identify.json (by file, size and date).
+"""
+from __future__ import annotations
+
+import asyncio
+import difflib
+import json
+import re
+import subprocess
+from collections import Counter
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageOps
+
+from .engine import FFMPEG, NO_WINDOW, probe
+
+W, H = 1280, 720                      # frames are read at this size
+BOSS_BOX = (0.27, 0.0, 0.70, 0.06)    # boss name above the life bar (fractions of the frame)
+SCORE_BOX = (0.0, 0.11, 0.25, 0.21)   # "Score 5400" (+ SUPERSTRING's "Bonus Pts 782") at the top left
+NAME_BOX = (0.05, 0.11, 0.45, 0.24)   # character name on the team screen
+RESULT_PANEL = (0.58, 0.33, 0.99, 0.66)   # results screen: Max Combo / Time / Score and their values
+SCORE_ROW_Y = 443 / 720                   # the Score row of that panel
+HSR_BOSS_BOX = (0.30, 0.0, 0.70, 0.058)   # Star Rail: boss / Knight name above its bar (1 or 2 lines)
+POINTS_BOX = (0.84, 0.23, 1.0, 0.33)      # Star Rail: "Points 104080" (Pure Fiction, Apocalyptic Shadow)
+CYCLES_BOX = (0.915, 0.30, 0.97, 0.385)   # Star Rail: the big number under "Cycles Used:" (Anomaly)
+HSR_WORDS = ("your turn", "enemy's turn", "enemys turn", "total damage", "cycles used", "game progress",
+             "grit value", "uid:")
+SS_WORDS = ("bonus pts", "exalted", "nirvana")
+TEAM_WORDS = ("character skills", "character stigmata", "appreciation mode")
+RESULT_WORDS = ("max combo", "finalize", "restart challenge")
+MODES = {   # results-screen title -> preset
+    "memorial arena": "MEMORIAL",
+    "superstring": "SUPERSTRING",
+    "abyss": "SUPERSTRING",
+}
+# The value on the card has a fixed size (the user's rule): Memorial Arena = 5 digits, SUPERSTRING's Bonus
+# Pts = 3 digits. Readings of another size are misreads (a dropped digit, Max Combo, the results' Score).
+CARD_DIGITS = {"MEMORIAL": 5, "SUPERSTRING": 3}
+CACHE = Path(__file__).resolve().parent.parent / "study" / "cache" / "identify.json"
+VERSION = 13
+CYCLE_DIR = Path(__file__).resolve().parent.parent / "study" / "cycles"   # <digit>.npy: badge templates
+
+
+@dataclass
+class Identity:
+    path: str
+    kind: str = "unknown"          # fight / team / unknown
+    duration: float = 0.0
+    mode: str = ""                 # results-screen title, e.g. "Memorial Arena"
+    preset: str = ""               # guessed from the mode
+    boss: str = ""                 # as written in the card (or the boss list)
+    boss_read: str = ""            # what the OCR read
+    score: int | None = None
+    score_from: str = ""           # results / hud / bonus (SUPERSTRING: the card's value is Bonus Pts)
+    total: int | None = None       # SUPERSTRING: the results screen's Score (the card uses Bonus Pts)
+    finished: bool = False         # the results screen was seen: a run that reached the end
+    game: str = ""                 # HI3 / HSR
+    cycles: int | None = None      # Star Rail Anomaly: cycles used
+    team: int | None = None        # Team N of the card (team clips, and the fight of that team)
+    chars: list[str] = field(default_factory=list)   # names read on a team screen
+    card: str = ""                 # the card .txt used
+    notes: list[str] = field(default_factory=list)
+
+    def summary(self) -> str:
+        if self.kind == "team":
+            t = f"Team {self.team}" if self.team else "Team ?"
+            return f"{t}  ({', '.join(self.chars) or 'no name read'})"
+        if self.kind == "fight":
+            s = f"{self.score:,}".replace(",", " ") if self.score is not None else "?"
+            if self.cycles is not None:
+                s = f"{self.cycles} cycle{'s' if self.cycles != 1 else ''}"
+            t = f"  · Team {self.team}" if self.team else ""
+            return f"{self.boss or self.boss_read or 'boss ?'}  ► {s}{t}"
+        return "not recognised"
+
+
+# ---------------------------------------------------------------- frames + OCR
+
+def grab(video: str, t: float) -> Image.Image | None:
+    r = subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-ss", f"{max(t, 0):.2f}", "-i", video,
+                        "-frames:v", "1", "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                       capture_output=True, creationflags=NO_WINDOW)
+    if len(r.stdout) != W * H * 3:
+        return None
+    return Image.fromarray(np.frombuffer(r.stdout, np.uint8).reshape(H, W, 3))
+
+
+@dataclass
+class Word:
+    text: str
+    x: float
+    y: float
+    w: float
+    h: float
+
+
+class Ocr:
+    """Windows.Media.Ocr, English. One engine, one event loop for the whole run."""
+
+    def __init__(self):
+        from winrt.windows.globalization import Language
+        from winrt.windows.media.ocr import OcrEngine
+        self.engine = OcrEngine.try_create_from_language(Language("en-US")) or \
+            OcrEngine.try_create_from_user_profile_languages()
+        if self.engine is None:
+            raise RuntimeError("Windows OCR is not available (Settings > Language: add English).")
+        self.loop = asyncio.new_event_loop()
+
+    def lines(self, img: Image.Image, box=None, scale=1.0) -> list[list[Word]]:
+        """OCR lines as lists of words, with coordinates in the full 1280x720 frame."""
+        from winrt.windows.graphics.imaging import BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap
+        from winrt.windows.storage.streams import DataWriter
+        ox = oy = 0
+        if box:
+            ox, oy = int(box[0] * W), int(box[1] * H)
+            img = img.crop((ox, oy, int(box[2] * W), int(box[3] * H)))
+        if scale != 1:
+            img = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
+        img = img.convert("RGBA")
+        dw = DataWriter()
+        dw.write_bytes(img.tobytes())
+        bmp = SoftwareBitmap.create_copy_from_buffer(dw.detach_buffer(), BitmapPixelFormat.RGBA8,
+                                                     img.width, img.height, BitmapAlphaMode.PREMULTIPLIED)
+        res = self.loop.run_until_complete(self.engine.recognize_async(bmp))
+        out = []
+        for ln in res.lines:
+            ws = []
+            for w in ln.words:
+                b = w.bounding_rect
+                ws.append(Word(w.text, ox + b.x / scale, oy + b.y / scale, b.width / scale, b.height / scale))
+            if ws:
+                out.append(ws)
+        return out
+
+    def text(self, img, box=None, scale=1.0) -> str:
+        return "\n".join(" ".join(w.text for w in ln) for ln in self.lines(img, box, scale))
+
+
+_ocr: Ocr | None = None
+
+
+def ocr() -> Ocr:
+    global _ocr
+    if _ocr is None:
+        _ocr = Ocr()
+    return _ocr
+
+
+# ---------------------------------------------------------------- text helpers
+
+def norm(s: str) -> str:
+    """Lower case, letters/digits only, and the usual OCR mix-ups folded (l/I/1, 0/O)."""
+    s = re.sub(r"[^0-9a-z]+", " ", s.lower()).strip()
+    return s.translate(str.maketrans("l1|", "iii"))
+
+
+def clean_name(s: str) -> str:
+    """A name as read, without the symbols OCR picks up around it: the boss's red phase dots ("Herrscher of
+    Ice •"), bar edges. Quotes and brackets that belong to a name stay ('Asat Pramad: "Decay"')."""
+    s = re.sub(r'^[^\w"(\[]+', "", s.strip())
+    return re.sub(r'[^\w")\]!?]+$', "", s).strip()
+
+
+def digits(s: str) -> int | None:
+    s = s.replace("O", "0").replace("o", "0").replace("l", "1").replace("I", "1")
+    m = re.sub(r"[^0-9]", "", s)
+    return int(m) if m else None
+
+
+def similar(a: str, b: str) -> float:
+    """0..1. Whole-text fuzzy ratio, raised when one is inside the other ("Meteoroid: Epernay" / "Epernay")
+    or when every word of the shorter one is found, roughly, among the other's words (OCR drops letters:
+    "anacademic" / "Banacademic"). Names under 4 letters only count when equal."""
+    a, b = norm(a), norm(b)
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    if min(len(a), len(b)) < 4:
+        return 0.0 if (a in b.split() or b in a.split()) is False else 0.7
+    if b in a or a in b:
+        return 0.95
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    words = long_.split()
+    if all(any(difflib.SequenceMatcher(None, x, y).ratio() >= 0.8 for y in words) for x in short.split()):
+        return 0.9
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
+# ---------------------------------------------------------------- card
+
+@dataclass
+class Card:
+    path: str
+    teams: dict[int, list[str]]       # 1 -> ["Seele", "Elysia", "Bronya"]
+    fights: list[tuple[str, int | None]]   # [("Alien Guard: Supplement", 47904), ...] in team order
+    title: str = ""
+
+
+FIGHT_RE = re.compile(r"►\s*(.+?)\s*►\s*([\d\s.,]+)\s*$")
+TEAM_RE = re.compile(r"Team\s*(\d+)\s*:\s*(.+)$", re.I)
+
+
+def read_card(path: str | Path) -> Card:
+    teams, fights = {}, []
+    lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    for ln in lines:
+        if m := TEAM_RE.search(ln):
+            teams[int(m[1])] = [c.strip() for c in m[2].split(",") if c.strip()]
+        elif m := FIGHT_RE.search(ln):
+            fights.append((m[1].strip(), digits(m[2])))
+    return Card(str(path), teams, fights, lines[0].strip() if lines else "")
+
+
+def find_card(folder: str | Path, score: int | None) -> Card | None:
+    """The card .txt whose fight lines hold this score (newest first)."""
+    folder = Path(folder)
+    if not folder.is_dir() or score is None:
+        return None
+    for p in sorted(folder.glob("*.txt"), key=lambda p: p.stat().st_mtime, reverse=True):
+        c = read_card(p)
+        # the score as a whole number in the name ("…_721"): 998 must not match "…_39986"
+        if any(s == score for _, s in c.fights) or re.search(rf"(?<!\d){score}(?!\d)", p.stem):
+            return c
+    return None
+
+
+def boss_list(descriptions_json: str | Path | None, game: str = "") -> list[str]:
+    """The Template Generator's boss keys (of one game when given), "_" read as a space."""
+    try:
+        d = json.loads(Path(descriptions_json).read_text(encoding="utf-8"))
+        games = (game,) if game else ("HI3", "HSR")
+        return [k.replace("_", " ") for g in games for k in d.get(g, {}).get("Bosses", {})]
+    except Exception:
+        return []
+
+
+def best_match(read: str, names: list[str], floor=0.6) -> tuple[str, float]:
+    best, score = "", 0.0
+    for n in names:
+        s = similar(read, n)
+        if s > score:
+            best, score = n, s
+    return (best, score) if score >= floor else ("", score)
+
+
+# ---------------------------------------------------------------- reading a recording
+
+def read_results(o: Ocr, img: Image.Image) -> tuple[str, list[int]] | None:
+    """Results screen: (mode title, score readings), or None if this frame isn't one.
+    The Score row is the bottom one of the panel (Max Combo, Time, Score). Windows OCR misses a lone
+    number now and then, so the cell is read several ways and every reading is returned."""
+    lines = o.lines(img)
+    flat = " ".join(" ".join(w.text for w in ln) for ln in lines).lower()
+    if not any(k in flat for k in RESULT_WORDS):
+        # on a busy backdrop (SUPERSTRING's flower field) Windows OCR can return nothing for the whole
+        # frame: read the panel alone, zoomed (its words keep full-frame coordinates)
+        lines = o.lines(img, RESULT_PANEL, 2.0)
+        flat = " ".join(" ".join(w.text for w in ln) for ln in lines).lower()
+        if not any(k in flat for k in RESULT_WORDS):
+            return None
+    mode = ""
+    for ln in lines:
+        t = " ".join(w.text for w in ln)
+        if any(k in norm(t) for k in map(norm, MODES)) or similar(t, "Memorial Arena") > 0.8:
+            mode = t.strip()
+            break
+    words = [w for ln in lines for w in ln]
+    labels = [w.y + w.h / 2 for w in words if norm(w.text) == "score" and w.x > 0.5 * W]
+    row = labels[0] if labels else SCORE_ROW_Y * H
+    reads = [digits(w.text) for w in words
+             if abs(w.y + w.h / 2 - row) < 0.03 * H and w.x > 0.8 * W and ":" not in w.text
+             and len(re.sub(r"\D", "", w.text)) >= 3]
+    reads += read_number(o, img, (0.86, (row - 22) / H, 0.985, (row + 22) / H))
+    return mode, [r for r in reads if r is not None]
+
+
+def read_number(o: Ocr, img: Image.Image, box, min_len=3) -> list[int]:
+    """White digits on a busy background: bright pixels as black on white, with a margin, at a few
+    thresholds and zooms. Returns every reading of 3+ digits."""
+    c = img.crop((int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H))).convert("L")
+    a = np.asarray(c, dtype=np.uint8)
+    out = []
+    for thr in (170, 200):
+        bw = Image.fromarray(np.where(a > thr, 0, 255).astype(np.uint8))
+        for sc in (1.5, 2, 3):
+            big = bw.resize((int(c.width * sc), int(c.height * sc)), Image.LANCZOS)
+            big = ImageOps.expand(big, border=int(40 * sc), fill=255).convert("RGB")
+            t = re.sub(r"[^0-9OoIlS]", "", o.text(big))
+            if len(t) >= min_len:
+                out.append(digits(t.replace("S", "5")))
+    return [v for v in out if v is not None]
+
+
+# ---- Star Rail Anomaly: the number in the "Cycles Used" badge (a stylised digit OCR can't read). It is
+# compared with templates of each digit seen so far (study/cycles/<digit>.npy, made with
+# `main.py --cycle-template VIDEO SECONDS DIGIT` on a frame showing that digit).
+CYCLE_T = (12, 16, 40, 54)          # template box, from the left / bottom of the "Cycles Used:" line
+CYCLE_SEARCH = (6, 10, 46, 60)      # where to look for it (a few pixels of play)
+
+
+def _cycles_anchor(o: Ocr, img: Image.Image):
+    for ln in o.lines(img, (0.75, 0.15, 1.0, 0.5), 2):
+        if "cycl" in " ".join(w.text for w in ln).lower():
+            return min(w.x for w in ln), max(w.y + w.h for w in ln)
+    return None
+
+
+def _gray(img, x0, y1, box):
+    return np.asarray(img.crop((int(x0 + box[0]), int(y1 + box[1]), int(x0 + box[2]), int(y1 + box[3])))
+                      .convert("L"), dtype=np.float32)
+
+
+def _ncc_best(A: np.ndarray, T: np.ndarray) -> float:
+    best = -1.0
+    for dy in range(A.shape[0] - T.shape[0] + 1):
+        for dx in range(A.shape[1] - T.shape[1] + 1):
+            P = A[dy:dy + T.shape[0], dx:dx + T.shape[1]]
+            best = max(best, float((((P - P.mean()) / (P.std() + 1e-6)) * T).mean()))
+    return best
+
+
+_cycle_templates: dict[int, np.ndarray] | None = None
+
+
+def cycle_templates() -> dict[int, np.ndarray]:
+    global _cycle_templates
+    if _cycle_templates is None:
+        _cycle_templates = {int(f.stem): np.load(f) for f in CYCLE_DIR.glob("*.npy") if f.stem.isdigit()}
+    return _cycle_templates
+
+
+def read_cycles(o: Ocr, img: Image.Image) -> int | None:
+    """The cycle count of the badge, or None when no known digit matches clearly."""
+    a = _cycles_anchor(o, img)
+    temps = cycle_templates()
+    if not a or not temps:
+        return None
+    A = _gray(img, a[0], a[1], CYCLE_SEARCH)
+    scores = sorted(((_ncc_best(A, T), d) for d, T in temps.items()), reverse=True)
+    best, digit = scores[0]
+    second = scores[1][0] if len(scores) > 1 else 0.0
+    return digit if best >= 0.85 and best - second >= 0.08 else None
+
+
+# The cycle-end marker of the action order (top left): "⧗6 | AV" in Anomaly, "⧗ | AV" in Memory of Chaos. Still in the
+# queue when the fight ends = the fight took 0 cycle. Template file -> its left edge in the 1280-wide frame
+# (it only moves up and down).
+MARKERS = {"marker6.npy": 40, "marker_moc.npy": 56}
+_markers: list[tuple[np.ndarray, int]] | None = None
+
+
+def marker_seen(img: Image.Image) -> bool:
+    global _markers
+    if _markers is None:
+        _markers = [(np.load(CYCLE_DIR / f), x) for f, x in MARKERS.items() if (CYCLE_DIR / f).exists()]
+    if not _markers:
+        return False
+    from numpy.lib.stride_tricks import sliding_window_view
+    A = np.asarray(img.crop((20, 60, 140, 660)).convert("L"), dtype=np.float32)
+    for T, mx in _markers:
+        win = sliding_window_view(A, T.shape)
+        m = win.mean(axis=(2, 3), keepdims=True)
+        sd = win.std(axis=(2, 3), keepdims=True) + 1e-6
+        ncc = (((win - m) / sd) * T).mean(axis=(2, 3))
+        y, x = np.unravel_index(ncc.argmax(), ncc.shape)
+        if float(ncc.max()) >= 0.75 and abs(x + 20 - mx) <= 4:
+            return True
+    return False
+
+
+def save_cycle_template(video: str, seconds: float, digit: int) -> str:
+    img = grab(video, seconds)
+    a = _cycles_anchor(ocr(), img) if img is not None else None
+    if not a:
+        raise ValueError("No \"Cycles Used\" badge at that moment of the video.")
+    T = _gray(img, a[0], a[1], CYCLE_T)
+    CYCLE_DIR.mkdir(parents=True, exist_ok=True)
+    out = CYCLE_DIR / f"{int(digit)}.npy"
+    np.save(out, (T - T.mean()) / (T.std() + 1e-6))
+    global _cycle_templates
+    _cycle_templates = None
+    return str(out)
+
+
+def first_number(s: str) -> int | None:
+    m = re.search(r"\d[\d ]*", s)
+    return int(m[0].replace(" ", "")) if m else None
+
+
+def identify(video: str | Path, card: Card | str | Path | None = None, card_folder: str | Path | None = None,
+             descriptions_json: str | Path | None = None, use_cache=True) -> Identity:
+    video = str(video)
+    key = _cache_key(video)
+    if use_cache and card is None and (hit := _cache_get(key)):
+        ident = Identity(**hit)
+        return _link_card(ident, None, card_folder, descriptions_json)
+    o = ocr()
+    dur = probe(video).duration or 0.0
+    ident = Identity(video, duration=round(dur, 2))
+
+    # 1. the results screen in the last seconds -> a fight, its mode and final score
+    #    (the score counts up for a second or two: keep the highest reading of the last frames)
+    seen, votes, res_start = 0, Counter(), None
+    for back in (0.4, 1, 2, 3, 4.5, 6, 9, 13):
+        if dur - back < 0:
+            continue
+        img = grab(video, dur - back)
+        r = read_results(o, img) if img is not None else None
+        if not r:
+            if seen:
+                break       # went back past the start of the results screen
+            continue
+        seen += 1
+        res_start = dur - back
+        ident.kind, ident.finished = "fight", True
+        ident.mode = ident.mode or r[0]
+        votes.update(r[1])
+    if votes and not any(k in ident.mode.lower() for k in ("superstring", "abyss")):
+        five = Counter({v: c for v, c in votes.items() if len(str(v)) == 5})
+        if five:
+            votes = five    # 5 digits = Memorial Arena's score; anything else was misread
+    if votes:
+        # most readings win; the count-up animation only makes lower numbers, so a tie goes to the higher one
+        best = max(votes.items(), key=lambda kv: (kv[1], kv[0]))
+        ident.score, ident.score_from = best[0], "results"
+        if best[1] < 3:
+            ident.notes.append(f"score read only {best[1]}x (check it)")
+
+    # 2. a few frames through the clip: team screen, or a fight's HUD (boss name, scores).
+    #    SUPERSTRING's Bonus Pts is read again in the seconds just before the results screen (final value).
+    #    A take that reached its results screen already has its score: a few frames are enough for the
+    #    boss name (fewer OCR passes per take).
+    n = 4 if ident.finished else 12 if dur > 300 else 10 if dur > 120 else 8 if dur > 40 else 6
+    times = [dur * (0.08 + 0.84 * i / (n - 1)) for i in range(n)] if dur else []
+    tail = [res_start - b for b in (2, 4, 6, 9, 12, 15, 19, 24)] if res_start else []
+    boss_reads, hud_scores, bonus, team_hits, names = [], [], [], 0, []
+    hsr_hits, ss_hits, anomaly, pure_fiction, sr_boss, points, cycles = 0, 0, False, False, [], [], []
+    marks: list[tuple[float, bool]] = []     # Anomaly: (time, the "6" marker in the action order)
+    for t in sorted(t for t in times + tail if t > 0):
+        img = grab(video, t)
+        if img is None:
+            continue
+        full = o.text(img).lower()
+        if any(k in full for k in TEAM_WORDS):
+            team_hits += 1
+            name = o.lines(img, NAME_BOX, 1.5)
+            if name:
+                names.append(" ".join(w.text for w in max(name, key=lambda ln: max(w.h for w in ln))))
+            continue
+        if any(k in full for k in HSR_WORDS):           # ---- Honkai: Star Rail
+            hsr_hits += 1
+            anomaly |= "cycles used" in full or "game progress" in full
+            pure_fiction |= "grit value" in full
+            b = " ".join(o.text(img, HSR_BOSS_BOX, 2.0).split("\n")).strip()
+            if len(norm(b)) >= 3 and not re.fullmatch(r"[\d\s%/]+", b):
+                sr_boss.append(b)
+            pt = o.text(img, POINTS_BOX, 2.0).lower()
+            if "point" in pt and (v := first_number(pt.split("point", 1)[1])) is not None:
+                points.append(v)
+            if "cycles used" in full and (c := read_cycles(o, img)) is not None:
+                cycles.append(c)
+            marks.append((t, marker_seen(img)))
+            continue
+        ss_hits += any(k in full for k in SS_WORDS)     # ---- Honkai Impact 3rd
+        b = clean_name(o.text(img, BOSS_BOX, 2.0).split("\n")[0])
+        if len(norm(b)) >= 3 and t not in tail:
+            boss_reads.append(b)
+        sc = o.text(img, SCORE_BOX, 2.0).lower()     # "score\n2907\nbonus pts\n782" (value below or beside)
+        if "score" in sc:
+            v = first_number(re.split(r"bonu", sc.split("score", 1)[1])[0])
+            if v is not None:
+                hud_scores.append(v)
+        if "bonu" in sc:
+            v = first_number(sc.split("bonu", 1)[1])
+            if v is not None:
+                bonus.append((t, v))
+
+    if team_hits >= max(2, len(times) // 3) and ident.kind != "fight":
+        ident.kind, ident.game = "team", "HI3"
+        ident.chars = _dedupe(names)
+    elif hsr_hits >= 2 and hsr_hits >= len(times) // 3:
+        ident.kind, ident.game = "fight", "HSR"
+        ident.preset = "ANOMALY" if anomaly else "STARWARD"
+        ident.mode = "Anomaly Arbitration" if anomaly else ("Pure Fiction" if pure_fiction else "Starward")
+        if sr_boss:
+            b = max(sorted(set(sr_boss)), key=sr_boss.count)
+            # 'Lord of Samvartasthayi. Asat Pramad: "Decay"' -> 'Asat Pramad: "Decay"' (title before the name)
+            ident.boss_read = b.rsplit(". ", 1)[-1] if ". " in b else b
+        if points:
+            ident.score, ident.score_from = max(points), "hud"
+            ident.notes.append("points: highest HUD reading (check it)")
+        if cycles:
+            ident.cycles = max(cycles)      # it only goes up: the last count of the fight
+        # 2nd way (Anomaly): the "6" marker still in the action order at the end of the fight = 0 cycle
+        last = [m for _, m in sorted(marks)[-3:]]
+        cycle_mode = anomaly or (not pure_fiction and not points)      # Anomaly, Memory of Chaos
+        if cycle_mode and last and any(last):
+            if ident.cycles is None:
+                ident.cycles = 0
+                ident.notes.append("0 cycle: the cycle marker is still in the action order at the end")
+            elif ident.cycles != 0:
+                ident.notes.append(f"cycles: badge says {ident.cycles}, the cycle marker says 0 (check)")
+    elif boss_reads or hud_scores or bonus or ident.kind == "fight":
+        ident.kind, ident.game = "fight", "HI3"
+        if ss_hits or bonus:
+            ident.mode = ident.mode if "superstring" in ident.mode.lower() else "Superstring"
+        if boss_reads:
+            ident.boss_read = max(sorted(set(boss_reads)), key=boss_reads.count)
+        if ident.score is None and hud_scores:
+            # the counter only goes up: the last reading that isn't a misread jump
+            ok = [v for i, v in enumerate(hud_scores) if i == 0 or v <= 20 * max(hud_scores[i - 1], 1)]
+            ident.score, ident.score_from = ok[-1], "hud"
+            ident.notes.append("no results screen: score is the last HUD reading (check it)")
+        if bonus or ss_hits:
+            ident.preset = "SUPERSTRING"
+            three = [(t, v) for t, v in bonus if len(str(v)) == CARD_DIGITS["SUPERSTRING"]]
+            if bonus and not three:
+                ident.notes.append(f"Bonus Pts misread ({', '.join(str(v) for _, v in bonus[-3:])}): check it")
+            bonus = three
+            results = ident.score if ident.score_from == "results" else None
+            if results is not None and 3100 <= results <= 3999:
+                # a cleared run scores 3000 + the Bonus Pts left at the end (3782 -> 782, 3721 -> 721):
+                # exact, while the HUD's Bonus Pts keep counting down after the last frame read
+                ident.total, ident.score = results, results - 3000
+            elif bonus:
+                # SUPERSTRING's card value is the Bonus Pts: the readings closest to the end, majority first
+                last = [v for t, v in bonus if not res_start or t >= res_start - 25] or [v for _, v in bonus]
+                ident.total = ident.score
+                ident.score, ident.score_from = Counter(last).most_common(1)[0][0], "bonus"
+    if ident.mode and not ident.preset:
+        ident.preset = next((p for k, p in MODES.items() if similar(ident.mode, k) >= 0.8), "")
+    if not ident.preset and ident.game == "HI3" and ident.score is not None:
+        # no title read: the score's size says it (5 digits = Memorial Arena, 3 = SUPERSTRING's Bonus Pts)
+        ident.preset = next((p for p, n in CARD_DIGITS.items() if len(str(ident.score)) == n), "")
+    if ident.kind == "team":
+        ident.preset = "MEMORIAL"     # only Memorial Arena has team clips
+    _cache_put(key, ident)
+    return _link_card(ident, card, card_folder, descriptions_json)
+
+
+def _link_card(ident: Identity, card, card_folder, descriptions_json) -> Identity:
+    """Put the card's names on what was read: boss as written there, team number."""
+    if isinstance(card, (str, Path)):
+        card = read_card(card)
+    if card is None and card_folder and ident.kind == "fight":
+        card = find_card(card_folder, ident.score)
+    if card is None and card_folder and ident.kind == "team":
+        txts = sorted(Path(card_folder).glob("*.txt"), key=lambda p: p.stat().st_mtime, reverse=True)
+        card = next((c for c in map(read_card, txts) if c.teams), None)
+    if card:
+        ident.card = card.path
+    if ident.kind == "fight":
+        if card and card.fights:
+            # the score is exact: trust it first, then the name
+            idx = next((i for i, (_, s) in enumerate(card.fights) if s is not None and s == ident.score), None)
+            if idx is not None:   # the card has this exact score: confirmed
+                ident.notes = [n for n in ident.notes if "check" not in n]
+            if idx is None and ident.boss_read:
+                name, sc = best_match(ident.boss_read, [b for b, _ in card.fights])
+                idx = next((i for i, (b, _) in enumerate(card.fights) if b == name), None) if name else None
+            if idx is not None:
+                ident.boss = card.fights[idx][0]
+                if card.teams:
+                    ident.team = idx + 1
+        if not ident.boss and ident.boss_read:
+            ident.boss = best_match(ident.boss_read, boss_list(descriptions_json, ident.game))[0]
+    elif ident.kind == "team" and card and card.teams:
+        scores = {}
+        for t, members in card.teams.items():
+            scores[t] = sum(any(similar(r, m) >= 0.8 for r in ident.chars) for m in members)
+        best = max(scores.values(), default=0)
+        tops = [t for t, s in scores.items() if s == best]
+        if best and len(tops) == 1:
+            ident.team = tops[0]
+        elif best:
+            ident.notes.append(f"names fit teams {', '.join(map(str, tops))} equally")
+    return ident
+
+
+def _dedupe(names: list[str]) -> list[str]:
+    out = []
+    for n in names:
+        n = re.sub(r"[^\w\s'.-]", " ", n).strip()
+        n = re.sub(r"\s+", " ", n)
+        if len(norm(n)) >= 3 and not any(similar(n, o) > 0.85 for o in out):
+            out.append(n)
+    return out
+
+
+# ---------------------------------------------------------------- cache
+
+def _cache_key(video: str) -> str:
+    p = Path(video)
+    st = p.stat()
+    return f"{p.resolve()}|{st.st_size}|{int(st.st_mtime)}|v{VERSION}"
+
+
+def _cache_load() -> dict:
+    try:
+        return json.loads(CACHE.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _cache_get(key: str) -> dict | None:
+    d = _cache_load().get(key)
+    if d:
+        d = {k: v for k, v in d.items() if k in Identity.__dataclass_fields__}
+        d.update(boss="", team=None, card="")   # re-linked to the current card each time
+    return d
+
+
+def _cache_put(key: str, ident: Identity):
+    d = _cache_load()
+    d[key] = {k: v for k, v in asdict(ident).items() if k not in ("boss", "team", "card")}
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")

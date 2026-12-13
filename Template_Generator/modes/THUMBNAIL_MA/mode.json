@@ -1,0 +1,446 @@
+{
+ "_help": "The Card page of this template: one column per slot, filled from the picture library. 'field' + 'slot' = the template's form field (profiles.py) the picture goes to; fields under a column are paths in its settings ('.text' = a text layer). 'replaces': the form sections the columns take the place of. An upload's 'box' (x, y, w, h) with 'cover' + 'clip': it covers that box and is cut to it.",
+ "template": "Template_Thumbnail_MA",
+ "game": "HI3",
+ "style": "thumbnail_ma",
+ "replaces": [
+  "Columns",
+  "Props",
+  "Other text layers",
+  "Other layers (tick the ones to show)"
+ ],
+ "columns": [
+  {
+   "id": "L",
+   "label": "Left",
+   "kind": "character",
+   "field": "valk",
+   "slot": "L",
+   "gear": [
+    {
+     "kind": "boss",
+     "field": "boss",
+     "slot": "L",
+     "height": 96,
+     "id": "bL",
+     "allow_new": true,
+     "upload": {
+      "look": "Boss",
+      "size": [
+       640,
+       250
+      ],
+      "face": {
+       "size": 2.02,
+       "up": 0.5
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    }
+   ],
+   "fields": [
+    {
+     "key": "rank.L.text",
+     "label": "Rank"
+    },
+    {
+     "key": "score.L.text",
+     "label": "Score",
+     "required": true
+    },
+    {
+     "key": "score.L.hue",
+     "label": "Score colour",
+     "hue": true
+    },
+    {
+     "key": "_upload.L.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "115%",
+      "130%",
+      "150%"
+     ],
+     "when": "_upload.L.pic"
+    },
+    {
+     "key": "_upload.L.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.L.pic"
+    },
+    {
+     "key": "_upload.L.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.L.pic"
+    },
+    {
+     "key": "_upload.L.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.L.pic"
+    },
+    {
+     "key": "_upload.bL.zoom",
+     "label": "Zoom (boss)",
+     "pills": [
+      "100%",
+      "130%",
+      "160%",
+      "200%"
+     ],
+     "when": "_upload.bL.pic"
+    },
+    {
+     "key": "_upload.bL.h",
+     "label": "Across (boss)",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.bL.pic"
+    },
+    {
+     "key": "_upload.bL.v",
+     "label": "Down (boss)",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.bL.pic"
+    },
+    {
+     "key": "_upload.bL.flip",
+     "label": "Flip (boss)",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.bL.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Thumbnail",
+    "size": [
+     640,
+     1080
+    ],
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Top",
+     "flip": "No"
+    }
+   }
+  },
+  {
+   "id": "M",
+   "label": "Middle",
+   "kind": "character",
+   "field": "valk",
+   "slot": "M",
+   "gear": [
+    {
+     "kind": "boss",
+     "field": "boss",
+     "slot": "M",
+     "height": 96,
+     "id": "bM",
+     "allow_new": true,
+     "upload": {
+      "look": "Boss",
+      "size": [
+       640,
+       250
+      ],
+      "face": {
+       "size": 2.02,
+       "up": 0.5
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    }
+   ],
+   "fields": [
+    {
+     "key": "rank.M.text",
+     "label": "Rank"
+    },
+    {
+     "key": "score.M.text",
+     "label": "Score",
+     "required": true
+    },
+    {
+     "key": "score.M.hue",
+     "label": "Score colour",
+     "hue": true
+    },
+    {
+     "key": "_upload.M.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "115%",
+      "130%",
+      "150%"
+     ],
+     "when": "_upload.M.pic"
+    },
+    {
+     "key": "_upload.M.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.M.pic"
+    },
+    {
+     "key": "_upload.M.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.M.pic"
+    },
+    {
+     "key": "_upload.M.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.M.pic"
+    },
+    {
+     "key": "_upload.bM.zoom",
+     "label": "Zoom (boss)",
+     "pills": [
+      "100%",
+      "130%",
+      "160%",
+      "200%"
+     ],
+     "when": "_upload.bM.pic"
+    },
+    {
+     "key": "_upload.bM.h",
+     "label": "Across (boss)",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.bM.pic"
+    },
+    {
+     "key": "_upload.bM.v",
+     "label": "Down (boss)",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.bM.pic"
+    },
+    {
+     "key": "_upload.bM.flip",
+     "label": "Flip (boss)",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.bM.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Thumbnail",
+    "size": [
+     640,
+     1080
+    ],
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Top",
+     "flip": "No"
+    }
+   }
+  },
+  {
+   "id": "R",
+   "label": "Right",
+   "kind": "character",
+   "field": "valk",
+   "slot": "R",
+   "gear": [
+    {
+     "kind": "boss",
+     "field": "boss",
+     "slot": "R",
+     "height": 96,
+     "id": "bR",
+     "allow_new": true,
+     "upload": {
+      "look": "Boss",
+      "size": [
+       640,
+       250
+      ],
+      "face": {
+       "size": 2.02,
+       "up": 0.5
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    }
+   ],
+   "fields": [
+    {
+     "key": "rank.R.text",
+     "label": "Rank"
+    },
+    {
+     "key": "score.R.text",
+     "label": "Score",
+     "required": true
+    },
+    {
+     "key": "score.R.hue",
+     "label": "Score colour",
+     "hue": true
+    },
+    {
+     "key": "_upload.R.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "115%",
+      "130%",
+      "150%"
+     ],
+     "when": "_upload.R.pic"
+    },
+    {
+     "key": "_upload.R.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.R.pic"
+    },
+    {
+     "key": "_upload.R.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.R.pic"
+    },
+    {
+     "key": "_upload.R.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.R.pic"
+    },
+    {
+     "key": "_upload.bR.zoom",
+     "label": "Zoom (boss)",
+     "pills": [
+      "100%",
+      "130%",
+      "160%",
+      "200%"
+     ],
+     "when": "_upload.bR.pic"
+    },
+    {
+     "key": "_upload.bR.h",
+     "label": "Across (boss)",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.bR.pic"
+    },
+    {
+     "key": "_upload.bR.v",
+     "label": "Down (boss)",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.bR.pic"
+    },
+    {
+     "key": "_upload.bR.flip",
+     "label": "Flip (boss)",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.bR.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Thumbnail",
+    "size": [
+     640,
+     1080
+    ],
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Top",
+     "flip": "No"
+    }
+   }
+  }
+ ]
+}

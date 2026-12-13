@@ -1,0 +1,1195 @@
+{
+ "_help": "The Card page of this template: one column per slot, filled from the picture library. 'field' + 'slot' = the template's form field (profiles.py) the picture goes to; fields under a column are paths in its settings ('.text' = a text layer). 'replaces': the form sections the columns take the place of. An upload with 'size' (w, h) on a 'pick' field with anchors covers that cell at the slot's anchor and is cut to it. 'face': a new picture is cut around its face when it is added (Template_Generator/facecrop.py), as the template's portraits.",
+ "template": "Template_MA_HD",
+ "game": "HI3",
+ "style": "memorial",
+ "replaces": [
+  "Bosses (one column per row of the image)",
+  "Team vs boss 1 (top row)",
+  "Team vs boss 2 (middle row)",
+  "Team vs boss 3 (bottom row)",
+  "Other text layers",
+  "Other layers (tick the ones to show)"
+ ],
+ "rows": [
+  {
+   "label": "Fight 1 (top row)",
+   "columns": [
+    {
+     "id": "bT",
+     "label": "Boss",
+     "kind": "boss",
+     "field": "boss",
+     "slot": "T",
+     "type": "boss_type.T",
+     "name": "boss_name.T.text",
+     "height": 120,
+     "fields": [
+      {
+       "key": "boss_name.T.text",
+       "label": "Name"
+      },
+      {
+       "key": "boss_rank.T.text",
+       "label": "Rank"
+      },
+      {
+       "key": "score.T.text",
+       "label": "Score",
+       "required": true
+      },
+      {
+       "key": "_upload.bT.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.bT.pic"
+      },
+      {
+       "key": "_upload.bT.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.bT.pic"
+      },
+      {
+       "key": "_upload.bT.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.bT.pic"
+      },
+      {
+       "key": "_upload.bT.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.bT.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Boss",
+      "size": [
+       255,
+       254
+      ],
+      "face": {
+       "size": 3.36,
+       "up": 0.53
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    },
+    {
+     "id": "aT",
+     "label": "Astral Op",
+     "kind": "astral",
+     "field": "astral",
+     "slot": "T",
+     "height": 120,
+     "fields": [
+      {
+       "key": "astral_rank.T.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.aT.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.aT.pic"
+      },
+      {
+       "key": "_upload.aT.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.aT.pic"
+      },
+      {
+       "key": "_upload.aT.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.aT.pic"
+      },
+      {
+       "key": "_upload.aT.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.aT.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "group": "AstralOp",
+      "box": [
+       522,
+       181,
+       174,
+       139
+      ],
+      "cover": true,
+      "clip": true,
+      "face": {
+       "size": 1.64,
+       "up": 0.57
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    },
+    {
+     "id": "TL",
+     "label": "Left",
+     "kind": "character",
+     "field": "valk",
+     "slot": "TL",
+     "type": "valk_type.TL",
+     "name": "valk_name.TL.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.TL.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.TL.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.TL.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.TL.pic"
+      },
+      {
+       "key": "_upload.TL.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.TL.pic"
+      },
+      {
+       "key": "_upload.TL.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.TL.pic"
+      },
+      {
+       "key": "_upload.TL.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.TL.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    },
+    {
+     "id": "TM",
+     "label": "Middle",
+     "kind": "character",
+     "field": "valk",
+     "slot": "TM",
+     "type": "valk_type.TM",
+     "name": "valk_name.TM.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.TM.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.TM.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.TM.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.TM.pic"
+      },
+      {
+       "key": "_upload.TM.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.TM.pic"
+      },
+      {
+       "key": "_upload.TM.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.TM.pic"
+      },
+      {
+       "key": "_upload.TM.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.TM.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    },
+    {
+     "id": "TR",
+     "label": "Right",
+     "kind": "character",
+     "field": "valk",
+     "slot": "TR",
+     "type": "valk_type.TR",
+     "name": "valk_name.TR.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.TR.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.TR.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.TR.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.TR.pic"
+      },
+      {
+       "key": "_upload.TR.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.TR.pic"
+      },
+      {
+       "key": "_upload.TR.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.TR.pic"
+      },
+      {
+       "key": "_upload.TR.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.TR.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "Fight 2 (middle row)",
+   "columns": [
+    {
+     "id": "bM",
+     "label": "Boss",
+     "kind": "boss",
+     "field": "boss",
+     "slot": "M",
+     "type": "boss_type.M",
+     "name": "boss_name.M.text",
+     "height": 120,
+     "fields": [
+      {
+       "key": "boss_name.M.text",
+       "label": "Name"
+      },
+      {
+       "key": "boss_rank.M.text",
+       "label": "Rank"
+      },
+      {
+       "key": "score.M.text",
+       "label": "Score",
+       "required": true
+      },
+      {
+       "key": "_upload.bM.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.bM.pic"
+      },
+      {
+       "key": "_upload.bM.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.bM.pic"
+      },
+      {
+       "key": "_upload.bM.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.bM.pic"
+      },
+      {
+       "key": "_upload.bM.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.bM.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Boss",
+      "size": [
+       255,
+       254
+      ],
+      "face": {
+       "size": 3.36,
+       "up": 0.53
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    },
+    {
+     "id": "aM",
+     "label": "Astral Op",
+     "kind": "astral",
+     "field": "astral",
+     "slot": "M",
+     "height": 120,
+     "fields": [
+      {
+       "key": "astral_rank.M.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.aM.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.aM.pic"
+      },
+      {
+       "key": "_upload.aM.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.aM.pic"
+      },
+      {
+       "key": "_upload.aM.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.aM.pic"
+      },
+      {
+       "key": "_upload.aM.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.aM.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "group": "AstralOp",
+      "box": [
+       522,
+       451,
+       174,
+       139
+      ],
+      "cover": true,
+      "clip": true,
+      "face": {
+       "size": 1.64,
+       "up": 0.57
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    },
+    {
+     "id": "ML",
+     "label": "Left",
+     "kind": "character",
+     "field": "valk",
+     "slot": "ML",
+     "type": "valk_type.ML",
+     "name": "valk_name.ML.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.ML.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.ML.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.ML.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.ML.pic"
+      },
+      {
+       "key": "_upload.ML.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.ML.pic"
+      },
+      {
+       "key": "_upload.ML.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.ML.pic"
+      },
+      {
+       "key": "_upload.ML.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.ML.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    },
+    {
+     "id": "MM",
+     "label": "Middle",
+     "kind": "character",
+     "field": "valk",
+     "slot": "MM",
+     "type": "valk_type.MM",
+     "name": "valk_name.MM.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.MM.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.MM.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.MM.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.MM.pic"
+      },
+      {
+       "key": "_upload.MM.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.MM.pic"
+      },
+      {
+       "key": "_upload.MM.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.MM.pic"
+      },
+      {
+       "key": "_upload.MM.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.MM.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    },
+    {
+     "id": "MR",
+     "label": "Right",
+     "kind": "character",
+     "field": "valk",
+     "slot": "MR",
+     "type": "valk_type.MR",
+     "name": "valk_name.MR.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.MR.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.MR.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.MR.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.MR.pic"
+      },
+      {
+       "key": "_upload.MR.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.MR.pic"
+      },
+      {
+       "key": "_upload.MR.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.MR.pic"
+      },
+      {
+       "key": "_upload.MR.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.MR.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    }
+   ]
+  },
+  {
+   "label": "Fight 3 (bottom row)",
+   "columns": [
+    {
+     "id": "bB",
+     "label": "Boss",
+     "kind": "boss",
+     "field": "boss",
+     "slot": "B",
+     "type": "boss_type.B",
+     "name": "boss_name.B.text",
+     "height": 120,
+     "fields": [
+      {
+       "key": "boss_name.B.text",
+       "label": "Name"
+      },
+      {
+       "key": "boss_rank.B.text",
+       "label": "Rank"
+      },
+      {
+       "key": "score.B.text",
+       "label": "Score",
+       "required": true
+      },
+      {
+       "key": "_upload.bB.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.bB.pic"
+      },
+      {
+       "key": "_upload.bB.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.bB.pic"
+      },
+      {
+       "key": "_upload.bB.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.bB.pic"
+      },
+      {
+       "key": "_upload.bB.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.bB.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Boss",
+      "size": [
+       255,
+       254
+      ],
+      "face": {
+       "size": 3.36,
+       "up": 0.53
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    },
+    {
+     "id": "aB",
+     "label": "Astral Op",
+     "kind": "astral",
+     "field": "astral",
+     "slot": "B",
+     "height": 120,
+     "fields": [
+      {
+       "key": "astral_rank.B.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.aB.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.aB.pic"
+      },
+      {
+       "key": "_upload.aB.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.aB.pic"
+      },
+      {
+       "key": "_upload.aB.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.aB.pic"
+      },
+      {
+       "key": "_upload.aB.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.aB.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "group": "AstralOp",
+      "box": [
+       522,
+       721,
+       174,
+       139
+      ],
+      "cover": true,
+      "clip": true,
+      "face": {
+       "size": 1.64,
+       "up": 0.57
+      },
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      }
+     }
+    },
+    {
+     "id": "BL",
+     "label": "Left",
+     "kind": "character",
+     "field": "valk",
+     "slot": "BL",
+     "type": "valk_type.BL",
+     "name": "valk_name.BL.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.BL.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.BL.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.BL.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.BL.pic"
+      },
+      {
+       "key": "_upload.BL.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.BL.pic"
+      },
+      {
+       "key": "_upload.BL.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.BL.pic"
+      },
+      {
+       "key": "_upload.BL.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.BL.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    },
+    {
+     "id": "BM",
+     "label": "Middle",
+     "kind": "character",
+     "field": "valk",
+     "slot": "BM",
+     "type": "valk_type.BM",
+     "name": "valk_name.BM.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.BM.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.BM.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.BM.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.BM.pic"
+      },
+      {
+       "key": "_upload.BM.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.BM.pic"
+      },
+      {
+       "key": "_upload.BM.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.BM.pic"
+      },
+      {
+       "key": "_upload.BM.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.BM.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    },
+    {
+     "id": "BR",
+     "label": "Right",
+     "kind": "character",
+     "field": "valk",
+     "slot": "BR",
+     "type": "valk_type.BR",
+     "name": "valk_name.BR.text",
+     "name_from": "short",
+     "height": 120,
+     "fields": [
+      {
+       "key": "valk_name.BR.text",
+       "label": "Name"
+      },
+      {
+       "key": "valk_rank.BR.text",
+       "label": "Rank"
+      },
+      {
+       "key": "_upload.BR.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "130%",
+        "160%",
+        "200%"
+       ],
+       "when": "_upload.BR.pic"
+      },
+      {
+       "key": "_upload.BR.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ],
+       "when": "_upload.BR.pic"
+      },
+      {
+       "key": "_upload.BR.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ],
+       "when": "_upload.BR.pic"
+      },
+      {
+       "key": "_upload.BR.flip",
+       "label": "Flip",
+       "pills": [
+        "No",
+        "Yes"
+       ],
+       "when": "_upload.BR.pic"
+      }
+     ],
+     "allow_new": true,
+     "upload": {
+      "look": "Memorial",
+      "size": [
+       174,
+       170
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "flip": "No"
+      },
+      "face": true
+     }
+    }
+   ]
+  }
+ ]
+}

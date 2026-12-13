@@ -1,0 +1,598 @@
+{
+ "_help": "One entry per character / boss / weapon... 'pictures': one list per style (first = default). Edit names, types and defaults in the app's Library page or here.",
+ "types": [
+  "Physical",
+  "Fire",
+  "Ice",
+  "Lightning",
+  "Wind",
+  "Quantum",
+  "Imaginary"
+ ],
+ "kinds": {
+  "character": {
+   "label": "Characters",
+   "typed": true
+  },
+  "boss": {
+   "label": "Bosses",
+   "typed": true
+  },
+  "weapon": {
+   "label": "Weapons"
+  },
+  "stigmata": {
+   "label": "Stigmata"
+  },
+  "astral": {
+   "label": "Astral Ops"
+  },
+  "state": {
+   "label": "States"
+  },
+  "prop": {
+   "label": "Props"
+  },
+  "mode": {
+   "label": "Game modes"
+  },
+  "splash": {
+   "label": "Splash art"
+  },
+  "king": {
+   "label": "Kings"
+  },
+  "logo": {
+   "label": "Logos"
+  }
+ },
+ "items": [
+  {
+   "id": "argenti",
+   "kind": "boss",
+   "name": "Argenti",
+   "short": "Argenti",
+   "pictures": {
+    "starward": [
+     "boss/starward/Argenti_L.png"
+    ]
+   }
+  },
+  {
+   "id": "banacademic",
+   "kind": "boss",
+   "name": "Banacademic",
+   "short": "Banacademic",
+   "pictures": {
+    "starward": [
+     "boss/starward/Banacademic_L.png",
+     "boss/starward/Banacademic_M.png"
+    ]
+   }
+  },
+  {
+   "id": "cocolia",
+   "kind": "boss",
+   "name": "Cocolia",
+   "short": "Cocolia",
+   "pictures": {
+    "starward": [
+     "boss/starward/Cocolia_M.png"
+    ]
+   }
+  },
+  {
+   "id": "cocolias",
+   "kind": "boss",
+   "name": "Cocolia",
+   "short": "Cocolia S",
+   "pictures": {
+    "starward": [
+     "boss/starward/Cocolia_S_M.png"
+    ]
+   },
+   "tags": "#cocolia"
+  },
+  {
+   "id": "darksam",
+   "kind": "boss",
+   "name": "Dark SAM",
+   "short": "B SAM",
+   "pictures": {
+    "starward": [
+     "boss/starward/B_SAM_M.png",
+     "boss/starward/B_SAM_R.png"
+    ]
+   },
+   "tags": "#darksam"
+  },
+  {
+   "id": "ebondeer",
+   "kind": "boss",
+   "name": "Ebon Deer",
+   "short": "Ebon Deer",
+   "pictures": {
+    "starward": [
+     "boss/starward/Ebon_Deer_L.png",
+     "boss/starward/Ebon_Deer_M.png"
+    ]
+   },
+   "tags": "#ebondeer"
+  },
+  {
+   "id": "feixiao",
+   "kind": "boss",
+   "name": "Feixiao",
+   "short": "Feixiao",
+   "pictures": {
+    "starward": [
+     "boss/starward/Feixiao_M.png"
+    ]
+   }
+  },
+  {
+   "id": "flamereaver",
+   "kind": "boss",
+   "name": "Flame Reaver",
+   "short": "Flame Reaver",
+   "pictures": {
+    "starward": [
+     "boss/starward/Flame_Reaver_L.png"
+    ]
+   },
+   "tags": "#flamereaver #khaslana #phainon"
+  },
+  {
+   "id": "fulwish",
+   "kind": "boss",
+   "name": "Fulwish",
+   "short": "Fulwish",
+   "pictures": {
+    "starward": [
+     "boss/starward/Fulwish_R.png"
+    ]
+   }
+  },
+  {
+   "id": "gepard",
+   "kind": "boss",
+   "name": "Gepard",
+   "short": "Gepard",
+   "pictures": {
+    "starward": [
+     "boss/starward/Gepard_L.png",
+     "boss/starward/Gepard_M.png"
+    ]
+   }
+  },
+  {
+   "id": "graphia",
+   "kind": "boss",
+   "name": "Graphia",
+   "short": "Graphia",
+   "pictures": {
+    "starward": [
+     "boss/starward/Graphia_M.png",
+     "boss/starward/Graphia_R.png"
+    ]
+   }
+  },
+  {
+   "id": "hoolay",
+   "kind": "boss",
+   "name": "Hoolay",
+   "short": "Hoolay",
+   "pictures": {
+    "starward": [
+     "boss/starward/Hoolay_L.png"
+    ]
+   }
+  },
+  {
+   "id": "ichor",
+   "kind": "boss",
+   "name": "Ichor",
+   "short": "Ichor",
+   "pictures": {
+    "starward": [
+     "boss/starward/Ichor_M.png",
+     "boss/starward/Ichor_R.png"
+    ]
+   }
+  },
+  {
+   "id": "kafka",
+   "kind": "boss",
+   "name": "Kafka",
+   "short": "Kafka",
+   "pictures": {
+    "starward": [
+     "boss/starward/Kafka_L.png"
+    ]
+   }
+  },
+  {
+   "id": "lygus",
+   "kind": "boss",
+   "name": "Lygus",
+   "short": "Lygus",
+   "pictures": {
+    "starward": [
+     "boss/starward/Lygus_L.png",
+     "boss/starward/Lygus_M.png"
+    ]
+   }
+  },
+  {
+   "id": "nikador",
+   "kind": "boss",
+   "name": "Nikador",
+   "short": "Nikador",
+   "pictures": {
+    "starward": [
+     "boss/starward/Nikador_L.png",
+     "boss/starward/Nikador_M.png"
+    ]
+   }
+  },
+  {
+   "id": "pollux",
+   "kind": "boss",
+   "name": "Pollux",
+   "short": "Pollux",
+   "pictures": {
+    "starward": [
+     "boss/starward/Pollux_M.png",
+     "boss/starward/Pollux_R.png"
+    ]
+   }
+  },
+  {
+   "id": "pompom",
+   "kind": "boss",
+   "name": "PomPom",
+   "short": "PomPom",
+   "pictures": {
+    "starward": [
+     "boss/starward/PomPom_L.png",
+     "boss/starward/PomPom_M.png"
+    ]
+   }
+  },
+  {
+   "id": "sam",
+   "kind": "boss",
+   "name": "SAM",
+   "short": "SAM",
+   "pictures": {
+    "starward": [
+     "boss/starward/SAM_L.png",
+     "boss/starward/SAM_M.png"
+    ]
+   }
+  },
+  {
+   "id": "sparxicon",
+   "kind": "boss",
+   "name": "SparxiCon",
+   "short": "SparxiCon",
+   "pictures": {
+    "starward": [
+     "boss/starward/SparxiCon_L.png",
+     "boss/starward/SparxiCon_M.png"
+    ]
+   }
+  },
+  {
+   "id": "truesting",
+   "kind": "boss",
+   "name": "True Sting",
+   "short": "True Sting",
+   "pictures": {
+    "starward": [
+     "boss/starward/True_Sting_L.png",
+     "boss/starward/True_Sting_M.png"
+    ]
+   },
+   "tags": "#truesting #swarm"
+  },
+  {
+   "id": "yabuli",
+   "kind": "boss",
+   "name": "Yabuli",
+   "short": "Yabuli",
+   "pictures": {
+    "starward": [
+     "boss/starward/Yabuli_M.png",
+     "boss/starward/Yabuli_R.png"
+    ]
+   }
+  },
+  {
+   "id": "apocalypticshadow",
+   "kind": "mode",
+   "name": "Apocalyptic Shadow",
+   "short": "Apocalyptic Shadow",
+   "pictures": {
+    "starward": [
+     "mode/starward/Apocalyptic Shadow.png"
+    ]
+   }
+  },
+  {
+   "id": "moc",
+   "kind": "mode",
+   "name": "MoC",
+   "short": "MoC",
+   "pictures": {
+    "starward": [
+     "mode/starward/MoC.png"
+    ]
+   }
+  },
+  {
+   "id": "purefiction",
+   "kind": "mode",
+   "name": "Pure Fiction",
+   "short": "Pure Fiction",
+   "pictures": {
+    "starward": [
+     "mode/starward/Pure Fiction.png"
+    ]
+   }
+  },
+  {
+   "id": "acheron",
+   "kind": "splash",
+   "name": "Acheron",
+   "short": "Acheron",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/Acheron_upscayl_2x_upscayl-standard-4x.png"
+    ]
+   },
+   "tags": "#acheron #raidenmei"
+  },
+  {
+   "id": "aha",
+   "kind": "splash",
+   "name": "Aha",
+   "short": "Aha",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/Nihilux_Render13_Hoyo-transparents.png"
+    ]
+   },
+   "tags": "#aeonaha #aha #nihilux"
+  },
+  {
+   "id": "castorice",
+   "kind": "splash",
+   "name": "Castorice",
+   "short": "Castorice",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/Castorice_Render4_Hoyo-Transparents.png"
+    ]
+   },
+   "tags": "#castorice"
+  },
+  {
+   "id": "evanescia",
+   "kind": "splash",
+   "name": "Evanescia",
+   "short": "Evanescia",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/Evanescia_R.png"
+    ]
+   }
+  },
+  {
+   "id": "himekonova",
+   "kind": "splash",
+   "name": "Himeko Nova",
+   "short": "Himeko Nova",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/Himeko_Render10_Hoyo-transparents.png"
+    ]
+   },
+   "tags": "#himeko #muratahimeko #himekonova"
+  },
+  {
+   "id": "khaslana",
+   "kind": "splash",
+   "name": "Khaslana",
+   "short": "Khaslana",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/Phainon_Render4_Hoyo-transparents (1).png"
+    ]
+   },
+   "tags": "#phainon #khaslana #kevinkaslana"
+  },
+  {
+   "id": "sam",
+   "kind": "splash",
+   "name": "SAM",
+   "short": "SAM",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/SAM_M.png"
+    ]
+   }
+  },
+  {
+   "id": "sw999",
+   "kind": "splash",
+   "name": "SW999",
+   "short": "SW999",
+   "pictures": {
+    "anomaly": [
+     "splash/anomaly/SW999_M.png",
+     "splash/anomaly/SW999_L.png"
+    ]
+   }
+  },
+  {
+   "id": "archlotus",
+   "kind": "king",
+   "name": "Archlotus",
+   "short": "Archlotus",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/Archlotus.png"
+    ]
+   }
+  },
+  {
+   "id": "asatpramad",
+   "kind": "king",
+   "name": "Asat Pramad",
+   "short": "Asat Pramad",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/Asat Pramad.png"
+    ]
+   }
+  },
+  {
+   "id": "evanescia",
+   "kind": "king",
+   "name": "Evanescia",
+   "short": "Evanescia",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/Evanescia.png"
+    ]
+   }
+  },
+  {
+   "id": "graphia",
+   "kind": "king",
+   "name": "Graphia",
+   "short": "Graphia",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/Graphia.png"
+    ]
+   }
+  },
+  {
+   "id": "irontomb",
+   "kind": "king",
+   "name": "IronTomb",
+   "short": "IronTomb",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/IronTomb.png"
+    ]
+   }
+  },
+  {
+   "id": "skaracabaz",
+   "kind": "king",
+   "name": "Skaracabaz",
+   "short": "Skaracabaz",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/Skaracabaz.png"
+    ]
+   }
+  },
+  {
+   "id": "yabuli",
+   "kind": "king",
+   "name": "Yabuli",
+   "short": "Yabuli",
+   "pictures": {
+    "anomaly": [
+     "king/anomaly/Yabuli.png"
+    ]
+   }
+  },
+  {
+   "id": "honkaistarraillogo4ktransparent",
+   "kind": "logo",
+   "name": "Honkai_Star_Rail_logo_4K_transparent",
+   "short": "Honkai_Star_Rail_logo_4K_transparent",
+   "pictures": {
+    "starward": [
+     "logo/starward/Honkai_Star_Rail_logo_4K_transparent.png"
+    ]
+   },
+   "anchor": [
+    0.4713,
+    0.4993
+   ],
+   "rotate": -1.11
+  },
+  {
+   "id": "new",
+   "kind": "character",
+   "name": "Himeko Nova",
+   "short": "Himeko Nova",
+   "pictures": {
+    "default": [
+     "character/default/Himeko_Render10_Hoyo-transparents.png"
+    ]
+   },
+   "tags": "#himeko #muratahimeko #himekoanova",
+   "type": "Fire"
+  },
+  {
+   "id": "new2",
+   "kind": "character",
+   "name": "Castorice",
+   "short": "Castorice",
+   "pictures": {
+    "default": [
+     "character/default/Castorice_Render4_Hoyo-Transparents (1).png"
+    ]
+   },
+   "tags": "#castorice",
+   "type": "Quantum"
+  },
+  {
+   "id": "new3",
+   "kind": "character",
+   "name": "Khaslana",
+   "short": "Khaslana",
+   "pictures": {
+    "default": [
+     "character/default/Phainon_Render4_Hoyo-transparents (1).png"
+    ]
+   },
+   "type": "Physical",
+   "tags": "#phainon #khaslana #kevinkaslana"
+  },
+  {
+   "id": "new4",
+   "kind": "character",
+   "name": "Silver Wolf 999",
+   "short": "Silver Wolf 999",
+   "pictures": {
+    "default": [
+     "character/default/Silverwolf_Render9_Hoyo-transparents.png",
+     "character/default/Silverwolf_Render11_Hoyo-transparents (1).png",
+     "character/default/Silverwolf_Render10_Hoyo-transparents (1).png"
+    ]
+   },
+   "type": "Imaginary",
+   "tags": "#silverwolf #sw999 #bronya #bronyazaychik"
+  },
+  {
+   "id": "new5",
+   "kind": "character",
+   "name": "New",
+   "short": "New",
+   "pictures": {
+    "default": [
+     "character/default/Nihilux_Render13_Hoyo-transparents.png"
+    ]
+   },
+   "type": "Quantum"
+  }
+ ]
+}

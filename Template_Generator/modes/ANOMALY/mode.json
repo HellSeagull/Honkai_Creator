@@ -1,0 +1,279 @@
+{
+ "_help": "The Card page of this template: one column per slot, filled from the picture library. 'field' + 'slot' = the template's form field (profiles.py) the picture goes to; fields under a column are paths in its settings ('.text' = a text layer). 'replaces': the form sections the columns take the place of. 'insert': a library picture the render puts under every layer, filling the see-through area around 'seed' (x, y in template pixels); 'value': the description value ({king}) the pick sets and is pre-filled from; 'allow_new': the picker can take a new picture from a file or the clipboard. 'insert' with 'box': the picture is fitted in that layer's box, above it, 'hide' layers hidden, 'shadow' = GIMP Drop Shadow values. 'shadow' and the 'look' pills (a field '_insert.<key>.look', default in 'defaults') name presets of Template_Generator/filters.json; 'looks_fixed': looks always applied. 'upload': the column takes a new picture (file / clipboard, saved in the Library) that is not a layer of the template: the render puts it where the template's own go, with the template's look (filters.json 'looks': curve + shadows). A 'place' column covers its side's block and is cut to it; otherwise 'box' (x, y, w, h) is the frame it is fitted in ('align' 0..1, [0.5, 1] = standing on the bottom), at the top of 'group'. 'quiet': warnings it makes moot. A field's 'when': shown only when that value is set. 'upload' with 'auto': the picture is placed by its face (Template_Generator/autoplace.py: sized and put where the template's own show a face, mirrored to look towards the middle, kept inside the block); faces not found are drawn once by the user and kept in games/<GAME>/framing.json. 'auto' may hold face_h / x / y to change the block's face point.",
+ "template": "HSR_Anomaly",
+ "game": "HSR",
+ "style": "anomaly",
+ "replaces": [
+  "Splash art (choose the side of each one to show)",
+  "Other layers (tick the ones to show)"
+ ],
+ "rows": [
+  {
+   "columns": [
+    {
+     "id": "L",
+     "label": "Left",
+     "kind": "splash",
+     "field": "splash",
+     "slot": "L",
+     "required": false,
+     "allow_new": true,
+     "upload": {
+      "look": "HSR character",
+      "auto": {},
+      "defaults": {
+       "zoom": "100%",
+       "opens": ""
+      }
+     },
+     "fields": [
+      {
+       "key": "_upload.L.zoom",
+       "label": "Size",
+       "pills": [
+        "85%",
+        "100%",
+        "115%",
+        "130%"
+       ],
+       "when": "_upload.L.pic"
+      },
+      {
+       "key": "_upload.L.opens",
+       "label": "Looks",
+       "options": [
+        "",
+        "L",
+        "M",
+        "R"
+       ],
+       "labels": {
+        "": "Auto",
+        "L": "Left",
+        "M": "Front",
+        "R": "Right"
+       },
+       "when": "_upload.L.pic"
+      }
+     ]
+    },
+    {
+     "id": "M",
+     "label": "Middle",
+     "kind": "splash",
+     "field": "splash",
+     "slot": "M",
+     "required": false,
+     "allow_new": true,
+     "upload": {
+      "look": "HSR character",
+      "auto": {},
+      "defaults": {
+       "zoom": "100%",
+       "opens": ""
+      }
+     },
+     "fields": [
+      {
+       "key": "_upload.M.zoom",
+       "label": "Size",
+       "pills": [
+        "85%",
+        "100%",
+        "115%",
+        "130%"
+       ],
+       "when": "_upload.M.pic"
+      },
+      {
+       "key": "_upload.M.opens",
+       "label": "Looks",
+       "options": [
+        "",
+        "L",
+        "M",
+        "R"
+       ],
+       "labels": {
+        "": "Auto",
+        "L": "Left",
+        "M": "Front",
+        "R": "Right"
+       },
+       "when": "_upload.M.pic"
+      }
+     ]
+    },
+    {
+     "id": "R",
+     "label": "Right",
+     "kind": "splash",
+     "field": "splash",
+     "slot": "R",
+     "required": false,
+     "allow_new": true,
+     "upload": {
+      "look": "HSR character",
+      "auto": {},
+      "defaults": {
+       "zoom": "100%",
+       "opens": ""
+      }
+     },
+     "fields": [
+      {
+       "key": "_upload.R.zoom",
+       "label": "Size",
+       "pills": [
+        "85%",
+        "100%",
+        "115%",
+        "130%"
+       ],
+       "when": "_upload.R.pic"
+      },
+      {
+       "key": "_upload.R.opens",
+       "label": "Looks",
+       "options": [
+        "",
+        "L",
+        "M",
+        "R"
+       ],
+       "labels": {
+        "": "Auto",
+        "L": "Left",
+        "M": "Front",
+        "R": "Right"
+       },
+       "when": "_upload.R.pic"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "columns": [
+    {
+     "id": "king",
+     "label": "King",
+     "kind": "king",
+     "value": "king",
+     "allow_new": true,
+     "insert": {
+      "key": "king",
+      "seed": [
+       960,
+       700
+      ],
+      "defaults": {
+       "zoom": "100%",
+       "h": "Center",
+       "v": "Middle",
+       "look": "Courbe Honkai"
+      }
+     },
+     "fields": [
+      {
+       "key": "_insert.king.zoom",
+       "label": "Zoom",
+       "pills": [
+        "100%",
+        "125%",
+        "150%",
+        "200%"
+       ]
+      },
+      {
+       "key": "_insert.king.h",
+       "label": "Across",
+       "pills": [
+        "Left",
+        "Center",
+        "Right"
+       ]
+      },
+      {
+       "key": "_insert.king.v",
+       "label": "Down",
+       "pills": [
+        "Top",
+        "Middle",
+        "Bottom"
+       ]
+      },
+      {
+       "key": "_insert.king.look",
+       "label": "Curve",
+       "pills": [
+        "Courbe Honkai",
+        "None"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "logo",
+     "label": "Logo",
+     "kind": "logo",
+     "allow_new": true,
+     "required": false,
+     "insert": {
+      "key": "logo",
+      "box": "HSR",
+      "hide": [
+       "HSR",
+       "HSR Pink",
+       "HSR aha"
+      ],
+      "shadow": "Ombre Score",
+      "defaults": {
+       "zoom": "100%",
+       "shadow": "Off"
+      },
+      "align": [
+       0.5,
+       1.0
+      ],
+      "shadow_switch": "Ombre Logo",
+      "when": "logo"
+     },
+     "fields": [
+      {
+       "key": "_insert.logo.zoom",
+       "label": "Size",
+       "pills": [
+        "75%",
+        "90%",
+        "100%",
+        "115%"
+       ]
+      },
+      {
+       "key": "_insert.logo.shadow",
+       "label": "Shadow",
+       "pills": [
+        "On",
+        "Off"
+       ],
+       "default": "Off"
+      }
+     ]
+    }
+   ],
+   "min_columns": 3
+  }
+ ],
+ "hue_simple": true,
+ "shown_only": [
+  "text"
+ ],
+ "value_checks": [
+  {
+   "field": "logo",
+   "layer": "HSR",
+   "label": "Logo"
+  }
+ ]
+}

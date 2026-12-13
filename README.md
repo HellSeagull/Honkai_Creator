@@ -1,0 +1,428 @@
+# Honkai Creator
+
+One window for every Honkai tool. The icon at the **top left** opens the mode switcher:
+- **Video Maker**: Recordings → Card → Clips → Music → Render → Done (this README).
+- **BG Remover**: cuts a character out of its background, transparent PNG up to 4K (`BG_Remover\README.md`).
+- **Card Maker**: Star Rail character cards from HoYoLAB or by hand (`Card_Maker\README.md`).
+- **Template Generator**: the Card step's page with **every** template (cards and thumbnails), nothing pre-filled. Same settings,
+  presets, `descriptions.json` and `output\` as the GIMP program in `Template_Generator\` (still there: `Template Generator.bat`).
+- **Music Video**: a song + a list of videos → a video cut on the beat, with a circle visualizer around your logo and the
+  song's lyrics. See Music Video below.
+- **Library**: the pictures the cards use (characters, bosses, weapons, stigmata…), per game. See Library below.
+- **Settings** (gear, under a line): the backdrop of every mode (see Background below).
+- **Also open**: the **Recorder** (`Recorder\`, tray app, Alt+F10 saves) stays its own program; the switcher starts it.
+
+Start: **Honkai Creator** in the Start menu / taskbar, or double-click **Honkai Creator.bat** (the first run installs
+the libraries). It opens the mode used last; `Honkai Creator.bat --video`, `--cutout [pictures…]`, `--cards` or `--musicvideo` picks one.
+
+## Video Maker
+
+Builds **intro + content clips + outro** with music, cutting each clip by rules picked from its file name and its preset (SUPERSTRING, MEMORIAL, STARWARD, ANOMALY).
+
+## Use
+- Classic window: `Honkai Creator.bat --classic` → **Open recording folder…** → check the cuts in the lists → **▶ Render video**.
+- Folder import: `intro*` → Intro, `outro*` → Outro, other videos (MKV, MP4…) → Content in name order, WAV/MP3 → Music. The preset comes from the folder name. Output: `<preset>.mp4` in the Windows Videos folder (its `.txt` next to it), overwritten without asking.
+- You can also add, remove and reorder files by hand, and save or load projects (`.vmproj`).
+- Click a list's title (▾ Intro, ▾ Content…) to fold it: it shrinks to its title and the open lists take its room (in the top row,
+  its width too). Open lists share the height by how many files they hold. Folded lists stay folded next time.
+- Without the window: `.venv\Scripts\python main.py <folder> [--preset ANOMALY] [-o out.mp4] [--dry-run]`
+
+## 🎬 Recordings (sorts the recorder's clips)
+Open it from the recorder's tray (**Open Recordings**, or double-click its icon), or `.venv\Scripts\pythonw main.py --video`. It shows the recorder's folder of a game (`Videos\BH3` / `Videos\StarRail`, from `Recorder\config.json`): switch with the **Honkai Impact 3rd / Star Rail** pills at the top. 📁 picks another folder, F5 reads it again. The takes are on the left; Notices (what was picked, files not used) on the right.
+- **+N more** (many takes of one fight) opens every take of that fight, best score first: click one to use it, double-click to
+  watch it, Esc or a click outside closes it.
+- Starward: a boss fought twice (fight 1 and fight 3) gets two columns (takes are grouped in recording order).
+- Anomaly: the cycles are read two ways: the digit of the **Cycles Used** badge (compared with the digits it has learned in
+  `study\cycles\`; teach it a new one with `main.py --cycle-template VIDEO SECONDS DIGIT`), and the purple **⧗6** marker of the action
+  order (top left): still there at the end of the fight = 0 cycle. Memory of Chaos (Starward) has the same marker (⧗ | AV, no 6):
+  a 0-cycle fight writes "0 Cycle" on its side of the Starward card (the Cost line stays). The Card page gets **King** (the last fight) and **Cycles** (their sum),
+  written to the Template Generator's description values on Generate card.
+- The folder is **watched**: a new take is read as soon as the recorder has finished saving it (its `<clip>.json` appears; a file copied by hand counts once its size stops changing), and joins its column. Deleted files disappear.
+- Every recording is read with the Windows OCR (built into Windows, ~5 s per file the first time, then cached in `study/cache/identify.json`):
+  - **Team clip** (Memorial Arena, ~20 s character screen): the names read at the top left are matched with the card's `Team N:` lines → Team 1/2/3.
+  - **Fight**: the boss name above its life bar, and the final score from the results screen (`Memorial Arena / Max Combo / Time / Score`). Without a results screen it falls back to the HUD's `Score` counter and says "check".
+  - The **card** is found by score in the Template Generator's output folder (its fight lines `WoP ► Alien Guard: Supplement ► 47904`). A score that matches the card is confirmed.
+- Each team/fight gets its **best take**: highest score, then the newest. Other takes are the small pictures under it: click one to use it, double-click any picture to watch it.
+- **Make project** writes `<PRESET>\<card name>.vmproj` (intro, outro, music and settings from that preset's `<PRESET>.vmproj`, the card picture, the clips in order Team 1, fight 1, Team 2…) and opens it in Video Maker. You only pick the music there.
+- `main.py --identify FILE…` prints the same reading without the window; `main.py --open project.vmproj` opens a project in the main window.
+- **SUPERSTRING**: recognised by its HUD (`Exalted: Nirvana`, `Bonus Pts`); its value is the **Bonus Pts** read just before the results screen (782), the results' Score (3782) is kept aside. Size check: Memorial Arena scores have 5 digits, SUPERSTRING Bonus Pts 3; a reading of another size is dropped as a misread.
+- **Star Rail** (STARWARD / ANOMALY): recognised by its HUD (`Your Turn`, `TOTAL DAMAGE`, `Cycles Used`…). The boss/Knight name above its bar is read (`Banacademic`, `Asat Pramad`), and Pure Fiction's `Points`. Anomaly's cycle count isn't read (one stylised digit). Tested on clips cut from finished videos, not yet on raw recordings.
+
+### 🖼 Card step (in the same window)
+Click **Card** in the left bar (or **Next: Card** when the run has no card yet). It is the Template Generator, inside this window:
+- **Tabs from the recordings**: the run's card (MEMORIAL → `Template_MA_HD`, SUPERSTRING → `Template_Abyss_HD`, STARWARD →
+  `Template_HSR_Starward`, ANOMALY → `HSR_Anomaly`) and, for Hi3rd, its thumbnail (`Template_Thumbnail_MA` / `Template_Thumbnail`).
+  Before the recordings say which mode it is, every template of the game picked at the top right.
+- **Pictures from the Library, one column per slot**, in every template: Superstring (Boss, Left, Middle, Right, Astral Op),
+  Memorial (one row per fight: boss, Astral Op, three valkyries), the two thumbnails, Starward (bosses and characters per
+  side) and Anomaly (splash art per side). Click the picture (or +) and pick in the grid; for a character or boss you then
+  click its type (pre-selected from the library; a type chosen for an entry that had none is remembered there). A Superstring
+  character brings its weapon and stigmata (its defaults in the Library, else the matching ones). ‹ › under a picture = another
+  picture of the same one (outfit, crop). Then the typed fields under each column (ATK, weather, difficulty, score…);
+  values for the whole card (Superstring's weapon tiles) are in a row under the columns. **Generate** turns yellow when
+  nothing required (*) is empty. Entries with no picture in this template are greyed. The columns scroll with the rest of the
+  form. **Classic form** goes back to the old form for that template. What the columns hold:
+  `Template_Generator\modes\<MODE>\mode.json`.
+- **New pictures without GIMP** (Anomaly's King, the Starward / Anomaly logo): their columns' grid starts with **New picture…**
+  (a file) and **Paste picture** (the clipboard). The picture is saved in the Library (empty margins cut off) and used at once;
+  the newest picture of an entry is the one used. The render places it itself:
+  - **King** (Anomaly): put under every layer, filling the middle triangle; Zoom, Across and Down move it inside, or
+    **Adjust** places it by hand in the triangle (drag, size, turn, Flip, Keep this: kept per King picture in
+    `framing.json`, like the splash art's Adjust below; **Automatic** goes back to Zoom / Across / Down). Picking a King
+    also sets the description's `{king}`, and the King column starts on the King typed there (or read from the recordings).
+    **Curve**: the "Courbe Honkai" GIMP Curves preset, the curve on every character picture of the templates (on by default,
+    **None** = the picture as it is).
+  - **Logo** (Starward, Anomaly): fitted in the template logo's place, centred at its bottom (Size makes it smaller or bigger;
+    `"align"` in the column's `insert`), the template's own logos hidden, with the "Ombre Score" drop shadow (X 4.525, Y 10.498,
+    blur 0, black, opacity 0.9). **Shadow** On adds "Ombre Logo" (the column's `shadow_switch`): a big soft black shadow under
+    the whole picture (grown 45 px, blur 50, opacity 0.95); Off (default) = without it. Use a transparent PNG: a white
+    background is kept as it is. The **Logo** tick box (Starward: Mode section; Anomaly: next to Version / Week) shows or
+    hides it (the column's `"when"`). A logo whose centre is not the middle of its picture (the Star Rail clock) gets
+    `"anchor"` [x, y] (0..1 of the picture) and `"rotate"` (degrees, + = anticlockwise) in its `library.json` entry: that
+    point goes on the box's centre line, turned straight (XII and VI over the Anomaly triangle's tip).
+  - These looks are presets in `Template_Generator\filters.json`, named by the column in `mode.json` (`shadow`, the `look` pills).
+    A GIMP Curves preset is copied in with `.venv\Scripts\python -m Template_Generator.filters import-curve "<preset name>"`
+    (GIMP's own 256-step table: the same result as GIMP). Both renderers get the same picture. The file also lists the
+    looks of the templates' own character pictures (`looks`): Superstring = Courbe Honkai + "Ombre Hi3" (X 30, Y 45,
+    black, 0.9); Starward / Anomaly = Courbe Honkai + Ombre Score + "HSR AA Glow" (white, blur 4.51, grow 1, 0.454); King =
+    Courbe Honkai. A column's `shadow` can be a list (applied in order).
+  - **Bosses and Astral Ops** (Superstring's Boss and Astral Op, Memorial's three bosses and three Astral Ops, Thumbnail's
+    boss (right half, 960 × 1080) and MA Thumbnail's boss strip under each character (640 × 250)): the same
+    New picture… / Paste picture. The picture gets Courbe Honkai (look "Boss" / "Memorial"), is cut around a face when one
+    is found (framed like the template's own: boss panel 3.4 × the face's height in Memorial, 2.2 in Superstring; Astral
+    Op 1.6 / 1.8), else kept whole, then fills the template's picture area (Memorial boss 255 × 254, Astral Op 174 × 139;
+    Superstring boss 255 × 254, Astral Op 254 × 209), cut to it (Zoom, Across, Down, Flip). Monsters and mechs often have
+    no face the detector knows (nor do tilted heads). A face crop never goes past the picture's edges.
+  - **No face found → draw the area.** The picture opens in the page with an area the tile's shape: **drag** on the
+    picture to draw the area to keep, **click** a face to move the area to it, **mouse wheel** for bigger / smaller,
+    then **Use this area** (or **Whole picture**). **Re-crop** (under the column, beside Delete picture) opens it
+    again any time, from the uncut original kept in `pictures/<kind>/<style>/_full/` and the area used last; Delete
+    picture recycles the original too.
+  - **Characters** (Superstring Left / Middle / Right, the nine Memorial portraits, Thumbnail's characters, MA Thumbnail
+    Left / Middle / Right, Starward and Anomaly character columns): **New picture…** /
+    **Paste picture** add a character that is not a layer of the template (a new release: no GIMP needed). It is saved in the
+    Library (`<name> (new).png`, in the entry of the same name or a new one) and the render gives it the look of the
+    template's own characters: Superstring = Courbe Honkai + Ombre Hi3, fitted in the slot's frame (990 × 705,
+    standing on the same line as the others; **Zoom**, 90% by default, **Up / Down** in pixels to line the eyes up with the
+    others, **Flip**); Starward / Anomaly = Courbe Honkai + Ombre Score +
+    HSR AA Glow (new pictures only: the template's own pictures carry their look already). **Starward characters and
+    bosses, and Anomaly splash art, are placed by their face** (`Template_Generator\autoplace.py`): any picture goes in
+    any block, whatever its old `_L` / `_M` / `_R` name. Its face is scaled to the size the template's own faces have
+    (28 % of a side block's height, 45 % of the middle one's), put at the block's face point and kept inside the black
+    block; a side block mirrors a picture so it opens towards the middle of the card (face on the outer side, as in the
+    template); art cut off at its bottom still reaches the block's bottom. **Bosses** (Starward triangles): the head
+    is 45 % of the triangle's height, at the triangle's centre of mass (its wide part), and a picture with a background
+    then grows around the head (sliding only if growing isn't enough) until it fills the triangle; a cut-out boss on
+    transparency is placed like a character. The placement works from the biggest uncut picture of the same art
+    (`<style>\_full\`, made by `python -m Template_Generator.library.extract HSR --full`: the template's layers
+    exported whole, not cut to the canvas or to their old block; groups marked `"full"` in `extract.json`). When no face is found (bosses, mechs, dark
+    splash art) the page asks once: draw a box around the face (or the head of a monster), say whether it looks
+    **Left / Front / Right**, or **No face** (the picture then covers its block). Answers and found faces are kept in
+    `Template_Generator\games\<GAME>\framing.json`; the column's **Face** button redraws one (the detector can be
+    wrong). Under each column: **Size** (85–130 %) and **Looks** (Auto, or forced Left / Front / Right), and
+    **Adjust**: the block with the picture in it (faint outside the block); drag to move, **− / +** (or the mouse wheel, or a
+    touchpad pinch) for the size, **↺ 5° / 5° ↻** (or Shift + mouse wheel, 1°) to turn it, **Flip**, then **Keep this**: that placement is kept for that picture in that block (in `framing.json`, per
+    template / field / side, in template pixels: the same on any screen zoom; what Keep saves is checked
+    against what the view drew) and used on every later card instead of the automatic one. Put in another
+    block of the same row (characters swapped left ↔ right), the picture takes that placement fitted to the new
+    block, mirrored between left and right (flipped, turned the other way), until you Keep one there; **Automatic** forgets it. Older cards'
+    template layers become their Library pictures. Memorial = Courbe
+    Honkai, the picture first **cut around its face as soon as you add it** (New picture… / Paste picture), like the template's
+    portraits (the tile is 1.45 × the face's height, the face's centre 58 % down: the medians of the template's own
+    portraits); the Library keeps the cropped picture and the message says "Face cropped." Then it is fitted in the
+    174 × 170 tile (Zoom up to 200%, Across, Down, Flip). The face is found by an anime face detector
+    (`Template_Generator\tools\animeface\lbpcascade_animeface.xml`, nagadomi, MIT; read by `facecrop.py` with numpy,
+    about 2 s); without it, or when no face is found, the whole picture is used;
+    Thumbnail = Courbe Honkai, covering the left half (960 × 1080; it replaces the characters ticked there) and MA Thumbnail =
+    Courbe Honkai, covering its third (640 × 1080), both cut to it (Zoom, Across, Down, Flip). For thumbnails use a full
+    picture with its background (the template's own are): a cut-out leaves black around it. Use a cut-out
+    (transparent PNG, e.g. from BG Remover) for Superstring. Choosing one of the template's own characters again replaces it.
+    **Delete picture** (under the column) moves the uploaded picture to the Recycle Bin, takes it out of the Library
+    (and its entry, if nothing else is left in it) and empties the column. In the picker, every entry has a round bin
+    icon (asks **Delete?** first): its pictures of this template's style go to the Recycle Bin, columns showing one are
+    emptied, and the entry leaves the Library once it has no picture left (its other styles stay). Pictures taken
+    from the templates come back if you extract the library again.
+  - **Weapons and stigmata** (Superstring's gear tiles under each character): **New picture…** / **Paste picture** too. A
+    weapon is fitted in its tile (128 × 113, on the bottom line; the sync icon stays). A stigmata set is made of its three
+    pieces: pick **one** of them (a file named `…_(T)_…`, `…_T…`, M or B) and the other two are found next to it (same name,
+    other letter), or copy all three in the Explorer and Paste; they are put side by side in the order T M B (128 × 112
+    each, 4 px apart, 392 × 112 like the template's own) and the set is named after the file (`Alexandra_(T)_(Icon).png` →
+    "Alexandra"). A picture without a piece letter is taken as the whole set. **Delete picture (Weapon / Stigmata)**
+    under the column, or the bin on its tile in the picker, removes it as above.
+  - Superstring's **Rank** pills go SSS, SS3, SS2, SS1, SS, S3, S2, S1, S, A. Click the chosen **Sync** pill again for no
+    sync: the weapon's number and the circle under it are hidden. The weapon tiles are always the 6★ ones (`"fixed"` in
+    the mode's `mode.json`).
+  - The picker shows **This template only** by default: entries the template has no picture for are hidden. Click it to
+    see the whole Library (those stay greyed: "not in this template").
+  - Choose **None** in the grid to go back to the template's own logo / an empty middle.
+- **The whole form** of the template, as in the Template Generator (Superstring's own form, the others from `profiles.py`):
+  long lists open a picker with a search box (type, Enter takes the first), Hue sliders (drag along the colour bar; the value and preview follow, double-click = 0), the side of each
+  Starward / Anomaly picture, the "Other layers" sections. Every section is shown open (the form scrolls); a mode's
+  `replaces` list (`modes/<MODE>/mode.json`) hides the sections that never change for it (Thumbnail: Frame, Support / DPS
+  banners, Other layers; Memorial, MA Thumbnail, Starward, Anomaly: Other layers / Other text layers, MA Thumbnail's
+  Props; they keep their saved values, and **Classic form** still shows them), and its `one_field` list shows a texts section as one line, the
+  text of the layer in use (Thumbnail: Rank texts, Score texts, Weather), its `shown_only` list keeps only the texts
+  shown on the card, as plain fields (Starward: Scores; Anomaly: Texts), its `value_checks` put a field's layer as a
+  tick box in the values box (Anomaly: Logo), and `"output_side": true` puts Output in a
+  panel down the right, never scrolled, when the window is big enough (Thumbnail), and `"hue_simple": true` shows each
+  Colours (Hue) row as the slider and a bigger picture only (Superstring, Starward, Anomaly; Anomaly's rows: background,
+  borders, the triangle's neon "Light"). **YouTube description**: the values
+  (`{version}`, King, Cycles…), the label / tags of each boss and character, the description itself and **Copy description**.
+  **Output**: size, upscaler, output file name, output folder, Reset to template, presets, **Re-read layers** (after editing the .xcf).
+  A template whose layers were never read is read in GIMP the first time its tab opens (~20 s).
+- **From the recordings**: boss pictures, boss names and scores of the chosen takes (Star Rail: bosses by side, scores, Pure Fiction
+  mode; the MA thumbnail: bosses and scores). A boss that is the same as on your last card keeps the name you typed then. The Notices
+  box lists what was filled in. Everything else stays as on your last card (the Template Generator's last settings).
+- **Generate card** (or thumbnail) renders it (a few seconds without GIMP, see below; ~20 s in GIMP), writes the YouTube `.txt`
+  next to it in `output\`, and saves the values
+  as the Template Generator's last settings. The picture then opens **over the app** (centred, the app dimmed): the round yellow ✕
+  under it, Escape or a click outside closes it. **View picture** (top right of the form) shows the last one again. A GIMP render
+  cut short (empty band at the bottom, e.g. VRAM full) is reported: generate again. Then **Make project** uses this card.
+- **Fast renders, without GIMP** (Output → Renderer → *Fast*, the default): each template is first *prepared*: GIMP exports
+  its layers once into a kit (`Template_Generator\kits\<template>\`: every layer with its filters, its mask, blend mode,
+  text settings, and colour tables of its colour filters). This takes a few minutes, in the background, and again after the
+  `.xcf` changes (the kit remembers the `.xcf`'s date). Until then the card renders in GIMP. **Prepare now** in Output starts
+  it; on the command line: `.venv\Scripts\python -m Template_Generator.kit` (all templates whose kit is missing or old).
+  Then Pillow renders the card from the kit, the way GIMP composites it (blend modes, masks, hue shifts before the layer's
+  filters, texts re-drawn with the template's fonts and drop shadows, pictures placed in their blocks). Renderer → *GIMP* renders
+  with GIMP as before. Kits hold the templates' art: they are a cache, kept out of git, rebuilt any time.
+- The Template Generator's folder is taken from `card_folder` (its parent), or `template_generator_dir` in `user_settings.json`.
+
+### 🎞 Clips step (in the same window)
+**Make project** now opens the **Clips** page instead of Video Maker's old window. It shows the video in play order: a bar of the
+whole video (each clip as long as it lasts in it), then Intro, Card, Content, Character cards and Outro, each clip with its picture, its
+rule and the part kept (bar over the full clip, kept seconds). **Add** (per section), **▲ ▼** to reorder, **✕** to take a clip out of
+the project (the file stays), double-click to watch, click a section's title to fold it (shared with the old window). Every change is
+saved in the project file at once. The ✎ round button opens the preset's **cut rules** in a sheet over the page (name, part, file name, start, end, length, speed,
+volume, mute; ▲ ▼ to reorder, ✕, + Add). **Save** checks them and writes rules.json (the hand-written original is kept once as
+`rules.json.bak`). On the Music page, ✎ opens the **music rules** (each track's parts: plays during / from / for) and the preset's
+music defaults.
+**Next: Music** goes to the Music page.
+
+### Background
+**Settings** (gear in the switcher) sets the backdrop of every mode: **Choose picture…** or **Paste from clipboard** (Ctrl+V).
+A picture smaller than the screen is enlarged with the AI upscaler (Real-ESRGAN anime, from `Template_Generator\tools\realesrgan`),
+then fitted to cover it, and saved as `icons\background.jpg`. **Brightness of the picture** (35–75 %, default 55 %, the old look was
+72 %) is kept in `creator.json`. Every picture used is kept in `icons\backgrounds\` and shown under **Used before** (click to use it
+again). **No picture** uses the violet night sky (Video Maker: a frame of the best fight in your recordings).
+
+### 🎵 Music step (in the same window)
+At the top, the video bar and under it one lane per part the music plays over (intro+card, content, outro…): each track where it
+really plays (as the render does it: in order, "2×" repeats, "fill" shares the time left, Loop starts the music again; a faded part
+is a loop, "silent" means the music ends before that part). **Pick…** opens the music picker over the page (your library on the left: search, ▶ to listen, click a track to add it,
+Enter adds the first match, **Choose folder…**; the playlist on the right: ▶ ▲ ▼ ✕ and the 1×/2×/3×/4×/fill chip, with a check of
+the picked music against the content's length; **Use this playlist** or **Cancel** / Esc), **Add** a file; per track
+**▲ ▼ ✕** and the chip that cycles *as the rule says → 2× → 3× → 4× → fill*. The playlist is remembered per preset, like in the old window.
+On the right, the sound settings (volume, plays during, loop, fades, ducking, loudness): type a value and press Enter, or click a
+switch / the ‹ › arrows. Everything is saved in the project at once. **Next: Render** goes to the Render page.
+
+### ▶ Render step (in the same window)
+The YouTube thumbnail (the one made in the Card step; the card when there is none, e.g. Star Rail), the video's length and the output file (**Change…**, **Open folder**, **Write description**, **Copy tags**); on the right the
+video settings (resolution and codec with the ‹ › arrows, fps, quality, fade between clips, how long still pictures last). **Render
+video** renders in the background (progress bar; the round ✕ cancels), writes the description (.txt) next to the video, then goes to
+**Done**. Video Maker's classic window (`main.py --classic`, or `main.py --open <project>`) still works on the same project files.
+
+### ✅ Done step (after the render)
+Click **Done** in the left bar once the video is rendered in Video Maker. It finds the project of the chosen takes (the one Make
+project wrote, or the newest `.vmproj` of the preset that uses them) and its rendered video. Click the picture to watch it.
+**It's done · Clean up** asks for confirmation, then does what is ticked:
+- **Move the video and its description** to your Videos folder (`finished_folder` in `user_settings.json` to change it), named after the
+  YouTube title (first line of the `.txt`; `|` and `:` become `｜` `：`).
+- **Takes used in the video**, **Other takes of this run**, and (unticked by default) **Files not recognised**: to the **Recycle Bin**
+  with the recorder's `.json`. Nothing is deleted for good.
+- Always kept: the card and its description, the `.vmproj`, the preset folders (`Output` included).
+- SUPERSTRING: **Label the fight in Study first** opens the Phase Study page on the chosen take, to add it to the phase library
+  before the take goes to the Recycle Bin. The ← button in its side bar comes back here; if you saved the phases, the description is
+  rewritten with them.
+
+### ▶ Publish on YouTube (Done step)
+**Publish on YouTube** under the finished video opens a window filled from its `.txt`: title (line 1), description, tags (the TAGS
+section), the card as thumbnail (**Change…** for another picture), visibility, an optional time to go public, and the playlist (remembered
+per preset). **Upload** asks once more, then uploads in the background: a bar under the video shows the percentage, MB sent, speed and time
+left, and **Cancel** stops it within a few seconds, closes the upload on YouTube's side and deletes the unfinished video YouTube already
+made for it (only that one: same title, created after the upload started); if it can't be found, Notices says so and you delete it
+in Studio → Content. Each upload is logged in `youtube/upload.log` (what YouTube confirmed, when). Afterwards the button
+opens the video in YouTube Studio. A video is never uploaded twice (`<video>.youtube.json` keeps the link, and moves with the video on Clean up).
+Videos uploaded from a personal Google project **stay private** until you switch them in YouTube Studio (Google lifts this only after an
+audit of the project). About 6 uploads a day fit in the free allowance.
+
+**One-time setup** (about 10 minutes, signed in with the Google account of the channel):
+1. Create a project: https://console.cloud.google.com/projectcreate (name: Video Maker).
+2. Turn on the YouTube API for it: https://console.cloud.google.com/apis/library/youtube.googleapis.com → **Enable**.
+3. Sign-in screen: https://console.cloud.google.com/auth/overview → **Get started**: app name Video Maker, your e-mail, audience
+   **External**, your e-mail again → Create.
+4. Audience: https://console.cloud.google.com/auth/audience → **Test users → + Add users** → the channel's Gmail. (Publish app would
+   need a home page and a privacy policy page; without it you sign in again about once a week, the Publish window opens the tab itself.)
+5. Client: https://console.cloud.google.com/auth/clients → **Create client** → type **Desktop app**, name Video Maker → Create →
+   **Download JSON**, saved as `Honkai_Creator\youtube\client_secret.json`.
+6. First Publish: a browser tab asks you to sign in. Choose the channel's account. Google shows "Google hasn't verified this app"
+   (it is your own app): **Advanced → Go to Video Maker** → **Continue**. The sign-in is kept in `youtube\token.json`: keep that file private
+   (it lets the app post on your channel); delete it to sign out.
+7. Custom thumbnails need a verified channel: https://www.youtube.com/verify (once, by phone).
+
+## Card (image after the intro)
+- An image (PNG/JPG) in the recording folder goes to **Card** and shows between the intro and the content. A preset can also set a fixed `"card_image"`, used when the folder has none.
+- How long it shows: a rule with `"section": "card", "duration": X`. Music over it: `during` with `card`, e.g. `"intro+card"` or `"card+content"`.
+
+## Character cards (before the outro)
+- **Character cards** list in the window: images shown one after the other after the content, before the outro (STARWARD, ANOMALY). Add them with **Add…** and order them with ▲▼. A `Characters` subfolder of the recording folder also fills the list.
+- How long each one shows: a rule with `"section": "characters", "duration": 4`.
+- Music over them: a music rule with `"during": "characters"`. In STARWARD and ANOMALY, a track whose name starts with `characters` plays there. Change its `match` to your track's name, and use `"repeat": "fill"` if the track is shorter than the cards.
+- The description gets a `Characters` line. Its label is `"characters"` in the preset's description block.
+
+## Codec (file size)
+- Default: **av1-gpu, CRF 23**. It encodes AV1 on the NVIDIA GPU (RTX 40 series or newer), using the same CRF number translated to NVENC's scale. On SUPERSTRING (2:29 at 1440p60) it made **192 MB in 31 s**, compared with x264's 353 MB in 57 s, and scored slightly better on VMAF (86.6 vs 84.9). Without a supported GPU it switches to x264 automatically.
+  - AV1 plays on YouTube, VLC, Chrome/Edge and Windows 11 (AV1 Video Extension, preinstalled). It does **not** open in Vegas Pro 14 or on very old phones and TVs. Use `x264` if the file has to go back into an editor.
+- For comparison, Vegas's "Internet HD 1440p" template (MainConcept AVC, 12 Mb/s average) is about the same size as av1-gpu but clearly lower quality: VMAF 74.
+- **Quality CRF** is the main size control: higher = smaller file, lower quality. On 1440p60 gameplay, CRF 23 is about 30% smaller than CRF 20. For YouTube, a bigger file only costs upload time, since YouTube re-encodes it anyway (a higher-bitrate upload comes out a bit cleaner).
+- **Codec** `x264` plays everywhere. `x265` (HEVC) is only about 15–20% smaller than x264 at the same CRF on this kind of footage, and renders about 8× slower.
+- A preset can set these in rules.json: `"settings": { "codec": "av1-gpu", "crf": 23 }`.
+
+## YouTube description (.txt)
+- Every render also writes `<output>.txt` next to the video (`SUPERSTRING.mp4` → `SUPERSTRING.txt`). **📝 Write description** writes it without rendering. In order:
+  1. The title, built from the card image's name split by `_`.
+  2. `"subtitle"` (optional second line; not needed now that the Template Generator writes the header line, e.g. `Honkai Impact 3rd Superstring Dimension 592D Week 7 v9.1`).
+  3. The card's `.txt`: the file with the same name next to the card image (Template Generator output): header line, team lines `HLE S2 | FDD S2 | …`, channel link…
+  4. `Intro:` link (`"intro_url"`), `Music:` one YouTube link per song, `Outro:` link (`"outro_url"`). A preset can set its own
+     `intro_url` / `outro_url` in `rules.json`; otherwise the ones in `user_settings.json` are used. Your own links live there
+     (not in the shared files), together with `"channel_url"`, which fills `{channel}` in the Template Generator's description layouts
+     (a line holding `{channel}` is left out when it is not set):
+     `"channel_url": "https://www.youtube.com/channel/…", "intro_url": "https://www.youtube.com/watch?v=…", "outro_url": "…"`
+  5. The timecodes. When the card's `.txt` has a chapters block (Memorial Arena, Starward, Anomaly: `0:00 - Intro`, `?:?? - Team 1: …`), each `?:??` is filled with the start of its video segment, in order: intro, card, each content clip, the character cards, outro (intro and card share the first line when the chapters have one line less, as in Memorial Arena). Otherwise (SUPERSTRING) the Video Maker writes its own: intro+card, content or its phases, outro. If the counts don't match, the lines left over stay `?:??` and the status bar says so.
+  6. The card's hashtags.
+  7. After a `===== TAGS … =====` line: the video's **YouTube tags** for the Tags box (don't paste this part into the description). **🏷 Copy tags** puts them on the clipboard without writing anything.
+- **YouTube tags** (max 500 characters, counted like YouTube does; over that, the other names go first, then the characters/bosses):
+  1. The preset's fixed `"tags"` (placeholders work: SUPERSTRING's `{2}` = the boss of the card name, ANOMALY's `{king}` `{cycle}` `HSR {version}`), plus STARWARD's `"mode_tags"` for the mode in the card name (`Pure Fiction, PF`…). ANOMALY's Knights aren't in the card's `.txt`: when the rotation changes, update its `"knights"` (`["Yabuli", "Graphia", "Banacademic"]`, in fight order; the Recordings window orders the fights by it, the King last) and its `"tags"` (which also hold `Voracity`, an enemy state).
+  2. Every character and boss of the video, from the card's team and `►` fight lines and the character cards, matched with the Template Generator's entries (`"tags_game"`: HI3 for SUPERSTRING/MEMORIAL).
+  3. Their other names, from `"tag_names"` at the top of rules.json (`"Acheron": "Acheron, Raiden Mei"`, `"FoV": "Fu Hua, Garuda, Fenghuang of Vicissitude, FoV"`). A character without one gets its name, label and key; a name shared by several battlesuits (`Mei`, `Kiana`) is tagged as written. Add a line there for each new character you want tagged with its other names.
+- **STARWARD / ANOMALY teams** (`"team_size": 4`): the character cards make the teams, 4 cards each in list order. Each chapter line with `►` gets the next full team (`Knight 1 ► Acheron, Cipher, Robin, Gallagher - 0 Cycle`); in ANOMALY, with fewer than 16 cards the King keeps `...`. The cards' hashtags are added to the hashtags, each once. A card's character is the longest start of its name that is an HSR character in the Template Generator's `descriptions.json` (`SW 999` → SW999, `Yao Guang`), using its name/label and tags there; otherwise the first part split by `_`, or the first word (`Acheron_Eagle.png`, `Rin DPS.png` → Acheron, Rin). Set the labels and tags in the Template Generator's YouTube page.
+- **STARWARD title**, one per mode (chosen by the card's name, `Memory of Chaos_Starward_1`): `Pure Fiction Starward 4.7 Week 4 | Acheron, Cyrene, Aha | 120000 pts | Honkai Star Rail 4.7` (Apocalyptic Shadow the same), `MoC 12 Starward 4.7 Week 6 | Himeko, SW999, Phainon | 0 Cycles | Honkai Star Rail`. `{version}`/`{week}` are the Template Generator's HSR values (top of its YouTube page), `{mains}` the characters on the thumbnail, `{total}`/`{cycles}` the sum of the chapters' scores.
+- **ANOMALY title**: `Anomaly Arbitration : King Asat Pramad | Platinum 0 Cycle | Honkai Star Rail v4.7`, with the King, cycle and version from the Template Generator's HSR values.
+- The Template Generator's team line under the header (`Khaslana | SW999 | Castorice`) is replaced by one line per team from the character cards, each name with its **Eidolon and Superimposition** in front, read from the card picture: `32 Acheron | 01 Ashveil | 00 Mortenax | 00 Tribbie` (`22 Acheron` = E2 S2). The chapter lines keep plain names. E = lit Eidolon icons under the name; S = the Roman numeral next to the light cone, counted only for a 5★ light cone (yellow stars on its picture), otherwise 0 (`21 Firefly`, `10 RM`). A picture that isn't a character sheet gets no number. Cards from the **Card Maker** (`Card_Maker`, "Showcase" style, any PNG size) are recognised by their shape (1500 × 616) and read with their own layout: lit Eidolon circles in the column right of the art, the numeral on the gold badge left of `Lv. 80`, the ★ row on the light cone picture. Its default file name `acheron-card.png` works; rename the cards whose tag isn't a Template Generator key (`tohsakarin-card.png` → `Rin.png`).
+- Templates are in each preset's `"description"` block in rules.json, e.g. SUPERSTRING `595D_Deliverance Kevin_BLEED_755.png` → `[EU] Nirvana 595D - Deliverance Kevin - Bleed 755 Pts | Honkai Impact 3rd 9.1`.
+- Update `"description_vars"` (`version`, `week`) at the top of rules.json when the patch or week changes.
+- With `"phases": true` in the description block (SUPERSTRING), the content line becomes one line per fight phase, already shifted to final-video time (intro + card + the content trim):
+  `0:08 - Phase 1`, `1:11 - Transition`, `1:31 - Phase 2`. The phases come from the study library below; a clip that was never studied is detected from it (scanning takes ~15 s per 2–3 min of recording the first time).
+- MEMORIAL, STARWARD and ANOMALY have no phase lines: with `"each_content": true`, each timecode is the start of one content clip (labelled by its `{pair}` from the card name).
+
+## 🔍 Phase Study (fight phases)
+Finds the phases of a recording (Phase 1, Transition, Phase 2, Mobs…) and learns from every video you label. It is a mode of Honkai Creator
+(**Phase Study** in the mode switcher), also opened by the Done step's **Label the fight in Study first**, or with
+`.venv\Scripts\python main.py --study [video]`. (The classic Video Maker window still has its own Study window.)
+- **The page**: left, the toolbar (Open video, Auto-detect, Use detected, Copy timecodes, Keys, Library), the frame under the playhead with
+  its readings, Play / speed / zoom, and the timeline (filmstrip, your phases, the detection under them, the HUD and boss bar curves).
+  Right: the phase keys (click one to name the part under the playhead), the parts (click to jump, right-click for more), the notices and
+  **Save to library**. The preset is chosen at the top right. **Keys** shows every shortcut over the frame. rules.json is read again by
+  itself when it changes.
+- **Phase names** per preset: `"phases"` in rules.json, in fight order. SUPERSTRING: Phase 1, Transition, Phase 2, Phase 3, Mobs (a fight can have any of them: some have no Transition, some a Phase 3). Only SUPERSTRING uses phases; MEMORIAL, STARWARD and ANOMALY don't.
+- **What it looks at**: the game HUD. Each video learns its own HUD shape (skill buttons, HP bars, score…), and every frame is scored by how much of it is on screen. Cutscenes and ult animations score ~0. The boss name/bar strip at the top is read on its own: the SUPERSTRING Transition (false door) is HUD on, boss bar gone. The timeline shows both curves.
+- **Labelling** a video:
+  - The first time, it's cut where the HUD appears and disappears, with every part named `?`.
+  - Move the playhead (click or drag the timeline, ←/→, Space plays), then press a phase's number to name the part under it. **Ctrl+number** starts a new phase at the playhead. **S** splits, **Del** merges with the previous part. Drag a cut on the coloured band to move it. **Ctrl+Z** undoes.
+  - Number keys work on AZERTY too: the &é"' row, with or without Shift.
+  - Parts left as `?` are not learned from.
+- **Boss phase dots**: the red dots after the boss name count its phases (no dots = 1 phase, red = phases left including the current one, e.g. ●○○ = Phase 3 of 3). They're read at 1280×720 during the scan, and the preview shows the reading ("Boss dots ●○○ → Phase 3 of 3"). They fix the phase *number*: a frame showing Phase 2's dots can only be Phase 2 or the Transition into it, the fight never goes back to an earlier phase, and a boss without dots gets Phase 1 only. Frame comparison only decides what *kind* of moment it is (Phase, Transition, Mobs), so a 3-phase boss is numbered right even if the library only has 2-phase fights. A Transition lasts at most 1.5× the longest one in the library.
+- **Stage counter (Mobs)**: the "Current 1/2" text under the pause button. Fights with mobs before the boss have 2 stages: 1/2 is the mobs, 2/2 the boss. A boss-only fight shows 1/1. It's read during the scan too, and the preview shows it ("Stage 1/2 → Mobs"). Frames of an earlier stage can only be **Mobs**, Phase 1 starts when the counter turns to the last stage, and a 1/1 fight never gets Mobs. It knows 1/1, 1/2 and 2/2 (templates in `phases.py`); any other count is ignored.
+- **💾 Save to library** (Ctrl+S) stores the labels and the scan data in `study/library/<PRESET>/`, so they're still there if the video is moved or deleted.
+- **Detection**: opening a new video detects its phases from all the library videos of that preset. Each frame is compared with the labelled frames, and phases must follow the order seen in the library and last about half their shortest labelled length, so a 3 s ult doesn't count as a Transition. The thin row under your phases shows the detection, and the preview shows the top guesses for the current frame. **⤵ Use detected** copies it into your phases.
+- **Library** shows the videos saved for the preset in place of the frame: click one to open it (a moved video opens from its saved scan,
+  without pictures), the bin button sends its labels to the Recycle Bin (the video isn't touched), and **Check accuracy** detects each
+  saved video from the *other* ones and shows how much it got right. It gets better with every video you save: label a new recording
+  whenever detection misses.
+- `main.py --phases video.mkv -p SUPERSTRING` prints the detected phases without the window.
+- `study/cache/` only holds thumbnails and is safe to delete.
+
+## Rules
+All in **rules.json**: edit them with ✎ on the Clips / Music pages, or in any editor. Settings files (rules.json, user_settings.json,
+the recorder's config, the Template Generator's descriptions.json) are **watched**: a change is used within a second, no reload
+button. A file that can't be read is reported in Notices and the last good version stays in use. The order they're checked in:
+1. `name_rules`: cuts written in the file name, e.g. `boss_cut5-15.mkv` keeps 5s to 15s, `clip_10s.mkv` keeps the first 10s.
+2. The preset's `rules`.
+3. `fallback_rules`: the full clip.
+
+Rule fields: `match` / `regex`, `section`, `start`, `end` (negative = from the end), `duration`, `mute`, `speed`, `volume`. Each preset can also override settings (fade, resolution…).
+
+### Music
+- **🎵 Pick…** (Music list) opens your music library folder, subfolders included, with search and a ▶ Listen button. You add tracks to the playlist and order them there; it shows the picked length next to the content length.
+- **Repeat** per track (picker column; double-click it or use "Repeat selected"): 1×–4×, or **Loop to fill**, which repeats that track to cover whatever time the other tracks leave. Also settable in rules as `"repeat": 2` or `"repeat": "fill"`.
+- The playlist is remembered per preset (in `user_settings.json`). Opening a recording folder adds that folder's own audio (e.g. the Intro_Outro theme) plus the last playlist of its preset.
+- Rules with `"section": "music"` cut each music track by name, for example start at `"0:30"` and use 60 s at volume 0.8.
+- A preset's `"music"` block sets the mix:
+  - `volume`: music level
+  - `during`: where it plays (all / content / intro+content / content+outro)
+  - `loop`, `fade_in`, `fade_out`
+  - `duck`: sidechain, so the music dips while the clips have sound
+  - `loudness_lufs`: final loudness, −14 = YouTube; a limiter keeps peaks below −1 dB
+- See SUPERSTRING in rules.json for an example.
+
+Uses the ffmpeg on PATH if there is one, otherwise the copy bundled with `imageio-ffmpeg`.
+
+## 🎵 Music Video
+A song and some videos become one video: the cuts land on the song's beats, a circle visualizer pulses around your logo, and the
+lyrics are shown with the sung word lit. Steps (left bar):
+- **Song**: pick a song of the music library (the folder the Music step uses; **Folder…** changes it, **Other file…** takes any
+  file). Its tempo, beats, bars and loud parts are found by themselves (about 10 s, then cached).
+- **Videos**: **Add videos…** / **Add a folder…**: recordings, compilations, trailers. Each video is studied once (cached): its scenes,
+  how lively each moment is, sharpness, colour, and black bars baked into the picture (they are cut off). Dark and flat stretches
+  (loading, fades) are never used.
+- **Lyrics**: looked up on [lrclib.net](https://lrclib.net) by the song's title and length, and saved as a `.lrc` next to the song
+  (read from there next time). Not found: paste the lyrics in the box (one line per sung line) and press **Tap along**: the song
+  plays and you press **Space** as each line starts (**Esc** stops and keeps the lines tapped so far). **Guess times** spreads the
+  lines over the song instead (a rough start). **− / + 0.1 s / 0.5 s** move every line. The **timeline** shows each line as a
+  block over the song's loudness and beats: drag its middle to move it, an end to change when it starts or stops (a line never
+  runs over the next one); the strip on top is the whole song (press or drag to jump), wheel scrolls, Ctrl + wheel zooms.
+  **▶ Play** plays the song from the chosen line (or where you clicked) with a moving playhead; while it plays, **Space** starts
+  the chosen line now and chooses the next one. A time or a word can also be edited in the box. Everything is saved to the
+  `.lrc` by itself. **No lyrics** marks an instrumental.
+- **Plan**: the cuts. Loud parts cut every beat or two, quiet parts every bar (**Pace**: Calm / Normal / Fast). Lively scenes go
+  to loud parts, calm ones to quiet parts, the sharpest and most colourful first, never the same moment twice, the videos in turn.
+  The top strip is the whole song (click to move the close-up, or use the wheel); the close-up shows each cut's picture, the
+  beats and the lyrics. Click a cut: **Swap** (another piece), **Lock** (kept by **Shuffle** and pace changes), **Watch here**
+  (a small 12 s preview in your video player).
+- **Look**: a still of the result at **Preview at**, redrawn after each change. Under it: **Flash** (on bar starts in loud
+  parts), **Punch** (a small zoom on each loud beat) and **Cinema bars** (black bands top and bottom, so the picture is 2.39:1
+  like a film, `cinema.aspect` in styles.json; the lyrics then sit in the bottom band, beside the visualizer). **Drag the
+  visualizer or the lyrics on the preview** to put them anywhere (they snap to the middle; a click without dragging opens their
+  tab). On the right, four tabs:
+  - **Visualizer**: place (**Free (drag)**, with **Across** / **Height** sliders, or **Bottom left** / **Bottom right**), shape (**Bars**, **Blocks**, **Dots**, **Wave**),
+    colours (**One**; **Gradient**, colour 1 at the bottom to colour 2 at the top; **By level**, quiet bars colour 1 and loud
+    ones colour 2; **Rainbow**, turning slowly), size, bar length, number of bars, height (centred only), glow, pulse (on
+    beats), shade (a soft dark disc so the bars read on bright scenes), ring. **+** after the swatches picks any colour.
+  - **Logo**: **Choose…** any picture (cropped to a circle, inside the visualizer; without one, a plain disc), spin, size.
+    **Shown From / Until** (with **Here** = the preview's time) and **Fade**: when the visualizer and logo are on screen.
+  - **Lyrics**: text colour, sung-word colour, size, place (**Auto**: the bottom cinema bar, else at **Height**; **Free (drag)**:
+    anywhere, with **Across** / **Height**); **When**: shown before it is sung, kept after
+    it ends, fade. Each line's own times are on the Lyrics page. Impact, no outline (`lyrics.font` / `lyrics.outline`).
+  - **Video**: 1080p / 1440p / 4K, 30 / 60 fps, quality.
+  Double-click a slider to go back to its default.
+- **Render**: the name (pre-filled from the song's title), saved in the render folder (Settings › Folders) under
+  `Music Video\`; an existing file is never overwritten (`_2`, `_3`…). The GPU encodes when there is one (AV1 on RTX 40+, else
+  HEVC). A 4-minute song at 1080p60 takes about 6–7 minutes.
+
+Defaults of the look are in `musicvideo\styles.json` (sizes are fractions of the picture, so any resolution works); your changes
+and each song's plan are kept in `musicvideo.json`. Song and video studies are cached in `study\cache\mv\` (safe to delete).
+
+## Library
+
+One picture library per game: `Template_Generator\games\<GAME>\library.json` lists the entries, their pictures are in
+`pictures\<kind>\<style>\` (a style = how the picture looks in one template: card portrait, Memorial tile, thumbnail…).
+The Library mode shows one tab per kind and a grid of entries (search box at the top). Click an entry to:
+- set its **name**, **short name** and **YouTube tags** (saved when you leave the field), its **type** (QUA, MECH…; Star Rail:
+  Physical, Fire…) and, for Hi3rd characters, its **default weapon and stigmata** (click, then pick one in the grid);
+- sort its **pictures**: click one to show it, then **Make default** (★ = the first of that style), **Own entry** (it becomes
+  an entry of its own) or **Recycle picture**;
+- **Add picture…** (or Ctrl+V to paste one) into the style shown next to *Add / paste as* (‹ › to change it);
+- **Merge into…** another entry: for two spellings of one character (its pictures and tags move over); **Recycle** removes
+  the entry.
+
+Every change is saved at once; editing `library.json` by hand works too (it is read again by itself). Nothing is deleted
+for good: pictures go to the Recycle Bin. Small copies for the grid are cached in `games\<GAME>\.thumbs` (safe to delete).
+
+The library was first filled from the GIMP templates with
+`.venv\Scripts\python -m Template_Generator.library.extract` (what to take from each template: `library\extract.json`).
+Running it again only adds pictures it hasn't seen and keeps your edits.
+
+## Look
+- Colours: top of `videomaker\theme.py` (same night/violet/gold palette as the Template Generator).
+- Icon: `.venv\Scripts\python tools\make_icon.py <picture.png>` writes `icons\video_maker.ico`, used by every window and the taskbar.
+- Shortcut: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` creates **Honkai Creator.lnk** here and in the Start menu (pin either one to the taskbar; `-Icon some.ico` uses your own icon). Run it again if the folder moves.

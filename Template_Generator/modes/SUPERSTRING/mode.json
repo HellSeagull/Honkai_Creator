@@ -1,0 +1,663 @@
+{
+ "_help": "The Card page of this mode: one column per slot, filled from the picture library (games/<game>/library.json). 'set' is where the choice goes in the template's settings (dotted path; '#n' = line n of a multi-line text); the picture used is the entry's picture of 'style' (its file name = the template's layer). 'replaces': the old form's sections this page takes the place of. 'upload': the column takes a new picture (file / clipboard, saved in the Library) that is not a layer of the template: the render puts it where the template's own go, with the template's look (filters.json 'looks': curve + shadows). A 'place' column covers its side's block and is cut to it; otherwise 'box' (x, y, w, h) is the frame it is fitted in ('align' 0..1, [0.5, 1] = standing on the bottom), at the top of 'group'. 'quiet': warnings it makes moot. A field's 'when': shown only when that value is set; its 'options' (values, in order) and 'labels' ({value: name on the pill}) set its pills. An upload's 'dy' (pixels, + = down) moves it after it is placed. 'hue_simple': the Colours (Hue) rows show only the slider and a bigger picture. A gear tile ('gear') takes uploads like a column: 'id', 'allow_new', 'upload' (its 'box' on the card; 'mark': a setting set to true while an upload is shown; 'pieces': the picture is a set made of pieces (their files named _T / (T)…, in 'order'), each fitted in 'size', 'gap' apart). A field's 'deselect': clicking the chosen pill again clears it. 'fixed': settings always given that value (not shown on the page).",
+ "template": "Template_Abyss_HD",
+ "game": "HI3",
+ "style": "card",
+ "replaces": [
+  "Boss",
+  "Astral Op / Score",
+  "Team  (one column per position)"
+ ],
+ "hue_simple": true,
+ "fixed": {
+  "weapon_tiles": "6*"
+ },
+ "columns": [
+  {
+   "id": "boss",
+   "label": "Boss",
+   "kind": "boss",
+   "set": "boss.image",
+   "type": "boss.type",
+   "name": "boss.name",
+   "fields": [
+    {
+     "key": "boss.name",
+     "label": "Name"
+    },
+    {
+     "key": "boss.info#0",
+     "label": "Weather",
+     "required": true
+    },
+    {
+     "key": "boss.info#1",
+     "label": "Difficulty",
+     "required": true
+    },
+    {
+     "key": "score",
+     "label": "Score",
+     "required": true
+    },
+    {
+     "key": "_upload.boss.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "130%",
+      "160%",
+      "200%"
+     ],
+     "when": "_upload.boss.pic"
+    },
+    {
+     "key": "_upload.boss.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.boss.pic"
+    },
+    {
+     "key": "_upload.boss.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.boss.pic"
+    },
+    {
+     "key": "_upload.boss.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.boss.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Boss",
+    "group": "Boss",
+    "box": [
+     1665,
+     0,
+     255,
+     254
+    ],
+    "cover": true,
+    "clip": true,
+    "face": {
+     "size": 2.19,
+     "up": 0.53
+    },
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Middle",
+     "flip": "No"
+    },
+    "quiet": []
+   }
+  },
+  {
+   "id": "L",
+   "label": "Left",
+   "kind": "character",
+   "set": "slots.L.valk",
+   "type": "slots.L.type",
+   "gear": [
+    {
+     "id": "L.weapon",
+     "kind": "weapon",
+     "set": "slots.L.weapon",
+     "allow_new": true,
+     "upload": {
+      "group": "Weapons",
+      "box": [
+       64,
+       927,
+       128,
+       113
+      ],
+      "align": [
+       0.5,
+       1.0
+      ],
+      "mark": "slots.L.weapon_up",
+      "quiet": [
+       "Left: no weapon selected."
+      ]
+     }
+    },
+    {
+     "id": "L.stigmata",
+     "kind": "stigmata",
+     "set": "slots.L.stigmata",
+     "allow_new": true,
+     "upload": {
+      "group": "Stigmata",
+      "box": [
+       196,
+       927,
+       392,
+       113
+      ],
+      "align": [
+       0.5,
+       0.5
+      ],
+      "pieces": {
+       "order": [
+        "T",
+        "M",
+        "B"
+       ],
+       "size": [
+        128,
+        112
+       ],
+       "gap": 4
+      },
+      "quiet": [
+       "Left: no stigmata selected."
+      ]
+     }
+    }
+   ],
+   "fields": [
+    {
+     "key": "slots.L.atk",
+     "label": "ATK",
+     "required": true
+    },
+    {
+     "key": "slots.L.rank",
+     "label": "Rank",
+     "pills": [
+      "SSS",
+      "SS3",
+      "SS2",
+      "SS1",
+      "SS",
+      "S3",
+      "S2",
+      "S1",
+      "S",
+      "A"
+     ]
+    },
+    {
+     "key": "slots.L.sync",
+     "label": "Sync",
+     "pills": [
+      "I",
+      "II",
+      "III"
+     ],
+     "deselect": true
+    },
+    {
+     "key": "_upload.L.zoom",
+     "label": "Zoom",
+     "pills": [
+      "80%",
+      "85%",
+      "90%",
+      "95%",
+      "100%"
+     ],
+     "when": "_upload.L.pic"
+    },
+    {
+     "key": "_upload.L.dy",
+     "label": "Up / Down",
+     "pills": [
+      "-40",
+      "-20",
+      "0",
+      "+20",
+      "+40"
+     ],
+     "when": "_upload.L.pic"
+    },
+    {
+     "key": "_upload.L.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.L.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Superstring",
+    "group": "Valkyries",
+    "box": [
+     -169,
+     235,
+     990,
+     705
+    ],
+    "align": [
+     0.5,
+     1.0
+    ],
+    "defaults": {
+     "zoom": "90%",
+     "dy": "0",
+     "flip": "No"
+    },
+    "quiet": [
+     "Left: no valkyrie selected."
+    ]
+   }
+  },
+  {
+   "id": "M",
+   "label": "Middle",
+   "kind": "character",
+   "set": "slots.M.valk",
+   "type": "slots.M.type",
+   "gear": [
+    {
+     "id": "M.weapon",
+     "kind": "weapon",
+     "set": "slots.M.weapon",
+     "allow_new": true,
+     "upload": {
+      "group": "Weapons",
+      "box": [
+       698,
+       927,
+       128,
+       113
+      ],
+      "align": [
+       0.5,
+       1.0
+      ],
+      "mark": "slots.M.weapon_up",
+      "quiet": [
+       "Middle: no weapon selected."
+      ]
+     }
+    },
+    {
+     "id": "M.stigmata",
+     "kind": "stigmata",
+     "set": "slots.M.stigmata",
+     "allow_new": true,
+     "upload": {
+      "group": "Stigmata",
+      "box": [
+       830,
+       927,
+       392,
+       113
+      ],
+      "align": [
+       0.5,
+       0.5
+      ],
+      "pieces": {
+       "order": [
+        "T",
+        "M",
+        "B"
+       ],
+       "size": [
+        128,
+        112
+       ],
+       "gap": 4
+      },
+      "quiet": [
+       "Middle: no stigmata selected."
+      ]
+     }
+    }
+   ],
+   "fields": [
+    {
+     "key": "slots.M.atk",
+     "label": "ATK",
+     "required": true
+    },
+    {
+     "key": "slots.M.rank",
+     "label": "Rank",
+     "pills": [
+      "SSS",
+      "SS3",
+      "SS2",
+      "SS1",
+      "SS",
+      "S3",
+      "S2",
+      "S1",
+      "S",
+      "A"
+     ]
+    },
+    {
+     "key": "slots.M.sync",
+     "label": "Sync",
+     "pills": [
+      "I",
+      "II",
+      "III"
+     ],
+     "deselect": true
+    },
+    {
+     "key": "_upload.M.zoom",
+     "label": "Zoom",
+     "pills": [
+      "80%",
+      "85%",
+      "90%",
+      "95%",
+      "100%"
+     ],
+     "when": "_upload.M.pic"
+    },
+    {
+     "key": "_upload.M.dy",
+     "label": "Up / Down",
+     "pills": [
+      "-40",
+      "-20",
+      "0",
+      "+20",
+      "+40"
+     ],
+     "when": "_upload.M.pic"
+    },
+    {
+     "key": "_upload.M.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.M.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Superstring",
+    "group": "Valkyries",
+    "box": [
+     465,
+     235,
+     990,
+     705
+    ],
+    "align": [
+     0.5,
+     1.0
+    ],
+    "defaults": {
+     "zoom": "90%",
+     "dy": "0",
+     "flip": "No"
+    },
+    "quiet": [
+     "Middle: no valkyrie selected."
+    ]
+   }
+  },
+  {
+   "id": "R",
+   "label": "Right",
+   "kind": "character",
+   "set": "slots.R.valk",
+   "type": "slots.R.type",
+   "gear": [
+    {
+     "id": "R.weapon",
+     "kind": "weapon",
+     "set": "slots.R.weapon",
+     "allow_new": true,
+     "upload": {
+      "group": "Weapons",
+      "box": [
+       1341,
+       927,
+       128,
+       113
+      ],
+      "align": [
+       0.5,
+       1.0
+      ],
+      "mark": "slots.R.weapon_up",
+      "quiet": [
+       "Right: no weapon selected."
+      ]
+     }
+    },
+    {
+     "id": "R.stigmata",
+     "kind": "stigmata",
+     "set": "slots.R.stigmata",
+     "allow_new": true,
+     "upload": {
+      "group": "Stigmata",
+      "box": [
+       1473,
+       927,
+       392,
+       113
+      ],
+      "align": [
+       0.5,
+       0.5
+      ],
+      "pieces": {
+       "order": [
+        "T",
+        "M",
+        "B"
+       ],
+       "size": [
+        128,
+        112
+       ],
+       "gap": 4
+      },
+      "quiet": [
+       "Right: no stigmata selected."
+      ]
+     }
+    }
+   ],
+   "fields": [
+    {
+     "key": "slots.R.atk",
+     "label": "ATK",
+     "required": true
+    },
+    {
+     "key": "slots.R.rank",
+     "label": "Rank",
+     "pills": [
+      "SSS",
+      "SS3",
+      "SS2",
+      "SS1",
+      "SS",
+      "S3",
+      "S2",
+      "S1",
+      "S",
+      "A"
+     ]
+    },
+    {
+     "key": "slots.R.sync",
+     "label": "Sync",
+     "pills": [
+      "I",
+      "II",
+      "III"
+     ],
+     "deselect": true
+    },
+    {
+     "key": "_upload.R.zoom",
+     "label": "Zoom",
+     "pills": [
+      "80%",
+      "85%",
+      "90%",
+      "95%",
+      "100%"
+     ],
+     "when": "_upload.R.pic"
+    },
+    {
+     "key": "_upload.R.dy",
+     "label": "Up / Down",
+     "pills": [
+      "-40",
+      "-20",
+      "0",
+      "+20",
+      "+40"
+     ],
+     "when": "_upload.R.pic"
+    },
+    {
+     "key": "_upload.R.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.R.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Superstring",
+    "group": "Valkyries",
+    "box": [
+     1108,
+     235,
+     990,
+     705
+    ],
+    "align": [
+     0.5,
+     1.0
+    ],
+    "defaults": {
+     "zoom": "90%",
+     "dy": "0",
+     "flip": "No"
+    },
+    "quiet": [
+     "Right: no valkyrie selected."
+    ]
+   }
+  },
+  {
+   "id": "astral",
+   "label": "Astral Op",
+   "kind": "astral",
+   "set": "astral.image",
+   "name": "astral.name",
+   "fields": [
+    {
+     "key": "astral.rank",
+     "label": "Rank",
+     "options": [
+      "SSS #1",
+      "SS #1",
+      "S",
+      "Rank2",
+      "Rank3"
+     ],
+     "labels": {
+      "SSS #1": "SSS",
+      "SS #1": "SS"
+     }
+    },
+    {
+     "key": "_upload.astral.zoom",
+     "label": "Zoom",
+     "pills": [
+      "100%",
+      "130%",
+      "160%",
+      "200%"
+     ],
+     "when": "_upload.astral.pic"
+    },
+    {
+     "key": "_upload.astral.h",
+     "label": "Across",
+     "pills": [
+      "Left",
+      "Center",
+      "Right"
+     ],
+     "when": "_upload.astral.pic"
+    },
+    {
+     "key": "_upload.astral.v",
+     "label": "Down",
+     "pills": [
+      "Top",
+      "Middle",
+      "Bottom"
+     ],
+     "when": "_upload.astral.pic"
+    },
+    {
+     "key": "_upload.astral.flip",
+     "label": "Flip",
+     "pills": [
+      "No",
+      "Yes"
+     ],
+     "when": "_upload.astral.pic"
+    }
+   ],
+   "allow_new": true,
+   "upload": {
+    "look": "Memorial",
+    "group": "AstralOps",
+    "box": [
+     548,
+     0,
+     254,
+     209
+    ],
+    "cover": true,
+    "clip": true,
+    "face": {
+     "size": 1.82,
+     "up": 0.54
+    },
+    "defaults": {
+     "zoom": "100%",
+     "h": "Center",
+     "v": "Middle",
+     "flip": "No"
+    },
+    "quiet": []
+   }
+  }
+ ]
+}

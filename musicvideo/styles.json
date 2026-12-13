@@ -1,0 +1,39 @@
+{
+  "_help": "Defaults of the Music Video look. Sizes and places are fractions of the picture (x of its width, y and sizes of its height), so any resolution works. visualizer.shape: bars, blocks, dots or wave; visualizer.colors: one (color), gradient or level (color to color2), rainbow. visualizer.start / end: seconds the visualizer and logo show (end 0 = the song's end), faded over fade. lyrics.lead / stay: a line shows this long before it is sung and stays this long after. visualizer.place: free (at x, y: dragged on the Look preview), bottom-left or bottom-right. lyrics.place: auto (the bottom cinema bar, else at height y) or free (centred on x, y). cinema: black bands top and bottom so the picture is aspect wide (2.39 = cinema); the lyrics then sit in the bottom band. The app keeps your changes in musicvideo.json; this file is only the starting point.",
+  "video": {"width": 1920, "height": 1080, "fps": 60, "quality": 21},
+  "cuts": {"loud_at": 0.68, "quiet_at": 0.38, "loud": 1, "mid": 2, "quiet": 4, "min_len": 0.42, "max_len": 4.5},
+  "visualizer": {
+    "on": true,
+    "place": "bottom-left",
+    "margin": 0.03,
+    "x": 0.5, "y": 0.42,
+    "radius": 0.12,
+    "bars": 96,
+    "bar_len": 0.088,
+    "bar_width": 0.55,
+    "shape": "bars",
+    "colors": "one",
+    "color": "#ffe14a",
+    "color2": "#ff7ad9",
+    "start": 0, "end": 0, "fade": 0.6,
+    "glow": 0.55,
+    "ring": true,
+    "backing": 0.45,
+    "pulse": 0.07
+  },
+  "logo": {"path": "", "size": 0.94, "spin": 0.0},
+  "lyrics": {
+    "on": true,
+    "font": "impact.ttf",
+    "place": "auto", "x": 0.5,
+    "size": 0.052,
+    "y": 0.86,
+    "color": "#ffffff",
+    "active": "#ffe14a",
+    "outline": 0,
+    "lead": 0.15, "stay": 0.2, "fade": 0.15,
+    "max_width": 0.86
+  },
+  "cinema": {"on": true, "aspect": 2.39},
+  "beat": {"flash": 0.18, "punch": 0.022}
+}

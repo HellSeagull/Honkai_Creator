@@ -1,0 +1,83 @@
+# Secrets: never commit
+youtube/client_secret.json
+youtube/token.json
+youtube/upload.log
+Card_Maker/secrets/
+
+# Game art and big templates (each user brings their own)
+*.xcf
+Template_Generator/games/*/pictures/
+Template_Generator/output/
+Template_Generator/.samples_*/
+Template_Generator/library/.extract_*.json
+
+# User settings, caches, local state
+.venv/
+__pycache__/
+_backup*/
+user_settings.json
+creator.json
+musicvideo.json
+Recorder/config.json
+BG_Remover/user_settings.json
+Card_Maker/user_settings.json
+Template_Generator/.catalog_*.json
+Template_Generator/.job.json
+Template_Generator/.result.json
+Template_Generator/.card_job.json
+study/cache/
+rules.json.bak
+Template_Generator/games/*/.thumbs/
+Template_Generator/games/*/library.json.tmp
+
+# Pillow render kits (exported from the .xcf: they hold the templates art)
+Template_Generator/kits/
+Template_Generator/.kit_job.json
+Template_Generator/.kit_result.json
+
+# Personal pictures and media (backdrops, intro/outro music, videos, projects)
+icons/background.jpg
+icons/backgrounds/
+youtube/thumb.jpg
+*.mp3
+*.wav
+*.flac
+*.mkv
+*.mp4
+*.webm
+*.vmproj
+*/Output/
+*/output/
+
+# Machine-specific shortcuts and logs
+*.lnk
+*.log
+p.out
+
+# More local state and generated files
+Template_Generator/.settings.json
+Template_Generator/.card_runner.py
+Template_Generator/presets/
+study/library/
+*.py[cod]
+
+# Large downloaded tools and models (fetched by the setup scripts)
+Template_Generator/tools/realesrgan/
+BG_Remover/models/
+
+# Card Maker: downloaded game data, saves and output
+Card_Maker/data/
+Card_Maker/saves/
+Card_Maker/output/
+
+# Icons drawn from game characters / game art (each user makes their own:
+# tools/make_icon.py, Card_Maker/app/make-icon.ps1). The app runs without them.
+icons/source.png
+icons/video_maker.png
+icons/video_maker.ico
+Template_Generator/icons/
+Recorder/assets/icon*.png
+Recorder/assets/icon*.ico
+Card_Maker/app/icon-source.png
+Card_Maker/app/card-maker.ico
+Card_Maker/web/icon-*.png

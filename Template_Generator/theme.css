@@ -1,0 +1,229 @@
+/* Template Generator theme: night sky, violet glow, gold trim.
+   Edit the colours below to restyle the whole window. */
+
+@define-color night      #0c0d22;
+@define-color night_2    #17153a;
+@define-color panel      rgba(30, 26, 66, 0.82);
+@define-color panel_edge rgba(226, 190, 120, 0.38);
+@define-color field      #121130;
+@define-color field_edge rgba(176, 140, 255, 0.45);
+@define-color violet     #7b4fe0;
+@define-color violet_hi  #a87dff;
+@define-color violet_rim #dcc6ff;
+@define-color gold       #ecc985;
+@define-color gold_dark  #b8873c;
+@define-color crimson    #c8364a;
+@define-color cream      #f6ecd9;
+@define-color text       #ece8ff;
+@define-color text_dim   #a9a2cf;
+
+/* ------------------------------------------------------------- base */
+* {
+  font-family: "Segoe UI", "Noto Sans", sans-serif;
+  font-size: 10pt;
+  color: @text;
+  outline-color: alpha(@gold, 0.6);
+}
+
+window.tg-window {
+  background-color: @night;
+  background-image:
+    radial-gradient(circle at 85% 0%, alpha(@violet, 0.35), transparent 45%),
+    radial-gradient(circle at 0% 100%, alpha(@crimson, 0.18), transparent 40%),
+    linear-gradient(170deg, @night 0%, @night_2 60%, #221a4a 100%);
+}
+
+label { background: none; }
+
+/* title band */
+.tg-title {
+  font-size: 17pt;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: @gold;
+  text-shadow: 0 0 8px alpha(@gold, 0.45);
+}
+.tg-subtitle { color: @text_dim; letter-spacing: 1px; }
+.tg-path { color: @text_dim; font-size: 9pt; }
+.tg-rule {
+  min-height: 1px;
+  background-image: linear-gradient(to right, transparent, alpha(@gold, 0.7), transparent);
+}
+
+/* ---------------------------------------------------------- panels */
+frame > border {
+  border: 1px solid @panel_edge;
+  border-radius: 10px;
+  background-color: @panel;
+  box-shadow: inset 0 1px alpha(@violet_rim, 0.08), 0 2px 10px alpha(black, 0.35);
+}
+frame > label {
+  color: @gold;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+expander title > label { color: @gold; }
+expander title > arrow { color: @gold; }
+
+paned > separator {
+  min-width: 6px;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent, alpha(@gold, 0.35), transparent);
+  background-size: 1px 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+scrolledwindow, viewport { background-color: transparent; border: none; }
+
+/* -------------------------------------------------------- notebooks */
+notebook { background-color: transparent; }
+notebook > header {
+  background-color: transparent;
+  border: none;
+  box-shadow: inset 0 -1px alpha(@gold, 0.25);
+}
+notebook > stack:not(:only-child) { background-color: transparent; }
+notebook > header > tabs > tab {
+  padding: 6px 18px;
+  margin: 4px 3px 0 3px;
+  border-radius: 14px 14px 0 0;
+  border: 1px solid transparent;
+  background-color: alpha(@night_2, 0.6);
+}
+notebook > header > tabs > tab label { color: @text_dim; font-weight: 600; letter-spacing: 1px; }
+notebook > header > tabs > tab:hover { background-color: alpha(@violet, 0.25); }
+notebook > header > tabs > tab:checked {
+  background-image: linear-gradient(to bottom, alpha(@violet_hi, 0.55), alpha(@violet, 0.25));
+  border-color: alpha(@violet_rim, 0.55);
+  border-bottom-color: @gold;
+  box-shadow: 0 0 12px alpha(@violet_hi, 0.45);
+}
+notebook > header > tabs > tab:checked label { color: @cream; }
+
+/* the template tabs at the top read like a menu bar */
+notebook.tg-templates > header > tabs > tab { padding: 8px 22px; }
+notebook.tg-templates > header > tabs > tab label { font-size: 10.5pt; }
+
+/* ---------------------------------------------------------- buttons */
+button {
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 1px solid alpha(@violet_rim, 0.65);
+  background-image: linear-gradient(to bottom, #8b5cf0, #5a33b8);
+  box-shadow: inset 0 1px alpha(white, 0.25), 0 0 8px alpha(@violet_hi, 0.35);
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+button label { color: white; font-weight: 600; }
+button:hover {
+  background-image: linear-gradient(to bottom, #a079ff, #6a40d0);
+  box-shadow: inset 0 1px alpha(white, 0.3), 0 0 14px alpha(@violet_hi, 0.6);
+}
+button:active { background-image: linear-gradient(to bottom, #5a33b8, #7b4fe0); }
+button:disabled { background-image: none; background-color: alpha(@violet, 0.25); }
+button:disabled label { color: @text_dim; }
+
+/* main action: gold */
+button.tg-primary {
+  padding: 7px 26px;
+  border-color: #fff1cf;
+  background-image: linear-gradient(to bottom, #f8dc9a, #d1a04c);
+  box-shadow: inset 0 1px alpha(white, 0.5), 0 0 14px alpha(@gold, 0.55);
+}
+button.tg-primary label { color: #2a1a3e; font-size: 11pt; letter-spacing: 1px; }
+button.tg-primary:hover { background-image: linear-gradient(to bottom, #ffe8b5, #ddb05e); }
+button.tg-primary:disabled { background-image: none; background-color: alpha(@gold_dark, 0.35); }
+
+/* small buttons inside combo boxes stay flat */
+combobox button, entry button, spinbutton button {
+  padding: 2px 6px;
+  border-radius: 0 6px 6px 0;
+  border: 1px solid @field_edge;
+  background-image: none;
+  background-color: alpha(@violet, 0.22);
+  box-shadow: none;
+}
+combobox > box > button:only-child { border-radius: 6px; }
+
+/* ----------------------------------------------------------- fields */
+entry, textview text, combobox entry {
+  background-color: @field;
+  border: 1px solid @field_edge;
+  border-radius: 6px;
+  padding: 3px 8px;
+  caret-color: @gold;
+  box-shadow: none;
+}
+textview, textview text { background-color: @field; }
+entry:focus, combobox entry:focus { border-color: @gold; box-shadow: 0 0 6px alpha(@gold, 0.35); }
+entry:disabled { color: @text_dim; }
+entry placeholder, entry .dim-label { color: alpha(@text_dim, 0.7); }
+combobox entry { border-radius: 6px 0 0 6px; }
+selection, *:selected { background-color: @violet; color: white; }
+
+/* the "Check" view keeps a code-like look */
+textview.tg-check text { background-color: alpha(@night, 0.85); }
+
+/* --------------------------------------------------- check boxes */
+check {
+  min-width: 14px;
+  min-height: 14px;
+  border: 1px solid @field_edge;
+  border-radius: 4px;
+  background-color: @field;
+  background-image: none;
+}
+check:checked {
+  background-color: @gold;
+  border-color: #fff1cf;
+  color: #2a1a3e;
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+}
+checkbutton:hover check { border-color: @violet_hi; }
+checkbutton label { color: @text; }
+flowboxchild { padding: 1px 4px; border-radius: 6px; }
+flowboxchild:hover { background-color: alpha(@violet, 0.18); }
+
+/* ------------------------------------------------------ menus */
+menu, .menu, .context-menu, popover, combobox window menu {
+  background-color: #1a1740;
+  border: 1px solid @panel_edge;
+}
+menuitem { padding: 4px 10px; }
+menuitem:hover { background-color: @violet; }
+/* the search pop-up of long lists (valkyries, bosses...) */
+.tg-search-pop list { background-color: transparent; }
+.tg-search-pop row label { color: @text; }
+.tg-search-pop row:hover { background-color: alpha(@violet, 0.35); }
+.tg-search-pop row:selected { background-color: @violet; }
+menuitem label { color: @text; }
+
+tooltip { background-color: #1a1740; border: 1px solid @panel_edge; border-radius: 6px; }
+tooltip label { color: @cream; }
+
+/* --------------------------------------------------- scrollbars */
+scrollbar { background-color: transparent; border: none; }
+scrollbar slider {
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 999px;
+  background-color: alpha(@violet_hi, 0.45);
+  border: none;
+}
+scrollbar slider:hover { background-color: alpha(@violet_hi, 0.75); }
+
+spinner { color: @gold; }
+
+/* ----------------------------------------------------- status line */
+.tg-status { color: @text_dim; padding: 2px 4px; }
+.tg-statusbar {
+  border-top: 1px solid alpha(@gold, 0.25);
+  padding-top: 6px;
+}
+
+/* file dialogs and message boxes */
+dialog, filechooser, messagedialog { background-color: @night_2; }
+filechooser treeview, treeview.view { background-color: @field; color: @text; }
+treeview.view:selected { background-color: @violet; }

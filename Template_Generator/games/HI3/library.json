@@ -1,0 +1,3501 @@
+{
+ "_help": "One entry per character / boss / weapon... 'pictures': one list per style (first = default). Edit names, types and defaults in the app's Library page or here.",
+ "types": [
+  "QUA",
+  "MECH",
+  "BIO",
+  "PSY",
+  "IMG",
+  "SD"
+ ],
+ "kinds": {
+  "character": {
+   "label": "Characters",
+   "typed": true,
+   "defaults": [
+    "weapon",
+    "stigmata"
+   ]
+  },
+  "boss": {
+   "label": "Bosses",
+   "typed": true
+  },
+  "weapon": {
+   "label": "Weapons"
+  },
+  "stigmata": {
+   "label": "Stigmata"
+  },
+  "astral": {
+   "label": "Astral Ops"
+  },
+  "state": {
+   "label": "States"
+  },
+  "prop": {
+   "label": "Props"
+  },
+  "mode": {
+   "label": "Game modes"
+  },
+  "splash": {
+   "label": "Splash art"
+  },
+  "king": {
+   "label": "Kings"
+  },
+  "logo": {
+   "label": "Logos"
+  }
+ },
+ "items": [
+  {
+   "id": "cn",
+   "kind": "character",
+   "name": "Ai-chan",
+   "short": "CN",
+   "pictures": {
+    "memorial": [
+     "character/memorial/CN.png"
+    ]
+   },
+   "tags": "#chrononavi #aichan",
+   "type": "MECH"
+  },
+  {
+   "id": "dp",
+   "kind": "character",
+   "name": "Aponia",
+   "short": "DP",
+   "pictures": {
+    "memorial": [
+     "character/memorial/DP.png"
+    ]
+   },
+   "tags": "#aponia"
+  },
+  {
+   "id": "hotr",
+   "kind": "character",
+   "name": "Bronya",
+   "short": "HoTr",
+   "pictures": {
+    "card": [
+     "character/card/HoTr #4.png"
+    ],
+    "memorial": [
+     "character/memorial/HoTr #1.png",
+     "character/memorial/HoTr.png"
+    ]
+   },
+   "tags": "#bronya #bronyazaychik #herrscheroftruth"
+  },
+  {
+   "id": "sw",
+   "kind": "character",
+   "name": "Bronya",
+   "short": "SW",
+   "pictures": {
+    "card": [
+     "character/card/SW #2.png"
+    ],
+    "memorial": [
+     "character/memorial/SW.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/SW.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/SW.png"
+    ]
+   },
+   "tags": "#bronya #bronyazaychik #silverwing"
+  },
+  {
+   "id": "hor",
+   "kind": "character",
+   "name": "Bronya",
+   "short": "HoR",
+   "pictures": {
+    "memorial": [
+     "character/memorial/HoR.png"
+    ]
+   },
+   "tags": "#bronya #bronyazaychik #herrscherofreason"
+  },
+  {
+   "id": "sns",
+   "kind": "character",
+   "name": "Carole",
+   "short": "SnS",
+   "pictures": {
+    "memorial": [
+     "character/memorial/SnS.png"
+    ]
+   },
+   "tags": "#carolepepper #sweetnspicy"
+  },
+  {
+   "id": "fdd",
+   "kind": "character",
+   "name": "Coralie",
+   "short": "FDD",
+   "pictures": {
+    "card": [
+     "character/card/FDD #3.png"
+    ],
+    "memorial": [
+     "character/memorial/FDD #1.png",
+     "character/memorial/FDD.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/FDD #1.png",
+     "character/thumbnail/FDD.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/FDD.png"
+    ]
+   },
+   "tags": "#coralie #fatedefyingdragon"
+  },
+  {
+   "id": "vbm",
+   "kind": "character",
+   "name": "Coralie",
+   "short": "VBM",
+   "pictures": {
+    "card": [
+     "character/card/VBM #4.png"
+    ],
+    "memorial": [
+     "character/memorial/VBm #1.png",
+     "character/memorial/VBm.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/VBm3.png"
+    ]
+   },
+   "tags": "#coralie #valkyrieblastmetal"
+  },
+  {
+   "id": "hoti",
+   "kind": "character",
+   "name": "Dreamseeker",
+   "short": "HoTi",
+   "pictures": {
+    "card": [
+     "character/card/HoTi #2.png"
+    ],
+    "memorial": [
+     "character/memorial/HoTi.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HoTi.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/HoTi.png"
+    ]
+   },
+   "tags": "#entropy #dreamseeker #herrscheroftime"
+  },
+  {
+   "id": "rs",
+   "kind": "character",
+   "name": "Durandal",
+   "short": "RS",
+   "pictures": {
+    "card": [
+     "character/card/RS #2.png"
+    ],
+    "memorial": [
+     "character/memorial/RS.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/RS 2.png",
+     "character/thumbnail/RS.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/RS #1.png",
+     "character/thumbnail_ma/RS.png"
+    ]
+   },
+   "tags": "#durandal #reignsolaris"
+  },
+  {
+   "id": "pe",
+   "kind": "character",
+   "name": "Durandal",
+   "short": "PE",
+   "pictures": {
+    "memorial": [
+     "character/memorial/PE.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/PE.png"
+    ]
+   },
+   "tags": "#durandal #palatinusequinox"
+  },
+  {
+   "id": "durandal",
+   "kind": "character",
+   "name": "Durandal",
+   "short": "Durandal",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Durandal.png"
+    ]
+   }
+  },
+  {
+   "id": "gd",
+   "kind": "character",
+   "name": "Eden",
+   "short": "GD",
+   "pictures": {
+    "memorial": [
+     "character/memorial/GD.png"
+    ]
+   },
+   "tags": "#eden"
+  },
+  {
+   "id": "eden",
+   "kind": "character",
+   "name": "Eden",
+   "short": "Eden",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Eden1.png"
+    ]
+   }
+  },
+  {
+   "id": "hle",
+   "kind": "character",
+   "name": "Elysia",
+   "short": "HLE",
+   "pictures": {
+    "card": [
+     "character/card/HLE #3.png"
+    ],
+    "memorial": [
+     "character/memorial/HLE #1.png",
+     "character/memorial/HLE.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HLE #1.png",
+     "character/thumbnail/HLE #2.png",
+     "character/thumbnail/HLE 2.png",
+     "character/thumbnail/HLE 3.png",
+     "character/thumbnail/HLE.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/HLE #1.png",
+     "character/thumbnail_ma/HLE #2.png",
+     "character/thumbnail_ma/HLE copy.png",
+     "character/thumbnail_ma/HLE.png"
+    ]
+   },
+   "tags": "#elysia #hiloveelf"
+  },
+  {
+   "id": "hoh",
+   "kind": "character",
+   "name": "Elysia",
+   "short": "HoH",
+   "pictures": {
+    "card": [
+     "character/card/HoH.png"
+    ],
+    "memorial": [
+     "character/memorial/HoH.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HoH #1.png",
+     "character/thumbnail/HoH #2.png",
+     "character/thumbnail/HoH.png",
+     "character/thumbnail/HoH2.png"
+    ]
+   },
+   "tags": "#elysia #herrscherofhuman"
+  },
+  {
+   "id": "ellie",
+   "kind": "character",
+   "name": "Elysia",
+   "short": "Ellie",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Ellie.png"
+    ]
+   },
+   "tags": "#elysia"
+  },
+  {
+   "id": "fov",
+   "kind": "character",
+   "name": "Fu Hua",
+   "short": "FoV",
+   "pictures": {
+    "card": [
+     "character/card/FoV #3.png"
+    ],
+    "memorial": [
+     "character/memorial/FoV #1.png",
+     "character/memorial/FoV.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/FoV #1.png",
+     "character/thumbnail/FoV #2.png",
+     "character/thumbnail/FoV.png",
+     "character/thumbnail/FoV1.png",
+     "character/thumbnail/FoV2.png"
+    ]
+   },
+   "tags": "#fuhua #fenghuangofvicissitude #garuda"
+  },
+  {
+   "id": "fuhua",
+   "kind": "character",
+   "name": "Fu Hua",
+   "short": "Fu Hua",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Fu Hua #1.png",
+     "character/thumbnail_ma/Fu Hua #2.png",
+     "character/thumbnail_ma/Fu Hua #3.png",
+     "character/thumbnail_ma/Fu Hua.png"
+    ]
+   }
+  },
+  {
+   "id": "ce",
+   "kind": "character",
+   "name": "Griseo",
+   "short": "CE",
+   "pictures": {
+    "memorial": [
+     "character/memorial/CE #1.png",
+     "character/memorial/CE.png"
+    ]
+   },
+   "tags": "#griseo"
+  },
+  {
+   "id": "si",
+   "kind": "character",
+   "name": "Griseo",
+   "short": "SI",
+   "pictures": {
+    "memorial": [
+     "character/memorial/SI.png"
+    ]
+   },
+   "tags": "#griseo"
+  },
+  {
+   "id": "griseo",
+   "kind": "character",
+   "name": "Griseo",
+   "short": "Griseo",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Griseo1.png"
+    ]
+   }
+  },
+  {
+   "id": "paws",
+   "kind": "character",
+   "name": "Helia",
+   "short": "PAWS",
+   "pictures": {
+    "card": [
+     "character/card/PAWS #3.png"
+    ],
+    "memorial": [
+     "character/memorial/PAWS #1.png",
+     "character/memorial/PAWS.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/PAWS.png"
+    ]
+   },
+   "tags": "#helia #paws"
+  },
+  {
+   "id": "vbs",
+   "kind": "character",
+   "name": "Helia",
+   "short": "VBs",
+   "pictures": {
+    "memorial": [
+     "character/memorial/VBs.png"
+    ]
+   },
+   "tags": "#helia #valkyrieboltstorm"
+  },
+  {
+   "id": "helia",
+   "kind": "character",
+   "name": "Helia",
+   "short": "Helia",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Helia #1.png",
+     "character/thumbnail/Helia 2.png",
+     "character/thumbnail/Helia.png"
+    ]
+   }
+  },
+  {
+   "id": "br",
+   "kind": "character",
+   "name": "Himeko",
+   "short": "BR",
+   "pictures": {
+    "memorial": [
+     "character/memorial/BR.png"
+    ]
+   },
+   "tags": "#himeko"
+  },
+  {
+   "id": "fws",
+   "kind": "character",
+   "name": "Kiana",
+   "short": "FWS",
+   "pictures": {
+    "card": [
+     "character/card/FWS #3.png"
+    ],
+    "memorial": [
+     "character/memorial/FWS #1.png",
+     "character/memorial/FWS.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/FWS #1.png",
+     "character/thumbnail/FWS 2.png",
+     "character/thumbnail/FWS 3.png",
+     "character/thumbnail/FWS.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/FWS #1.png",
+     "character/thumbnail_ma/FWS #2.png",
+     "character/thumbnail_ma/FWS.png"
+    ]
+   },
+   "tags": "#kiana #kianakaslana #fierywishingstar"
+  },
+  {
+   "id": "hofin",
+   "kind": "character",
+   "name": "Kiana",
+   "short": "HoFin",
+   "pictures": {
+    "card": [
+     "character/card/HoFin #3.png"
+    ],
+    "memorial": [
+     "character/memorial/HoFin #1.png",
+     "character/memorial/HoFin.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HoFin1.png",
+     "character/thumbnail/HoFin2 #1.png",
+     "character/thumbnail/HoFin2.png",
+     "character/thumbnail/HoFin3.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/HoFin.png"
+    ]
+   },
+   "tags": "#kiana #kianakaslana #herrscheroffinality"
+  },
+  {
+   "id": "hof",
+   "kind": "character",
+   "name": "Kiana",
+   "short": "HoF",
+   "pictures": {
+    "memorial": [
+     "character/memorial/HoF #1.png",
+     "character/memorial/HoF.png"
+    ]
+   },
+   "tags": "#kiana #kianakaslana #herrscherofflamescion"
+  },
+  {
+   "id": "km",
+   "kind": "character",
+   "name": "KM",
+   "short": "KM",
+   "pictures": {
+    "memorial": [
+     "character/memorial/KM.png"
+    ]
+   }
+  },
+  {
+   "id": "lds",
+   "kind": "character",
+   "name": "Lantern",
+   "short": "LDS",
+   "pictures": {
+    "card": [
+     "character/card/LDS #3.png"
+    ],
+    "memorial": [
+     "character/memorial/LDS #1.png",
+     "character/memorial/LDS.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/LDS #1.png",
+     "character/thumbnail/LDS.png",
+     "character/thumbnail/LDS1.png",
+     "character/thumbnail/LDS2.png",
+     "character/thumbnail/LDS3.png"
+    ]
+   },
+   "tags": "#tsavorae #lonedestruction #lantern"
+  },
+  {
+   "id": "lantern",
+   "kind": "character",
+   "name": "Lantern",
+   "short": "Lantern",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Lantern #1.png",
+     "character/thumbnail_ma/Lantern #2.png",
+     "character/thumbnail_ma/Lantern #3.png",
+     "character/thumbnail_ma/Lantern.png"
+    ]
+   },
+   "tags": "#tsavorae #lonedestruction #lantern"
+  },
+  {
+   "id": "lv",
+   "kind": "character",
+   "name": "Luna",
+   "short": "LV",
+   "pictures": {
+    "card": [
+     "character/card/LV #4.png"
+    ],
+    "memorial": [
+     "character/memorial/LV #1.png",
+     "character/memorial/LV #2.png",
+     "character/memorial/LV.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/Copie de LV.png",
+     "character/thumbnail/LV #1.png",
+     "character/thumbnail/LV #2.png",
+     "character/thumbnail/LV 2.png",
+     "character/thumbnail/LV.png"
+    ]
+   },
+   "tags": "#lunarvow #luna"
+  },
+  {
+   "id": "luna",
+   "kind": "character",
+   "name": "Luna",
+   "short": "Luna",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Luna #1.png",
+     "character/thumbnail_ma/Luna.png"
+    ]
+   },
+   "tags": "#lunarvow #luna"
+  },
+  {
+   "id": "hoo",
+   "kind": "character",
+   "name": "Mei",
+   "short": "HoO",
+   "pictures": {
+    "card": [
+     "character/card/HoO.png"
+    ],
+    "memorial": [
+     "character/memorial/HoO.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HoO 1.png",
+     "character/thumbnail/HoO.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/HoO #1.png",
+     "character/thumbnail_ma/HoO.png"
+    ]
+   },
+   "tags": "#raidenmei #herrscheroforigin",
+   "type": "IMG"
+  },
+  {
+   "id": "xdc",
+   "kind": "character",
+   "name": "Mei",
+   "short": "XDC",
+   "pictures": {
+    "card": [
+     "character/card/XDC #2.png"
+    ],
+    "memorial": [
+     "character/memorial/XDC.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/XDC.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/XDC.png"
+    ]
+   },
+   "tags": "#raidenmei #xentinel"
+  },
+  {
+   "id": "hot",
+   "kind": "character",
+   "name": "Mei",
+   "short": "HoT",
+   "pictures": {
+    "memorial": [
+     "character/memorial/HoT.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/HoT.png"
+    ]
+   },
+   "tags": "#raidenmei #herrscherofthunder"
+  },
+  {
+   "id": "le",
+   "kind": "character",
+   "name": "Mei",
+   "short": "LE",
+   "pictures": {
+    "memorial": [
+     "character/memorial/LE.png"
+    ]
+   },
+   "tags": "#raidenmei"
+  },
+  {
+   "id": "dw",
+   "kind": "character",
+   "name": "Misteln",
+   "short": "DW",
+   "pictures": {
+    "card": [
+     "character/card/DW #3.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/DW 1.png",
+     "character/thumbnail/DW.png",
+     "character/thumbnail/DW1.png",
+     "character/thumbnail/DW3.png"
+    ]
+   },
+   "tags": "#misteln"
+  },
+  {
+   "id": "io",
+   "kind": "character",
+   "name": "Mobius",
+   "short": "IO",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/IO1.png"
+    ]
+   },
+   "tags": "#mobius"
+  },
+  {
+   "id": "rc",
+   "kind": "character",
+   "name": "Pardofelis",
+   "short": "RC",
+   "pictures": {
+    "memorial": [
+     "character/memorial/RC.png"
+    ]
+   },
+   "tags": "#pardofelis #reveristcalico"
+  },
+  {
+   "id": "ta",
+   "kind": "character",
+   "name": "Prometheus",
+   "short": "TA",
+   "pictures": {
+    "memorial": [
+     "character/memorial/TA.png"
+    ]
+   },
+   "tags": "#prometheus #terminalaide"
+  },
+  {
+   "id": "prometheus",
+   "kind": "character",
+   "name": "Prometheus",
+   "short": "Prometheus",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Prometheus.png"
+    ]
+   }
+  },
+  {
+   "id": "me",
+   "kind": "character",
+   "name": "Rita",
+   "short": "ME",
+   "pictures": {
+    "card": [
+     "character/card/ME.png"
+    ],
+    "memorial": [
+     "character/memorial/ME.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/ME #1.png",
+     "character/thumbnail/ME.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/ME #1.png",
+     "character/thumbnail_ma/ME.png"
+    ]
+   },
+   "tags": "#ritarossweisse #missespionage"
+  },
+  {
+   "id": "spa",
+   "kind": "character",
+   "name": "Rita",
+   "short": "SpA",
+   "pictures": {
+    "memorial": [
+     "character/memorial/SpA.png"
+    ]
+   },
+   "tags": "#ritarossweisse #spinaastera"
+  },
+  {
+   "id": "rita",
+   "kind": "character",
+   "name": "Rita",
+   "short": "Rita",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Rita.png"
+    ]
+   },
+   "tags": "#ritarossweisse"
+  },
+  {
+   "id": "horb",
+   "kind": "character",
+   "name": "Seele",
+   "short": "HoRB",
+   "pictures": {
+    "card": [
+     "character/card/HoRB #3.png"
+    ],
+    "memorial": [
+     "character/memorial/HoRB #1.png",
+     "character/memorial/HoRB.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HoRB #1.png",
+     "character/thumbnail/HoRB.png"
+    ]
+   },
+   "tags": "#seele #seelevollerei #herrscherofrebirth"
+  },
+  {
+   "id": "wop",
+   "kind": "character",
+   "name": "Seele",
+   "short": "WoP",
+   "pictures": {
+    "card": [
+     "character/card/WoP #2.png"
+    ],
+    "memorial": [
+     "character/memorial/WoP.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/WoP #1.png",
+     "character/thumbnail/WoP #2.png",
+     "character/thumbnail/WoP.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/WoP #1.png",
+     "character/thumbnail_ma/WoP #2.png",
+     "character/thumbnail_ma/WoP.png"
+    ]
+   },
+   "tags": "#seele #seelevollerei #wingsofpanacea",
+   "type": "SD"
+  },
+  {
+   "id": "dafl",
+   "kind": "character",
+   "name": "Senadina",
+   "short": "DA-FL",
+   "pictures": {
+    "card": [
+     "character/card/DA-FL #3.png"
+    ],
+    "memorial": [
+     "character/memorial/DAFL #1.png",
+     "character/memorial/DAFL.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/DAFL 3.png",
+     "character/thumbnail/DAFL1.png",
+     "character/thumbnail/DAFL2.png"
+    ]
+   },
+   "tags": "#senadina"
+  },
+  {
+   "id": "sena",
+   "kind": "character",
+   "name": "Senadina",
+   "short": "Sena",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Sena2.png",
+     "character/thumbnail/Sena3.png"
+    ]
+   },
+   "tags": "#senadina"
+  },
+  {
+   "id": "hos",
+   "kind": "character",
+   "name": "Senti",
+   "short": "HoS",
+   "pictures": {
+    "memorial": [
+     "character/memorial/HoS #1.png",
+     "character/memorial/HoS.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/HoS3.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/HoS #1.png",
+     "character/thumbnail_ma/HoS #2.png",
+     "character/thumbnail_ma/HoS #3.png",
+     "character/thumbnail_ma/HoS.png"
+    ]
+   },
+   "tags": "#senti #yatta #herrscherofsentience"
+  },
+  {
+   "id": "senti",
+   "kind": "character",
+   "name": "Senti",
+   "short": "Senti",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Senti1.png"
+    ]
+   },
+   "tags": "#senti #yatta #herrscherofsentience"
+  },
+  {
+   "id": "sst",
+   "kind": "character",
+   "name": "Shigure Kira",
+   "short": "SSt",
+   "pictures": {
+    "memorial": [
+     "character/memorial/SSt #1.png",
+     "character/memorial/SSt #2.png",
+     "character/memorial/SSt.png"
+    ]
+   },
+   "tags": "#shigure kira #sugarystarburst"
+  },
+  {
+   "id": "kira",
+   "kind": "character",
+   "name": "Shigure Kira",
+   "short": "Kira",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Kira #1.png",
+     "character/thumbnail_ma/Kira.png"
+    ]
+   },
+   "tags": "#shigurekira"
+  },
+  {
+   "id": "mmg",
+   "kind": "character",
+   "name": "Sirin",
+   "short": "MMG",
+   "pictures": {
+    "memorial": [
+     "character/memorial/MMG.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/MMG1.png",
+     "character/thumbnail/MMGV2.png"
+    ]
+   },
+   "tags": "#sirin #miraclemagicgirl"
+  },
+  {
+   "id": "jds",
+   "kind": "character",
+   "name": "Songque",
+   "short": "JDS",
+   "pictures": {
+    "card": [
+     "character/card/JDS #3.png"
+    ],
+    "memorial": [
+     "character/memorial/JDS #1.png",
+     "character/memorial/JDS.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/JDS #1.png",
+     "character/thumbnail/JDS #2.png",
+     "character/thumbnail/JDS #3.png",
+     "character/thumbnail/JDS.png",
+     "character/thumbnail/JDS1.png",
+     "character/thumbnail/JDS2.png"
+    ]
+   },
+   "tags": "#songque #jovialdeception"
+  },
+  {
+   "id": "songque",
+   "kind": "character",
+   "name": "Songque",
+   "short": "Songque",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Songque #1.png",
+     "character/thumbnail_ma/Songque #2.png",
+     "character/thumbnail_ma/Songque #3.png",
+     "character/thumbnail_ma/Songque.png"
+    ]
+   }
+  },
+  {
+   "id": "tfm",
+   "kind": "character",
+   "name": "Sparkle",
+   "short": "TFM",
+   "pictures": {
+    "card": [
+     "character/card/TFM #1.png"
+    ],
+    "memorial": [
+     "character/memorial/TFM.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/TFM #1.png",
+     "character/thumbnail/TFM.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/TFM #1.png",
+     "character/thumbnail_ma/TFM.png"
+    ]
+   },
+   "tags": "#sparkle #honkaistarrail #hsr"
+  },
+  {
+   "id": "vq",
+   "kind": "character",
+   "name": "Susannah",
+   "short": "VQ",
+   "pictures": {
+    "card": [
+     "character/card/VQ #2.png"
+    ],
+    "memorial": [
+     "character/memorial/VQ.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/VQ1 #1.png",
+     "character/thumbnail/VQ1.png",
+     "character/thumbnail/VQ2.png"
+    ]
+   },
+   "tags": "#susannahmanatt #valkyriequicksand"
+  },
+  {
+   "id": "susannah",
+   "kind": "character",
+   "name": "Susannah",
+   "short": "Susannah",
+   "pictures": {
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Susannah #1.png",
+     "character/thumbnail_ma/Susannah #2.png",
+     "character/thumbnail_ma/Susannah #3.png",
+     "character/thumbnail_ma/Susannah.png"
+    ]
+   },
+   "tags": "#susannahmanatt #valkyriequicksand"
+  },
+  {
+   "id": "ps",
+   "kind": "character",
+   "name": "Sushang",
+   "short": "PS",
+   "pictures": {
+    "card": [
+     "character/card/PS #2.png"
+    ],
+    "memorial": [
+     "character/memorial/PS.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/PS #1.png",
+     "character/thumbnail_ma/PS.png"
+    ]
+   },
+   "tags": "#sushang #lisushang #peregrinesword"
+  },
+  {
+   "id": "jk",
+   "kind": "character",
+   "name": "Sushang",
+   "short": "JK",
+   "pictures": {
+    "memorial": [
+     "character/memorial/JK #1.png",
+     "character/memorial/JK.png"
+    ]
+   },
+   "tags": "#sushang #lisushang #jadeknight"
+  },
+  {
+   "id": "sushang",
+   "kind": "character",
+   "name": "Sushang",
+   "short": "Sushang",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Sushang #1.png",
+     "character/thumbnail/Sushang #2.png",
+     "character/thumbnail/Sushang.png"
+    ]
+   }
+  },
+  {
+   "id": "mps",
+   "kind": "character",
+   "name": "Thelema",
+   "short": "MPS",
+   "pictures": {
+    "card": [
+     "character/card/MPS #3.png"
+    ],
+    "memorial": [
+     "character/memorial/MPS #1.png",
+     "character/memorial/MPS.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/MPS 1.png",
+     "character/thumbnail/MPS 2 #1.png",
+     "character/thumbnail/MPS 2.png",
+     "character/thumbnail/MPS.png"
+    ]
+   },
+   "tags": "#thelema #madpleasure"
+  },
+  {
+   "id": "thelema",
+   "kind": "character",
+   "name": "Thelema",
+   "short": "Thel",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Thel3.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Thelema #1.png",
+     "character/thumbnail_ma/Thelema #3.png",
+     "character/thumbnail_ma/Thelema.png"
+    ]
+   },
+   "tags": "#thelema #madpleasure"
+  },
+  {
+   "id": "sim",
+   "kind": "character",
+   "name": "Theresa",
+   "short": "SIM",
+   "pictures": {
+    "card": [
+     "character/card/SIM.png"
+    ],
+    "memorial": [
+     "character/memorial/SIM.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/SIM.png",
+     "character/thumbnail/SIM1.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/SIM.png"
+    ]
+   },
+   "tags": "#theresaapocalypse #schicksalimperative"
+  },
+  {
+   "id": "hc",
+   "kind": "character",
+   "name": "Vill-V",
+   "short": "HC",
+   "pictures": {
+    "memorial": [
+     "character/memorial/HC.png"
+    ]
+   },
+   "tags": "#villv"
+  },
+  {
+   "id": "lp",
+   "kind": "character",
+   "name": "Vita",
+   "short": "LP",
+   "pictures": {
+    "card": [
+     "character/card/LP #3.png",
+     "character/card/LP #4.png"
+    ],
+    "memorial": [
+     "character/memorial/LP #1.png",
+     "character/memorial/LP #2.png",
+     "character/memorial/LP.png"
+    ],
+    "thumbnail": [
+     "character/thumbnail/LP1.png",
+     "character/thumbnail/LP2.png",
+     "character/thumbnail/LP3.png"
+    ]
+   },
+   "tags": "#vita #loneplanetfarer"
+  },
+  {
+   "id": "vita",
+   "kind": "character",
+   "name": "Vita",
+   "short": "Vita",
+   "pictures": {
+    "thumbnail": [
+     "character/thumbnail/Vita #1.png",
+     "character/thumbnail/Vita #3.png",
+     "character/thumbnail/Vita1 #1.png",
+     "character/thumbnail/Vita1 #2.png",
+     "character/thumbnail/Vita1 #3.png",
+     "character/thumbnail/Vita1.png"
+    ],
+    "thumbnail_ma": [
+     "character/thumbnail_ma/Vita #1.png",
+     "character/thumbnail_ma/Vita #2.png",
+     "character/thumbnail_ma/Vita #3.png",
+     "character/thumbnail_ma/Vita.png"
+    ]
+   },
+   "tags": "#loneplanetfarer #vita"
+  },
+  {
+   "id": "aka",
+   "kind": "boss",
+   "name": "AKA",
+   "short": "AKA",
+   "pictures": {
+    "card": [
+     "boss/card/AKA.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS AKA.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/AKA.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/AKA SSS.png"
+    ]
+   },
+   "tags": "#aka #ritarossweisse"
+  },
+  {
+   "id": "alienguard",
+   "kind": "boss",
+   "name": "Alien Guard",
+   "short": "Alien Guard",
+   "pictures": {
+    "card": [
+     "boss/card/Alien Guard.png"
+    ],
+    "memorial": [
+     "boss/memorial/Alien Guard.png",
+     "boss/memorial/SSS Alien Guard.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Alien Guard #1.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Alien Guard.png",
+     "boss/thumbnail_ma/SSS Alien Guard.png"
+    ]
+   },
+   "type": "SD"
+  },
+  {
+   "id": "andrius",
+   "kind": "boss",
+   "name": "Andrius",
+   "short": "Andrius",
+   "pictures": {
+    "card": [
+     "boss/card/Andrius.png"
+    ],
+    "memorial": [
+     "boss/memorial/Andrius.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Andrius.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Andrius.png"
+    ]
+   }
+  },
+  {
+   "id": "aponia",
+   "kind": "boss",
+   "name": "Aponia",
+   "short": "Aponia",
+   "pictures": {
+    "card": [
+     "boss/card/Aponia.png"
+    ],
+    "memorial": [
+     "boss/memorial/Aponia.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Aponia.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Aponia.png"
+    ]
+   }
+  },
+  {
+   "id": "beastofsacrifice",
+   "kind": "boss",
+   "name": "Beast Of Sacrifice",
+   "short": "Beast Of Sacrifice",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/Beast Of Sacrifice.png"
+    ]
+   }
+  },
+  {
+   "id": "benares",
+   "kind": "boss",
+   "name": "Benares",
+   "short": "Benares",
+   "pictures": {
+    "card": [
+     "boss/card/Benares SSS.png",
+     "boss/card/Benares.png"
+    ],
+    "memorial": [
+     "boss/memorial/Benares SSS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Benares.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Benares SSS.png"
+    ]
+   }
+  },
+  {
+   "id": "bke",
+   "kind": "boss",
+   "name": "BKE",
+   "short": "BKE",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/BKE.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS BKE.png"
+    ]
+   },
+   "tags": "#bke #durandal"
+  },
+  {
+   "id": "couatl",
+   "kind": "boss",
+   "name": "Couatl",
+   "short": "Couatl",
+   "pictures": {
+    "card": [
+     "boss/card/Couatl #1.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Couatl.png"
+    ]
+   }
+  },
+  {
+   "id": "cruisingtribunal",
+   "kind": "boss",
+   "name": "Cruising Tribunal",
+   "short": "Cruising Tribunal",
+   "pictures": {
+    "card": [
+     "boss/card/Cruising Tribunal.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/CR. Tribunal.png"
+    ]
+   },
+   "tags": "#cruisingtribunal"
+  },
+  {
+   "id": "deliverance",
+   "kind": "boss",
+   "name": "Deliverance",
+   "short": "Deliverance",
+   "pictures": {
+    "thumbnail": [
+     "boss/thumbnail/Deliverance.png"
+    ]
+   }
+  },
+  {
+   "id": "djxy",
+   "kind": "boss",
+   "name": "DJXY",
+   "short": "DJXY",
+   "pictures": {
+    "card": [
+     "boss/card/DJXY.png"
+    ],
+    "memorial": [
+     "boss/memorial/DJXY.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/DJXY.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/DJXY.png"
+    ]
+   }
+  },
+  {
+   "id": "doom",
+   "kind": "boss",
+   "name": "Doom",
+   "short": "Doom",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/Doom.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Doom.png"
+    ]
+   }
+  },
+  {
+   "id": "duonigue",
+   "kind": "boss",
+   "name": "Duonigue",
+   "short": "Duonigue",
+   "pictures": {
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Duonigue.png"
+    ]
+   }
+  },
+  {
+   "id": "epernay",
+   "kind": "boss",
+   "name": "Epernay",
+   "short": "Epernay",
+   "pictures": {
+    "card": [
+     "boss/card/Epernay.png"
+    ],
+    "memorial": [
+     "boss/memorial/Epernay.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Epernay.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Epernay.png"
+    ]
+   }
+  },
+  {
+   "id": "falsegodotto",
+   "kind": "boss",
+   "name": "False God Otto",
+   "short": "False God Otto",
+   "pictures": {
+    "card": [
+     "boss/card/False God Otto copy.png"
+    ],
+    "memorial": [
+     "boss/memorial/False God Otto.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS FGO.png"
+    ]
+   },
+   "tags": "#ottoapocalypse #fgo"
+  },
+  {
+   "id": "flyingfish",
+   "kind": "boss",
+   "name": "Flying Fish",
+   "short": "Flying Fish",
+   "pictures": {
+    "card": [
+     "boss/card/Flying Fish.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Flying Fish.png"
+    ]
+   },
+   "tags": "#ffpf"
+  },
+  {
+   "id": "frostemperor",
+   "kind": "boss",
+   "name": "Frost Emperor",
+   "short": "Frost Emperor",
+   "pictures": {
+    "card": [
+     "boss/card/Frost Emperor.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Frost_Emperor.png"
+    ]
+   }
+  },
+  {
+   "id": "guaymas",
+   "kind": "boss",
+   "name": "Guaymas",
+   "short": "Guaymas",
+   "pictures": {
+    "card": [
+     "boss/card/Guaymas.png"
+    ],
+    "memorial": [
+     "boss/memorial/Guaymas.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Guaymas.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Guaymas.png"
+    ]
+   },
+   "tags": "#meteoroid #guaymas"
+  },
+  {
+   "id": "heimdall",
+   "kind": "boss",
+   "name": "Heimdall",
+   "short": "Heimdall",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/Heimdall SSS.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Heimdall SSS.png"
+    ]
+   }
+  },
+  {
+   "id": "hellmaru",
+   "kind": "boss",
+   "name": "Hellmaru",
+   "short": "Hellmaru",
+   "pictures": {
+    "card": [
+     "boss/card/Hellmaru.png"
+    ],
+    "memorial": [
+     "boss/memorial/Hellmaru.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Hellmaru.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Hellmaru.png"
+    ]
+   }
+  },
+  {
+   "id": "hephaestus",
+   "kind": "boss",
+   "name": "Hephaestus",
+   "short": "Hephaestus",
+   "pictures": {
+    "card": [
+     "boss/card/Hephaestus SSS.png"
+    ],
+    "memorial": [
+     "boss/memorial/Hephaestus SSS.png",
+     "boss/memorial/Hephaestus.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Hephaestus.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Hephaestus SS.png",
+     "boss/thumbnail_ma/Hephaestus_SSS.png"
+    ]
+   }
+  },
+  {
+   "id": "hoc",
+   "kind": "boss",
+   "name": "HoC",
+   "short": "HoC",
+   "pictures": {
+    "card": [
+     "boss/card/HoC.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/HoC #1.png",
+     "boss/thumbnail/HoC.png"
+    ]
+   },
+   "tags": "#herrscherofcorruption"
+  },
+  {
+   "id": "hod",
+   "kind": "boss",
+   "name": "HoD",
+   "short": "HoD",
+   "pictures": {
+    "card": [
+     "boss/card/HoD #1.png"
+    ],
+    "memorial": [
+     "boss/memorial/HoD #1.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/HoD.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/HoD.png"
+    ]
+   },
+   "tags": "#herrscherofdomination"
+  },
+  {
+   "id": "hoice",
+   "kind": "boss",
+   "name": "HoIce",
+   "short": "HoIce",
+   "pictures": {
+    "card": [
+     "boss/card/HoIce.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/HoIce.png"
+    ]
+   },
+   "tags": "#herrscherofice"
+  },
+  {
+   "id": "homu",
+   "kind": "boss",
+   "name": "HOMU",
+   "short": "HOMU",
+   "pictures": {
+    "card": [
+     "boss/card/HOMU #1.png"
+    ],
+    "memorial": [
+     "boss/memorial/HOMU #1.png",
+     "boss/memorial/HOMU.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/HOMU.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/HOMU.png"
+    ]
+   }
+  },
+  {
+   "id": "hos",
+   "kind": "boss",
+   "name": "HoS",
+   "short": "HoS",
+   "pictures": {
+    "card": [
+     "boss/card/HoS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/HoS #1.png",
+     "boss/thumbnail/HoS.png"
+    ]
+   },
+   "tags": "#herrscherofsentience"
+  },
+  {
+   "id": "hov",
+   "kind": "boss",
+   "name": "HoV",
+   "short": "HoV",
+   "pictures": {
+    "card": [
+     "boss/card/HoV.png"
+    ],
+    "memorial": [
+     "boss/memorial/HoV.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/HoV.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/HoV.png"
+    ]
+   },
+   "tags": "#herrscherofthevoid"
+  },
+  {
+   "id": "huodou",
+   "kind": "boss",
+   "name": "Huodou",
+   "short": "Huodou",
+   "pictures": {
+    "card": [
+     "boss/card/Huodou.png"
+    ],
+    "memorial": [
+     "boss/memorial/Huodou SSS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Huodou.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Huodou.png"
+    ]
+   }
+  },
+  {
+   "id": "huskexistentialism",
+   "kind": "boss",
+   "name": "Husk-Existentialism",
+   "short": "Husk-Existentialism",
+   "pictures": {
+    "card": [
+     "boss/card/Husk-Existentialism.png"
+    ],
+    "memorial": [
+     "boss/memorial/Husk-Existentialism.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Husk-Existentialism.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Existentialism.png"
+    ]
+   },
+   "tags": "#huskexistentialism"
+  },
+  {
+   "id": "huskmysticism",
+   "kind": "boss",
+   "name": "Husk-Mysticism",
+   "short": "Husk-Mysticism",
+   "pictures": {
+    "card": [
+     "boss/card/Husk-Mysticism.png"
+    ],
+    "memorial": [
+     "boss/memorial/Mysticism.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Husk-Mysticism.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Mysticism.png"
+    ]
+   },
+   "tags": "#huskmysticism"
+  },
+  {
+   "id": "husknihilius",
+   "kind": "boss",
+   "name": "Husk-Nihilius",
+   "short": "Husk-Nihilius",
+   "pictures": {
+    "card": [
+     "boss/card/Husk-Nihilius.png"
+    ],
+    "memorial": [
+     "boss/memorial/Husk-Nihilius SSS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Husk-Nihilius.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Nihilius.png"
+    ]
+   },
+   "tags": "#husknihilius"
+  },
+  {
+   "id": "huskpluralism",
+   "kind": "boss",
+   "name": "Husk-Pluralism",
+   "short": "Husk-Pluralism",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/SSS Husk-Pluralism.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Husk-Pluralism.png"
+    ]
+   },
+   "tags": "#huskpluralism"
+  },
+  {
+   "id": "jadeknight",
+   "kind": "boss",
+   "name": "Jade Knight",
+   "short": "Jade Knight",
+   "pictures": {
+    "thumbnail": [
+     "boss/thumbnail/Jade Knight.png"
+    ]
+   },
+   "tags": "#jadeknight #sushang #lisushang"
+  },
+  {
+   "id": "jizomitama",
+   "kind": "boss",
+   "name": "Jizo Mitama",
+   "short": "Jizo Mitama",
+   "pictures": {
+    "card": [
+     "boss/card/Jizo Mitama.png"
+    ],
+    "memorial": [
+     "boss/memorial/Jizo Mitama #1.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Jizo Mitama.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Jizo Mitama SSS.png"
+    ]
+   }
+  },
+  {
+   "id": "kallen",
+   "kind": "boss",
+   "name": "Kallen",
+   "short": "Kallen",
+   "pictures": {
+    "card": [
+     "boss/card/Kallen.png"
+    ],
+    "memorial": [
+     "boss/memorial/Kallen.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Kallen.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Kallen.png"
+    ]
+   },
+   "tags": "#kallenkaslana"
+  },
+  {
+   "id": "kalpas",
+   "kind": "boss",
+   "name": "Kalpas",
+   "short": "Kalpas",
+   "pictures": {
+    "card": [
+     "boss/card/Kalpas.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Kalpas.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Kalpas.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Kalpas.png"
+    ]
+   }
+  },
+  {
+   "id": "kasumi",
+   "kind": "boss",
+   "name": "Kasumi",
+   "short": "Kasumi",
+   "pictures": {
+    "card": [
+     "boss/card/Kasumi.png"
+    ],
+    "memorial": [
+     "boss/memorial/KASUMI.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Kasumi.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Yae Kasumi.png"
+    ]
+   },
+   "tags": "#yaekasumi"
+  },
+  {
+   "id": "kebin",
+   "kind": "boss",
+   "name": "KeBin",
+   "short": "KeBin",
+   "pictures": {
+    "card": [
+     "boss/card/SSS KeBin.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS KeBin.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS KeBin.png"
+    ]
+   },
+   "tags": "#kevinkaslana"
+  },
+  {
+   "id": "diabolickevin",
+   "kind": "boss",
+   "name": "Kevin Diabolic",
+   "short": "Kevin Diabolic",
+   "pictures": {
+    "card": [
+     "boss/card/Kevin Diabolic.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Diabolic Kevin.png"
+    ]
+   },
+   "tags": "#kevinkaslana"
+  },
+  {
+   "id": "kosma",
+   "kind": "boss",
+   "name": "Kosma",
+   "short": "Kosma",
+   "pictures": {
+    "card": [
+     "boss/card/Kosma.png"
+    ],
+    "memorial": [
+     "boss/memorial/Kosma.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/KOSMA.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Kosma.png"
+    ]
+   }
+  },
+  {
+   "id": "lantern",
+   "kind": "boss",
+   "name": "Lantern",
+   "short": "Lantern",
+   "pictures": {
+    "card": [
+     "boss/card/Lantern.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Lantern.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Lantern.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Lantern.png"
+    ]
+   },
+   "tags": "#tsavorae #lonedestruction #lds"
+  },
+  {
+   "id": "litost",
+   "kind": "boss",
+   "name": "Litost",
+   "short": "Litost",
+   "pictures": {
+    "card": [
+     "boss/card/Litost.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Litost.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Litost.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Litost.png"
+    ]
+   }
+  },
+  {
+   "id": "marut",
+   "kind": "boss",
+   "name": "Marut",
+   "short": "Marut",
+   "pictures": {
+    "card": [
+     "boss/card/Marut #1.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Marut.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Marut.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Marut.png"
+    ]
+   }
+  },
+  {
+   "id": "mht3b",
+   "kind": "boss",
+   "name": "MHT-3B",
+   "short": "MHT-3B",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/MHT-3B.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/MHT-3B.png"
+    ]
+   },
+   "tags": "#mht3b"
+  },
+  {
+   "id": "mht3c",
+   "kind": "boss",
+   "name": "MHT-3C",
+   "short": "MHT-3C",
+   "pictures": {
+    "card": [
+     "boss/card/MHT-3C.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/MHT-3C.png"
+    ]
+   },
+   "tags": "#mht3c"
+  },
+  {
+   "id": "mobius",
+   "kind": "boss",
+   "name": "Mobius",
+   "short": "Mobius",
+   "pictures": {
+    "card": [
+     "boss/card/Mobius #1.png",
+     "boss/card/Mobius.png"
+    ],
+    "memorial": [
+     "boss/memorial/Mobius SSS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Mobius.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Mobius.png"
+    ]
+   }
+  },
+  {
+   "id": "opaqueshadow",
+   "kind": "boss",
+   "name": "Opaque Shadow",
+   "short": "Opaque Shadow",
+   "pictures": {
+    "card": [
+     "boss/card/Opaque Shadow.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Opaque Shadow.png"
+    ]
+   }
+  },
+  {
+   "id": "otto",
+   "kind": "boss",
+   "name": "Otto",
+   "short": "Otto",
+   "pictures": {
+    "card": [
+     "boss/card/Otto.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Otto.png"
+    ]
+   },
+   "tags": "#ottoapocalypse"
+  },
+  {
+   "id": "paros",
+   "kind": "boss",
+   "name": "Paros",
+   "short": "Paros",
+   "pictures": {
+    "card": [
+     "boss/card/Paros.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Paros.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Paros.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Paros.png"
+    ]
+   },
+   "tags": "#meteoroid #paros"
+  },
+  {
+   "id": "parvati",
+   "kind": "boss",
+   "name": "Parvati",
+   "short": "Parvati",
+   "pictures": {
+    "card": [
+     "boss/card/Parvati.png"
+    ],
+    "memorial": [
+     "boss/memorial/Parvati SSS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Parvati.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Parvati SSS.png"
+    ]
+   }
+  },
+  {
+   "id": "pishacha",
+   "kind": "boss",
+   "name": "Pishacha",
+   "short": "Pishacha",
+   "pictures": {
+    "card": [
+     "boss/card/Pishacha.png"
+    ],
+    "memorial": [
+     "boss/memorial/Pishacha.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Pishacha.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Pishacha.png"
+    ]
+   }
+  },
+  {
+   "id": "raven",
+   "kind": "boss",
+   "name": "Raven",
+   "short": "Raven",
+   "pictures": {
+    "card": [
+     "boss/card/Raven.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Raven.png"
+    ]
+   },
+   "tags": "#natashacioara #raven"
+  },
+  {
+   "id": "rgbenares",
+   "kind": "boss",
+   "name": "RGBenares",
+   "short": "RGBenares",
+   "pictures": {
+    "thumbnail": [
+     "boss/thumbnail/RGBenares.png"
+    ]
+   },
+   "tags": "#benares #bella"
+  },
+  {
+   "id": "ricecake",
+   "kind": "boss",
+   "name": "Rice Cake",
+   "short": "Rice Cake",
+   "pictures": {
+    "card": [
+     "boss/card/Rice Cake #1.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Rice Cake.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Rice Cake.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Rice Cake.png"
+    ]
+   }
+  },
+  {
+   "id": "rimestar",
+   "kind": "boss",
+   "name": "Rimestar",
+   "short": "Rimestar",
+   "pictures": {
+    "card": [
+     "boss/card/Rimestar.png"
+    ],
+    "memorial": [
+     "boss/memorial/Rimestar SSS.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Rimestar.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Rimestar.png"
+    ]
+   },
+   "tags": "#herrscheroftherimestar #rimestar"
+  },
+  {
+   "id": "rpc6626",
+   "kind": "boss",
+   "name": "RPC-6626",
+   "short": "RPC-6626",
+   "pictures": {
+    "card": [
+     "boss/card/RPC-6626.png"
+    ],
+    "memorial": [
+     "boss/memorial/RPC-6626 #1.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/RPC-6626.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/RPC-6626.png"
+    ]
+   },
+   "tags": "#rpc6626"
+  },
+  {
+   "id": "sa",
+   "kind": "boss",
+   "name": "Sa",
+   "short": "Sa",
+   "pictures": {
+    "card": [
+     "boss/card/Sa.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Sa #1.png",
+     "boss/memorial/SSS Sa.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Sa #1.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Sa #1.png",
+     "boss/thumbnail_ma/SSS Sa.png"
+    ]
+   }
+  },
+  {
+   "id": "satranscend",
+   "kind": "boss",
+   "name": "Sa Transcend",
+   "short": "Sa Transcend",
+   "pictures": {
+    "card": [
+     "boss/card/Sa Transcend.png"
+    ]
+   },
+   "tags": "#sa"
+  },
+  {
+   "id": "sahaassaka",
+   "kind": "boss",
+   "name": "Saha Assaka",
+   "short": "Saha Assaka",
+   "pictures": {
+    "card": [
+     "boss/card/Saha Assaka.png"
+    ],
+    "memorial": [
+     "boss/memorial/Assaka.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Saha Assaka.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Assaka.png"
+    ]
+   },
+   "tags": "#assaka #sahaassaka"
+  },
+  {
+   "id": "sampo",
+   "kind": "boss",
+   "name": "Sampo",
+   "short": "Sampo",
+   "pictures": {
+    "card": [
+     "boss/card/Sampo.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Sampo.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Sampo.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Sampo.png"
+    ]
+   },
+   "tags": "#sampo #hsr #honkaistarrail #maskedfool"
+  },
+  {
+   "id": "shadowrimestar",
+   "kind": "boss",
+   "name": "Shadow Rimestar",
+   "short": "Shadow Rimestar",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/SSS Shadow Rimestar.png"
+    ]
+   },
+   "tags": "#shadowofrimestar #herrscheroftherimestar"
+  },
+  {
+   "id": "sk",
+   "kind": "boss",
+   "name": "SK",
+   "short": "SK",
+   "pictures": {
+    "card": [
+     "boss/card/SK.png"
+    ],
+    "memorial": [
+     "boss/memorial/SK.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Shadow Knight.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SK.png"
+    ]
+   },
+   "tags": "#fuhua #sk #shadowknight"
+  },
+  {
+   "id": "sproutofwishing",
+   "kind": "boss",
+   "name": "Sprout of Wishing",
+   "short": "Sprout of Wishing",
+   "pictures": {
+    "thumbnail": [
+     "boss/thumbnail/Sprout of Wishing.png"
+    ]
+   }
+  },
+  {
+   "id": "stellarmobs",
+   "kind": "boss",
+   "name": "Stellar Mobs",
+   "short": "Stellar Mobs",
+   "pictures": {
+    "card": [
+     "boss/card/Stellar Mobs.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Stellar Mobs.png"
+    ]
+   }
+  },
+  {
+   "id": "supertonatiuh",
+   "kind": "boss",
+   "name": "Super Tonatiuh",
+   "short": "Super Tonatiuh",
+   "pictures": {
+    "card": [
+     "boss/card/Super Tonatiuh.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Super Tonatiuh.png"
+    ]
+   }
+  },
+  {
+   "id": "sushang",
+   "kind": "boss",
+   "name": "Sushang",
+   "short": "Sushang",
+   "pictures": {
+    "card": [
+     "boss/card/Sushang.png"
+    ]
+   },
+   "tags": "#jadeknight #lisushang #sushang"
+  },
+  {
+   "id": "tonatiuh",
+   "kind": "boss",
+   "name": "Tonatiuh",
+   "short": "Tonatiuh",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/Tonatiuh SSS.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Tonatiuh.png"
+    ]
+   }
+  },
+  {
+   "id": "valrahal",
+   "kind": "boss",
+   "name": "Valrahal",
+   "short": "Valrahal",
+   "pictures": {
+    "card": [
+     "boss/card/Valrahal.png"
+    ],
+    "memorial": [
+     "boss/memorial/Valrahal.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Valrahal.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/Valrahal.png"
+    ]
+   }
+  },
+  {
+   "id": "villv",
+   "kind": "boss",
+   "name": "Vill-V",
+   "short": "Vill-V",
+   "pictures": {
+    "card": [
+     "boss/card/Vill-V.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Vill-V.png"
+    ]
+   }
+  },
+  {
+   "id": "vita",
+   "kind": "boss",
+   "name": "Vita",
+   "short": "Vita",
+   "pictures": {
+    "card": [
+     "boss/card/Vita.png"
+    ],
+    "memorial": [
+     "boss/memorial/SSS Vita.png"
+    ],
+    "thumbnail": [
+     "boss/thumbnail/Vita #2.png",
+     "boss/thumbnail/Vita.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/SSS Vita.png"
+    ]
+   },
+   "tags": "#loneplanetfarer #lp #vita"
+  },
+  {
+   "id": "wot",
+   "kind": "boss",
+   "name": "WoT",
+   "short": "WoT",
+   "pictures": {
+    "memorial": [
+     "boss/memorial/WoT.png"
+    ],
+    "thumbnail_ma": [
+     "boss/thumbnail_ma/WoT.png"
+    ]
+   }
+  },
+  {
+   "id": "dafl",
+   "kind": "weapon",
+   "name": "DA-FL",
+   "short": "DA-FL",
+   "pictures": {
+    "card": [
+     "weapon/card/DA-FL.png"
+    ]
+   }
+  },
+  {
+   "id": "dw",
+   "kind": "weapon",
+   "name": "DW",
+   "short": "DW",
+   "pictures": {
+    "card": [
+     "weapon/card/DW #2.png"
+    ]
+   }
+  },
+  {
+   "id": "fdd",
+   "kind": "weapon",
+   "name": "FDD",
+   "short": "FDD",
+   "pictures": {
+    "card": [
+     "weapon/card/FDD #2.png"
+    ]
+   }
+  },
+  {
+   "id": "fov",
+   "kind": "weapon",
+   "name": "FoV",
+   "short": "FoV",
+   "pictures": {
+    "card": [
+     "weapon/card/FoV #4.png"
+    ]
+   }
+  },
+  {
+   "id": "fws",
+   "kind": "weapon",
+   "name": "FWS",
+   "short": "FWS",
+   "pictures": {
+    "card": [
+     "weapon/card/FWS #2.png"
+    ]
+   }
+  },
+  {
+   "id": "hle",
+   "kind": "weapon",
+   "name": "HLE",
+   "short": "HLE",
+   "pictures": {
+    "card": [
+     "weapon/card/HLE #2.png"
+    ]
+   }
+  },
+  {
+   "id": "hofin",
+   "kind": "weapon",
+   "name": "HoFin",
+   "short": "HoFin",
+   "pictures": {
+    "card": [
+     "weapon/card/HoFin #2.png"
+    ]
+   }
+  },
+  {
+   "id": "hoh",
+   "kind": "weapon",
+   "name": "HoH",
+   "short": "HoH",
+   "pictures": {
+    "card": [
+     "weapon/card/HoH #4.png"
+    ]
+   }
+  },
+  {
+   "id": "hoo",
+   "kind": "weapon",
+   "name": "HoO",
+   "short": "HoO",
+   "pictures": {
+    "card": [
+     "weapon/card/HoO #1.png"
+    ]
+   }
+  },
+  {
+   "id": "horb",
+   "kind": "weapon",
+   "name": "HoRB",
+   "short": "HoRB",
+   "pictures": {
+    "card": [
+     "weapon/card/HoRB #4.png"
+    ]
+   }
+  },
+  {
+   "id": "hoti",
+   "kind": "weapon",
+   "name": "HoTi",
+   "short": "HoTi",
+   "pictures": {
+    "card": [
+     "weapon/card/HoTi #1.png"
+    ]
+   }
+  },
+  {
+   "id": "hotr",
+   "kind": "weapon",
+   "name": "HoTr",
+   "short": "HoTr",
+   "pictures": {
+    "card": [
+     "weapon/card/HoTr.png"
+    ]
+   }
+  },
+  {
+   "id": "jds",
+   "kind": "weapon",
+   "name": "JDS",
+   "short": "JDS",
+   "pictures": {
+    "card": [
+     "weapon/card/JDS #2.png"
+    ]
+   }
+  },
+  {
+   "id": "lds",
+   "kind": "weapon",
+   "name": "LDS",
+   "short": "LDS",
+   "pictures": {
+    "card": [
+     "weapon/card/LDS #2.png"
+    ]
+   }
+  },
+  {
+   "id": "lp",
+   "kind": "weapon",
+   "name": "LP",
+   "short": "LP",
+   "pictures": {
+    "card": [
+     "weapon/card/LP #2.png"
+    ]
+   }
+  },
+  {
+   "id": "lv",
+   "kind": "weapon",
+   "name": "LV",
+   "short": "LV",
+   "pictures": {
+    "card": [
+     "weapon/card/LV #5.png"
+    ]
+   }
+  },
+  {
+   "id": "me",
+   "kind": "weapon",
+   "name": "ME",
+   "short": "ME",
+   "pictures": {
+    "card": [
+     "weapon/card/ME #2.png"
+    ]
+   }
+  },
+  {
+   "id": "mpe",
+   "kind": "weapon",
+   "name": "MPE",
+   "short": "MPE",
+   "pictures": {
+    "card": [
+     "weapon/card/MPE #2.png"
+    ]
+   }
+  },
+  {
+   "id": "mps",
+   "kind": "weapon",
+   "name": "MPS",
+   "short": "MPS",
+   "pictures": {
+    "card": [
+     "weapon/card/MPS #2.png"
+    ]
+   }
+  },
+  {
+   "id": "paws",
+   "kind": "weapon",
+   "name": "PAWS",
+   "short": "PAWS",
+   "pictures": {
+    "card": [
+     "weapon/card/PAWS.png"
+    ]
+   }
+  },
+  {
+   "id": "ps",
+   "kind": "weapon",
+   "name": "PS",
+   "short": "PS",
+   "pictures": {
+    "card": [
+     "weapon/card/PS.png"
+    ]
+   }
+  },
+  {
+   "id": "rs",
+   "kind": "weapon",
+   "name": "RS",
+   "short": "RS",
+   "pictures": {
+    "card": [
+     "weapon/card/RS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "sim",
+   "kind": "weapon",
+   "name": "SIM",
+   "short": "SIM",
+   "pictures": {
+    "card": [
+     "weapon/card/SIM #2.png"
+    ]
+   }
+  },
+  {
+   "id": "sw",
+   "kind": "weapon",
+   "name": "SW",
+   "short": "SW",
+   "pictures": {
+    "card": [
+     "weapon/card/SW.png"
+    ]
+   }
+  },
+  {
+   "id": "tfm",
+   "kind": "weapon",
+   "name": "TFM",
+   "short": "TFM",
+   "pictures": {
+    "card": [
+     "weapon/card/TFM #3.png"
+    ]
+   }
+  },
+  {
+   "id": "vbm",
+   "kind": "weapon",
+   "name": "VBM",
+   "short": "VBM",
+   "pictures": {
+    "card": [
+     "weapon/card/VBM #2.png"
+    ]
+   }
+  },
+  {
+   "id": "wop",
+   "kind": "weapon",
+   "name": "WoP",
+   "short": "WoP",
+   "pictures": {
+    "card": [
+     "weapon/card/WoP.png"
+    ]
+   }
+  },
+  {
+   "id": "xdc",
+   "kind": "weapon",
+   "name": "XDC",
+   "short": "XDC",
+   "pictures": {
+    "card": [
+     "weapon/card/XDC.png"
+    ]
+   }
+  },
+  {
+   "id": "dafl",
+   "kind": "stigmata",
+   "name": "DA-FL",
+   "short": "DA-FL",
+   "pictures": {
+    "card": [
+     "stigmata/card/DA-FL #1.png"
+    ]
+   }
+  },
+  {
+   "id": "dw",
+   "kind": "stigmata",
+   "name": "DW",
+   "short": "DW",
+   "pictures": {
+    "card": [
+     "stigmata/card/DW #1.png"
+    ]
+   }
+  },
+  {
+   "id": "fdd",
+   "kind": "stigmata",
+   "name": "FDD",
+   "short": "FDD",
+   "pictures": {
+    "card": [
+     "stigmata/card/FDD #1.png"
+    ]
+   }
+  },
+  {
+   "id": "fov",
+   "kind": "stigmata",
+   "name": "FoV",
+   "short": "FoV",
+   "pictures": {
+    "card": [
+     "stigmata/card/FoV #5.png"
+    ]
+   }
+  },
+  {
+   "id": "fws",
+   "kind": "stigmata",
+   "name": "FWS",
+   "short": "FWS",
+   "pictures": {
+    "card": [
+     "stigmata/card/FWS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "hle",
+   "kind": "stigmata",
+   "name": "HLE",
+   "short": "HLE",
+   "pictures": {
+    "card": [
+     "stigmata/card/HLE #1.png"
+    ]
+   }
+  },
+  {
+   "id": "hofin",
+   "kind": "stigmata",
+   "name": "HoFin",
+   "short": "HoFin",
+   "pictures": {
+    "card": [
+     "stigmata/card/HoFin #1.png"
+    ]
+   }
+  },
+  {
+   "id": "hoh",
+   "kind": "stigmata",
+   "name": "HoH",
+   "short": "HoH",
+   "pictures": {
+    "card": [
+     "stigmata/card/HoH #3.png"
+    ]
+   }
+  },
+  {
+   "id": "hoo",
+   "kind": "stigmata",
+   "name": "HoO",
+   "short": "HoO",
+   "pictures": {
+    "card": [
+     "stigmata/card/HoO #2.png"
+    ]
+   }
+  },
+  {
+   "id": "horb",
+   "kind": "stigmata",
+   "name": "HoRB",
+   "short": "HoRB",
+   "pictures": {
+    "card": [
+     "stigmata/card/HoRB #5.png"
+    ]
+   }
+  },
+  {
+   "id": "hoti",
+   "kind": "stigmata",
+   "name": "HoTi",
+   "short": "HoTi",
+   "pictures": {
+    "card": [
+     "stigmata/card/HoTi.png"
+    ]
+   }
+  },
+  {
+   "id": "hotr",
+   "kind": "stigmata",
+   "name": "HoTr",
+   "short": "HoTr",
+   "pictures": {
+    "card": [
+     "stigmata/card/HoTr #1.png"
+    ]
+   }
+  },
+  {
+   "id": "jds",
+   "kind": "stigmata",
+   "name": "JDS",
+   "short": "JDS",
+   "pictures": {
+    "card": [
+     "stigmata/card/JDS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "lds",
+   "kind": "stigmata",
+   "name": "LDS",
+   "short": "LDS",
+   "pictures": {
+    "card": [
+     "stigmata/card/LDS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "lp",
+   "kind": "stigmata",
+   "name": "LP",
+   "short": "LP",
+   "pictures": {
+    "card": [
+     "stigmata/card/LP #1.png"
+    ]
+   }
+  },
+  {
+   "id": "lv",
+   "kind": "stigmata",
+   "name": "LV",
+   "short": "LV",
+   "pictures": {
+    "card": [
+     "stigmata/card/LV #6.png"
+    ]
+   }
+  },
+  {
+   "id": "me",
+   "kind": "stigmata",
+   "name": "ME",
+   "short": "ME",
+   "pictures": {
+    "card": [
+     "stigmata/card/ME #1.png"
+    ]
+   }
+  },
+  {
+   "id": "mpe",
+   "kind": "stigmata",
+   "name": "MPE",
+   "short": "MPE",
+   "pictures": {
+    "card": [
+     "stigmata/card/MPE #1.png"
+    ]
+   }
+  },
+  {
+   "id": "mps",
+   "kind": "stigmata",
+   "name": "MPS",
+   "short": "MPS",
+   "pictures": {
+    "card": [
+     "stigmata/card/MPS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "paws",
+   "kind": "stigmata",
+   "name": "PAWS",
+   "short": "PAWS",
+   "pictures": {
+    "card": [
+     "stigmata/card/PAWS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "ps",
+   "kind": "stigmata",
+   "name": "PS",
+   "short": "PS",
+   "pictures": {
+    "card": [
+     "stigmata/card/PS #1.png"
+    ]
+   }
+  },
+  {
+   "id": "rs",
+   "kind": "stigmata",
+   "name": "RS",
+   "short": "RS",
+   "pictures": {
+    "card": [
+     "stigmata/card/RS.png"
+    ]
+   }
+  },
+  {
+   "id": "sim",
+   "kind": "stigmata",
+   "name": "SIM",
+   "short": "SIM",
+   "pictures": {
+    "card": [
+     "stigmata/card/SIM #1.png"
+    ]
+   }
+  },
+  {
+   "id": "sw",
+   "kind": "stigmata",
+   "name": "SW",
+   "short": "SW",
+   "pictures": {
+    "card": [
+     "stigmata/card/SW #1.png"
+    ]
+   }
+  },
+  {
+   "id": "tfm",
+   "kind": "stigmata",
+   "name": "TFM",
+   "short": "TFM",
+   "pictures": {
+    "card": [
+     "stigmata/card/TFM #2.png"
+    ]
+   }
+  },
+  {
+   "id": "vbm",
+   "kind": "stigmata",
+   "name": "VBM",
+   "short": "VBM",
+   "pictures": {
+    "card": [
+     "stigmata/card/VBM #1.png"
+    ]
+   }
+  },
+  {
+   "id": "wop",
+   "kind": "stigmata",
+   "name": "WoP",
+   "short": "WoP",
+   "pictures": {
+    "card": [
+     "stigmata/card/WoP #1.png"
+    ]
+   }
+  },
+  {
+   "id": "xdc",
+   "kind": "stigmata",
+   "name": "XDC",
+   "short": "XDC",
+   "pictures": {
+    "card": [
+     "stigmata/card/XDC #1.png"
+    ]
+   }
+  },
+  {
+   "id": "chenxue",
+   "kind": "astral",
+   "name": "Chenxue",
+   "short": "Chenxue",
+   "pictures": {
+    "card": [
+     "astral/card/Chenxue.png"
+    ],
+    "memorial": [
+     "astral/memorial/Chenxue B.png",
+     "astral/memorial/Chenxue M.png",
+     "astral/memorial/Chenxue T.png"
+    ]
+   }
+  },
+  {
+   "id": "elfdudu",
+   "kind": "astral",
+   "name": "Elf Dudu",
+   "short": "Elf Dudu",
+   "pictures": {
+    "card": [
+     "astral/card/Elf Dudu.png"
+    ],
+    "memorial": [
+     "astral/memorial/Elf Dudu B.png",
+     "astral/memorial/Elf Dudu M.png",
+     "astral/memorial/Elf Dudu T.png"
+    ]
+   }
+  },
+  {
+   "id": "elfellie",
+   "kind": "astral",
+   "name": "Elf Ellie",
+   "short": "Elf Ellie",
+   "pictures": {
+    "card": [
+     "astral/card/Elf Ellie.png"
+    ],
+    "memorial": [
+     "astral/memorial/Elf Ellie B.png",
+     "astral/memorial/Elf Ellie M.png"
+    ]
+   }
+  },
+  {
+   "id": "elfkiana",
+   "kind": "astral",
+   "name": "Elf Kiana",
+   "short": "Elf Kiana",
+   "pictures": {
+    "card": [
+     "astral/card/Elf Kiana.png"
+    ],
+    "memorial": [
+     "astral/memorial/Elf Kiana B.png",
+     "astral/memorial/Elf Kiana M.png",
+     "astral/memorial/Elf Kiana T.png"
+    ]
+   }
+  },
+  {
+   "id": "elfklein",
+   "kind": "astral",
+   "name": "Elf Klein",
+   "short": "Elf Klein",
+   "pictures": {
+    "card": [
+     "astral/card/Elf Klein.png"
+    ],
+    "memorial": [
+     "astral/memorial/Elf Klein B.png",
+     "astral/memorial/Elf Klein M.png",
+     "astral/memorial/Elf Klein T.png"
+    ]
+   }
+  },
+  {
+   "id": "elfbunny",
+   "kind": "astral",
+   "name": "Elf P. Bunny",
+   "short": "Elf P. Bunny",
+   "pictures": {
+    "card": [
+     "astral/card/Elf P. Bunny.png"
+    ],
+    "memorial": [
+     "astral/memorial/Elf Bunny B.png",
+     "astral/memorial/Elf Bunny M.png",
+     "astral/memorial/Elf Bunny T.png",
+     "astral/memorial/ELF PB M.png"
+    ]
+   }
+  },
+  {
+   "id": "godsenadina",
+   "kind": "astral",
+   "name": "God Senadina",
+   "short": "God Senadina",
+   "pictures": {
+    "card": [
+     "astral/card/God Senadina.png"
+    ],
+    "memorial": [
+     "astral/memorial/God Senadina B.png",
+     "astral/memorial/God Senadina M.png",
+     "astral/memorial/God Senadina T.png"
+    ]
+   }
+  },
+  {
+   "id": "serapeum",
+   "kind": "astral",
+   "name": "Serapeum",
+   "short": "Serapeum",
+   "pictures": {
+    "card": [
+     "astral/card/Serapeum.png"
+    ],
+    "memorial": [
+     "astral/memorial/Serapeum B.png",
+     "astral/memorial/Serapeum M.png",
+     "astral/memorial/Serapeum T.png"
+    ]
+   }
+  },
+  {
+   "id": "songque",
+   "kind": "astral",
+   "name": "Songque",
+   "short": "Songque",
+   "pictures": {
+    "card": [
+     "astral/card/Songque #1.png"
+    ],
+    "memorial": [
+     "astral/memorial/Songque M.png",
+     "astral/memorial/Songque T.png"
+    ]
+   }
+  },
+  {
+   "id": "theresa",
+   "kind": "astral",
+   "name": "Theresa",
+   "short": "Theresa",
+   "pictures": {
+    "card": [
+     "astral/card/Theresa.png"
+    ],
+    "memorial": [
+     "astral/memorial/Theresa B.png",
+     "astral/memorial/Theresa M.png",
+     "astral/memorial/Theresa T.png"
+    ]
+   }
+  },
+  {
+   "id": "youyun",
+   "kind": "astral",
+   "name": "Youyun",
+   "short": "Youyun",
+   "pictures": {
+    "card": [
+     "astral/card/Youyun.png"
+    ],
+    "memorial": [
+     "astral/memorial/Youyun B.png",
+     "astral/memorial/Youyun M.png",
+     "astral/memorial/Youyun T.png"
+    ]
+   }
+  },
+  {
+   "id": "bleed",
+   "kind": "state",
+   "name": "Bleed",
+   "short": "Bleed",
+   "pictures": {
+    "card": [
+     "state/card/Bleed.png"
+    ]
+   }
+  },
+  {
+   "id": "fire",
+   "kind": "state",
+   "name": "Fire",
+   "short": "Fire",
+   "pictures": {
+    "card": [
+     "state/card/Fire.png"
+    ]
+   }
+  },
+  {
+   "id": "fireeffect",
+   "kind": "state",
+   "name": "Fire Effect",
+   "short": "Fire Effect",
+   "pictures": {
+    "card": [
+     "state/card/Fire_Effect.png"
+    ]
+   }
+  },
+  {
+   "id": "ice",
+   "kind": "state",
+   "name": "Ice",
+   "short": "Ice",
+   "pictures": {
+    "card": [
+     "state/card/Ice.png"
+    ]
+   }
+  },
+  {
+   "id": "iceeffect",
+   "kind": "state",
+   "name": "Ice Effect",
+   "short": "Ice Effect",
+   "pictures": {
+    "card": [
+     "state/card/Ice Effect.png"
+    ]
+   }
+  },
+  {
+   "id": "lightning",
+   "kind": "state",
+   "name": "Lightning",
+   "short": "Lightning",
+   "pictures": {
+    "card": [
+     "state/card/Lightning #1.png"
+    ]
+   }
+  },
+  {
+   "id": "lightningeffect",
+   "kind": "state",
+   "name": "Lightning Effect",
+   "short": "Lightning Effect",
+   "pictures": {
+    "card": [
+     "state/card/Lightning Effect.png"
+    ]
+   }
+  },
+  {
+   "id": "physeffect",
+   "kind": "state",
+   "name": "Phys Effect",
+   "short": "Phys Effect",
+   "pictures": {
+    "card": [
+     "state/card/Phys Effect.png"
+    ]
+   }
+  },
+  {
+   "id": "physical",
+   "kind": "state",
+   "name": "Physical",
+   "short": "Physical",
+   "pictures": {
+    "card": [
+     "state/card/Physical.png"
+    ]
+   }
+  },
+  {
+   "id": "cecilia",
+   "kind": "prop",
+   "name": "Cecilia",
+   "short": "Cecilia",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Cecilia.png"
+    ]
+   }
+  },
+  {
+   "id": "chibiprom",
+   "kind": "prop",
+   "name": "Chibi Prom",
+   "short": "Chibi Prom",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Chibi Prom.png"
+    ]
+   }
+  },
+  {
+   "id": "fufeather",
+   "kind": "prop",
+   "name": "FuFeather",
+   "short": "FuFeather",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/FuFeather.png"
+    ]
+   }
+  },
+  {
+   "id": "grampa",
+   "kind": "prop",
+   "name": "Grampa",
+   "short": "Grampa",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Grampa.png"
+    ]
+   }
+  },
+  {
+   "id": "lanterncandles",
+   "kind": "prop",
+   "name": "Lantern Candles",
+   "short": "Lantern Candles",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Lantern Candles.png"
+    ]
+   }
+  },
+  {
+   "id": "lunabatwing",
+   "kind": "prop",
+   "name": "Luna Batwing",
+   "short": "Luna Batwing",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Luna Batwing.png"
+    ]
+   }
+  },
+  {
+   "id": "meigf",
+   "kind": "prop",
+   "name": "Mei GF",
+   "short": "Mei GF",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Mei GF.png"
+    ]
+   }
+  },
+  {
+   "id": "songqueglasses",
+   "kind": "prop",
+   "name": "Songque Glasses",
+   "short": "Songque Glasses",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Songque Glasses.png"
+    ]
+   }
+  },
+  {
+   "id": "sparklegf",
+   "kind": "prop",
+   "name": "Sparkle gf",
+   "short": "Sparkle gf",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Sparkle gf.png"
+    ]
+   }
+  },
+  {
+   "id": "stan",
+   "kind": "prop",
+   "name": "Stan",
+   "short": "Stan",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Stan.png"
+    ]
+   }
+  },
+  {
+   "id": "tambourine",
+   "kind": "prop",
+   "name": "Tambourine",
+   "short": "Tambourine",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Tambourine.png"
+    ]
+   }
+  },
+  {
+   "id": "thelemapet",
+   "kind": "prop",
+   "name": "Thelema Pet",
+   "short": "Thelema Pet",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Thelema Pet.png"
+    ]
+   }
+  },
+  {
+   "id": "vitasparkle",
+   "kind": "prop",
+   "name": "Vita Sparkle",
+   "short": "Vita Sparkle",
+   "pictures": {
+    "thumbnail_ma": [
+     "prop/thumbnail_ma/Vita Sparkle.png"
+    ]
+   }
+  }
+ ]
+}

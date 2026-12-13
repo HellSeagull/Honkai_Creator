@@ -1,0 +1,659 @@
+{
+ "boss/starward/Feixiao_M.png": {
+  "face": [
+   345,
+   80,
+   678,
+   413
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/Cocolia_M.png": {
+  "face": [
+   596,
+   182,
+   808,
+   394
+  ],
+  "opens": "L",
+  "by": "face"
+ },
+ "boss/starward/Fulwish_R.png": {
+  "face": [
+   1103,
+   222,
+   1337,
+   456
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "character/starward/Seele_R.png": {
+  "face": [
+   560,
+   338,
+   976,
+   754
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "character/starward/Himeko_Nova_R.png": {
+  "face": [
+   1311,
+   354,
+   1778,
+   821
+  ],
+  "opens": "L",
+  "by": "face"
+ },
+ "character/starward/Castorice_L.png": {
+  "face": [
+   102,
+   339,
+   541,
+   778
+  ],
+  "opens": "R",
+  "by": "face"
+ },
+ "splash/anomaly/Castorice_R.png": {
+  "face": [
+   1175,
+   290,
+   1507,
+   622
+  ],
+  "opens": "L",
+  "by": "face"
+ },
+ "character/starward/Evanescia_L.png": {
+  "face": [
+   102,
+   435,
+   478,
+   811
+  ],
+  "opens": "R",
+  "by": "face"
+ },
+ "splash/anomaly/SW999_L.png": {
+  "face": [
+   73,
+   253,
+   449,
+   629
+  ],
+  "opens": "R",
+  "by": "face"
+ },
+ "boss/starward/Pollux_R.png": {
+  "face": null,
+  "opens": "L",
+  "by": "none"
+ },
+ "boss/starward/SAM_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/Lygus_L.png": {
+  "face": [
+   819,
+   700,
+   1021,
+   902
+  ],
+  "opens": "R",
+  "by": "face"
+ },
+ "character/starward/Aha_R.png": {
+  "face": null,
+  "opens": "L",
+  "by": "none"
+ },
+ "character/starward/Khaslana_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "character/starward/Acheron_L.png": {
+  "face": [
+   448,
+   395,
+   698,
+   645
+  ],
+  "opens": "R",
+  "by": "face"
+ },
+ "boss/starward/Argenti_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/B_SAM_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/Banacademic_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/Ebon_Deer_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/Cocolia_S_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/Flame_Reaver_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/Gepard_L.png": {
+  "face": [
+   250,
+   211,
+   513,
+   474
+  ],
+  "opens": "R",
+  "by": "face"
+ },
+ "boss/starward/Graphia_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/Hoolay_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/Ichor_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/Kafka_L.png": {
+  "face": [
+   161,
+   139,
+   486,
+   464
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/Pollux_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/PomPom_L.png": {
+  "face": [
+   254,
+   92,
+   504,
+   342
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/Nikador_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/SparxiCon_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/True_Sting_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/Yabuli_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/Argenti_L.png": {
+  "face": [
+   226,
+   92,
+   577,
+   469
+  ],
+  "opens": "L",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/boss/L": {
+    "scale": 1.03039,
+    "pos": [
+     503,
+     891
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "boss/starward/_full/B_SAM_M.png": {
+  "face": [
+   1335,
+   23,
+   1841,
+   541
+  ],
+  "opens": "R",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/boss/R": {
+    "scale": 0.75399,
+    "pos": [
+     459,
+     895
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "boss/starward/_full/Banacademic_M.png": {
+  "face": [
+   894,
+   1409,
+   1034,
+   1549
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/Cocolia_M.png": {
+  "face": [
+   590,
+   174,
+   818,
+   402
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/Cocolia_S_M.png": {
+  "face": [
+   423,
+   107,
+   628,
+   324
+  ],
+  "opens": "M",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/boss/M": {
+    "scale": 1.30542,
+    "pos": [
+     597,
+     746
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "boss/starward/_full/Ebon_Deer_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/boss/M": {
+    "scale": 0.71279,
+    "pos": [
+     366,
+     711
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "boss/starward/_full/Feixiao_M.png": {
+  "face": [
+   539,
+   82,
+   892,
+   435
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/Flame_Reaver_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/_full/Fulwish_R.png": {
+  "face": [
+   1103,
+   222,
+   1337,
+   456
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/Gepard_M.png": {
+  "face": [
+   206,
+   90,
+   648,
+   517
+  ],
+  "opens": "L",
+  "by": "user"
+ },
+ "boss/starward/_full/Graphia_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/Hoolay_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/_full/Ichor_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/Kafka_L.png": {
+  "face": [
+   161,
+   139,
+   486,
+   464
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/Lygus_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/Nikador_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/Pollux_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/PomPom_M.png": {
+  "face": [
+   262,
+   101,
+   498,
+   337
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/SAM_M.png": {
+  "face": [
+   1279,
+   442,
+   1627,
+   790
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "boss/starward/_full/SparxiCon_M.png": {
+  "face": null,
+  "opens": "M",
+  "by": "none"
+ },
+ "boss/starward/_full/True_Sting_L.png": {
+  "face": null,
+  "opens": "R",
+  "by": "none"
+ },
+ "boss/starward/_full/Yabuli_M.png": {
+  "face": [
+   580,
+   1,
+   1086,
+   461
+  ],
+  "opens": "M",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/boss/L": {
+    "scale": 0.80054,
+    "pos": [
+     260,
+     898
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "character/starward/_full/Khaslana_M.png": {
+  "face": [
+   1117,
+   29,
+   1844,
+   683
+  ],
+  "opens": "R",
+  "by": "user"
+ },
+ "character/starward/_full/SW999_M.png": {
+  "face": [
+   1305,
+   37,
+   1937,
+   624
+  ],
+  "opens": "R",
+  "by": "user"
+ },
+ "character/starward/_full/Castorice_M.png": {
+  "face": [
+   1042,
+   226,
+   1444,
+   628
+  ],
+  "opens": "L",
+  "by": "user"
+ },
+ "character/starward/Himeko_Render10_Hoyo-transparents (new).png": {
+  "face": [
+   3610,
+   1782,
+   4735,
+   2907
+  ],
+  "opens": "M",
+  "by": "face"
+ },
+ "character/starward/Silverwolf_Render11_Hoyo-transparents (1) (new).png": {
+  "face": null,
+  "opens": null,
+  "by": "none"
+ },
+ "character/default/Silverwolf_Render11_Hoyo-transparents (1).png": {
+  "face": null,
+  "opens": null,
+  "by": "none"
+ },
+ "character/default/Castorice_Render4_Hoyo-Transparents (1).png": {
+  "face": [
+   4222,
+   360,
+   6218,
+   2039
+  ],
+  "opens": "L",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/chars/L": {
+    "scale": 0.3673,
+    "pos": [
+     -2025,
+     -145
+    ],
+    "flip": false,
+    "rotate": -35.0
+   }
+  }
+ },
+ "character/default/Nihilux_Render13_Hoyo-transparents.png": {
+  "face": [
+   3752,
+   447,
+   5180,
+   1854
+  ],
+  "opens": "L",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/chars/M": {
+    "scale": 0.27528,
+    "pos": [
+     0,
+     -15
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "character/default/Phainon_Render4_Hoyo-transparents (1).png": {
+  "face": [
+   9282,
+   1898,
+   11175,
+   3940
+  ],
+  "opens": "R",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/chars/R": {
+    "scale": 0.34961,
+    "pos": [
+     -1068,
+     -298
+    ],
+    "flip": false,
+    "rotate": 25.0
+   }
+  }
+ },
+ "splash/anomaly/Acheron_upscayl_2x_upscayl-standard-4x.png": {
+  "face": [
+   1329,
+   427,
+   1841,
+   891
+  ],
+  "opens": "L",
+  "by": "user",
+  "placed": {
+   "HSR_Anomaly/splash/L": {
+    "scale": 0.87337,
+    "pos": [
+     -1237,
+     -200
+    ],
+    "flip": false,
+    "rotate": -5.0
+   }
+  }
+ },
+ "splash/anomaly/_full/SAM_M.png": {
+  "face": [
+   470,
+   95,
+   785,
+   437
+  ],
+  "opens": "M",
+  "by": "user",
+  "placed": {
+   "HSR_Anomaly/splash/M": {
+    "scale": 1.20039,
+    "pos": [
+     206,
+     -101
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "splash/anomaly/Himeko_Render10_Hoyo-transparents.png": {
+  "face": [
+   3699,
+   1793,
+   4826,
+   2921
+  ],
+  "opens": "R",
+  "by": "user",
+  "placed": {
+   "HSR_Anomaly/splash/R": {
+    "scale": 0.31034,
+    "pos": [
+     397,
+     -379
+    ],
+    "flip": false,
+    "rotate": 10.0
+   }
+  }
+ },
+ "king/anomaly/IronTomb.png": {
+  "face": null,
+  "opens": null,
+  "by": "none",
+  "placed": {
+   "HSR_Anomaly/_insert/king": {
+    "scale": 0.50018,
+    "pos": [
+     483,
+     346
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
+ },
+ "character/default/Silverwolf_Render9_Hoyo-transparents.png": {
+  "face": [
+   6204,
+   781,
+   7815,
+   2391
+  ],
+  "opens": "M",
+  "by": "user"
+ }
+}
