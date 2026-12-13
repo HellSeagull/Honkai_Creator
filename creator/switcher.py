@@ -18,6 +18,7 @@ MODES = {
     "templates": ("Template Generator", "", "Every card and thumbnail template"),
     "study": ("Phase Study", "\ue9d9", "Label fight phases, teach auto-detect"),
     "history": ("Score History", "\ue9d2", "Your scores per boss, run after run"),
+    "week": ("This week", "\ue787", "Open rounds, resets and what you've posted"),
     "library": ("Library", "\ue8b9", "Characters, bosses, gear: the pictures of the cards"),
     "settings": ("Settings", "", "Background, look and folders"),
 }

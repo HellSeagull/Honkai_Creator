@@ -1,0 +1,78 @@
+{
+  "_help": [
+    "The This week mode: per game, each recurring content, when its round ends or resets, and whether a video of it is done.",
+    "Edit it in the app (This week > Edit calendar); the page follows the file, no reload needed.",
+    "utc_offset : the game server's time zone, hours from UTC (Europe server = 1). Times below are server times.",
+    "every      : \"week\"  -> ends = the weekdays + times a round ends, e.g. [\"Wed 22:00\", \"Sun 22:00\"]",
+    "             \"days\"  -> a rotation: start = the ISO date (2026-12-01) a round started, days = its length,",
+    "                        at = the server time it starts (default 04:00), open = days it stays open (default: all)",
+    "preset     : the Video Maker preset (rules.json) whose finished videos (history.json) count for this content",
+    "check      : true = a guessed time nobody confirmed yet (the page shows \"check the time\"); untick it once right",
+    "note       : one line shown under the content",
+    "reminders  : on = remind of each new round (Recorder tray + Honkai Creator), after_minutes = how long after",
+    "             a round starts, every_minutes = again until confirmed (Got it); a content's remind_after overrides after_minutes"
+  ],
+  "reminders": {
+    "on": true,
+    "after_minutes": 30,
+    "every_minutes": 60
+  },
+  "games": {
+    "HI3": {
+      "label": "Honkai Impact 3rd",
+      "utc_offset": 1,
+      "contents": [
+        {
+          "id": "SUPERSTRING",
+          "label": "Superstring Dimension",
+          "preset": "SUPERSTRING",
+          "every": "week",
+          "ends": [
+            "Wed 18:00",
+            "Sun 18:00"
+          ],
+          "check": true,
+          "note": "Sunday 18:00 seen by the user (13 Dec); Wednesday 18:00 assumed to match"
+        },
+        {
+          "id": "MEMORIAL",
+          "label": "Memorial Arena",
+          "preset": "MEMORIAL",
+          "every": "week",
+          "ends": [
+            "Sun 22:00"
+          ],
+          "check": true
+        }
+      ]
+    },
+    "HSR": {
+      "label": "Star Rail",
+      "utc_offset": 1,
+      "contents": [
+        {
+          "id": "STARWARD",
+          "label": "Starward (MoC / PF / AS)",
+          "preset": "STARWARD",
+          "every": "days",
+          "check": true,
+          "days": 14,
+          "start": "2026-12-14",
+          "at": "04:00",
+          "note": "Every 2 weeks (confirmed); the 04:00 start time is still a guess"
+        },
+        {
+          "id": "ANOMALY",
+          "label": "Anomaly Arbitration",
+          "preset": "ANOMALY",
+          "every": "days",
+          "days": 42,
+          "start": "2026-12-23",
+          "at": "04:00",
+          "check": true,
+          "note": "New round with each version, every 6 weeks (confirmed): new King, upload its picture on the Card step"
+        }
+      ]
+    }
+  }
+}

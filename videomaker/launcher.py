@@ -66,6 +66,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         self.folder = folder or self.cfg.data.get("inbox_folder") or recorder_folder()
         self.recs: dict[str, Rec] = {}
         self.choices: dict[str, str] = {}         # slot key -> chosen path (user clicks)
+        self.run_pick = ""                         # preset shown when the folder holds runs of several (pills)
         self.queue: queue.Queue = queue.Queue()     # read takes, worker -> window
         self.jobs: queue.Queue = queue.Queue()      # takes to read, window -> worker
         self.gen = 0
@@ -266,8 +267,33 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
             self.load(folder)
 
     # ------------------------------------------------------------ grouping
+    def presets_here(self) -> list[str]:
+        """The presets of the recordings in the folder, newest run first."""
+        out = []
+        for r in sorted(self.recs.values(), key=lambda r: r.mtime, reverse=True):
+            if r.ident and r.ident.preset and r.ident.preset not in out:
+                out.append(r.ident.preset)
+        return out
+
+    def run_recs(self) -> list:
+        """The recordings of the run shown: with runs of several presets in the folder, those of the picked one
+        (recordings without a preset, e.g. team clips, go with any)."""
+        here = self.presets_here()
+        if len(here) < 2:
+            return list(self.recs.values())
+        cur = self.preset()
+        return [r for r in self.recs.values() if not (r.ident and r.ident.preset) or r.ident.preset == cur]
+
+    def pick_run(self, preset: str):
+        if preset != self.preset():
+            self.run_pick = preset
+            self.project_path, self.card_out, self.draft_key = "", "", None
+            self.message = ""
+            self.slide(1)
+            self.redraw_later()
+
     def card(self) -> idf.Card | None:
-        paths = [r.ident.card for r in self.recs.values() if r.ident and r.ident.card]
+        paths = [r.ident.card for r in self.run_recs() if r.ident and r.ident.card]
         return idf.read_card(self._most(paths, lambda r: r.ident.card)) if paths else None
 
     def _most(self, values: list, of) -> str:
@@ -281,7 +307,8 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
     def slots(self) -> tuple[list[list[Slot]], list[Rec]]:
         """Columns of slots (one column per team, or per boss) and the recordings that fit nowhere."""
         card = self.card()
-        read = [r for r in self.recs.values() if r.ident]
+        run = self.run_recs()
+        read = [r for r in run if r.ident]
         used, cols = set(), []
         if card and card.teams:
             for t in sorted(card.teams):
@@ -310,7 +337,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
                 s.chosen = self.choices.get(s.key) if self.choices.get(s.key) in {t.path for t in s.takes} \
                     else default_take(s)
                 used.update(t.path for t in s.takes)
-        loose = [r for r in self.recs.values() if r.ident and r.path not in used]
+        loose = [r for r in run if r.ident and r.path not in used]
         return cols, loose
 
     @staticmethod
@@ -468,6 +495,22 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
             gx -= tw + 10
         if not any(os.path.normcase(recorder_folder(e)) == os.path.normcase(self.folder) for e, _ in GAMES):
             p.text(gx - 6, 44, self.short_folder(), 9, fill=FAINT, anchor="e")
+        # runs of several presets in the folder (e.g. Memorial + Superstring): one pill each, under the games
+        here = self.presets_here()
+        if len(here) > 1:
+            cur, rx = self.preset(), w - 102
+            for pr in reversed(sorted(here)):
+                label = PRESET_NAMES.get(pr, pr.title())
+                tw = 26 + p.tw(label, 9, "semi")
+                box = (rx - tw, 70, rx, 98)
+                hot = self.hover_key == f"run:{pr}"
+                if pr == cur:
+                    p.pill(box, (255, 225, 74, 235))
+                else:
+                    p.glass(box, 14, tint=(255, 255, 255, 46 if hot else 22))
+                p.text(rx - tw / 2, 84, label, 9, "semi", fill="#1c1838" if pr == cur else WHITE, anchor="center")
+                self.hits.append((box, lambda pr=pr: self.pick_run(pr), f"run:{pr}"))
+                rx -= tw + 8
 
         if self.page == "card":
             return self.layout_card(p, w, h)
@@ -548,6 +591,8 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         self.redraw()
 
     def preset(self) -> str:
+        if self.run_pick and self.run_pick in self.presets_here():
+            return self.run_pick
         presets = [r.ident.preset for r in self.recs.values() if r.ident and r.ident.preset]
         return self._most(presets, lambda r: r.ident.preset) if presets else ""
 

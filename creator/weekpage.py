@@ -1,0 +1,406 @@
+"""This week mode: per game, each recurring content (calendar.json at the root), the time left until its round
+ends or resets, and whether a video of the current round is already finished (videomaker/history.py).
+
+Left bar: the games. Panel: one row per content. calendar.json is edited in the app (Edit calendar: the JSON
+settings sheet, creator/sheet.py) and watched (creator/watch.py), like history.json: no reload button. The
+countdown is repainted once a minute.
+
+calendar.json, per game: {"label", "utc_offset", "contents": [{"id", "label", "preset", "every": "week" | "days",
+"ends": ["Wed 22:00", ...]  (week) | "start": "2026-12-01", "days": 42, "at": "04:00", "open": 14  (days),
+"check": true (a guessed time), "note"}]}. Times are server times (utc_offset hours from UTC).
+"""
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import os
+import tkinter as tk
+from pathlib import Path
+
+from PIL import Image
+
+from creator.canvaspage import CanvasPage
+from creator.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW_HEX, Paint, backdrop,
+                          ribbon_band)
+from creator.switcher import draw_switch
+from creator.watch import watch, touch_seen
+from creator import appearance as ap
+from creator import sheet as sh
+from videomaker import history
+from videomaker.launcher import Recordings
+from videomaker.tgpage import PANEL_TINT
+
+from creator.rounds import (FILE, RULES, WEEKDAYS, load, save, parse_hm, parse_end, round_of, run_time, posted, left, local, presets)  # noqa: F401
+
+YELLOW = (255, 225, 74)
+
+
+# ------------------------------------------------------------ the page
+class WeekPage(CanvasPage, tk.Frame):
+    notices = Recordings.notices
+    fit = Recordings.fit
+
+    def __init__(self, master):
+        super().__init__(master, bg="#120e30")
+        self.shell = master
+        self.k = max(1.0, self.winfo_fpixels("1i") / 96)
+        self.hits: list = []
+        self.hover_key = None
+        self.message = ""
+        self._base = None
+        self._job = None
+        self._tick = None
+        self.game = ""
+        self.scroll = 0
+        self.sheet = None
+        self.cal, self.error = self.read()
+        self.keys = [("<Escape>", lambda e: self.close_sheet())]
+        self.cv = tk.Canvas(self, highlightthickness=0, bd=0, bg="#120e30")
+        self.cv.pack(fill="both", expand=True)
+        self.cv.bind("<Configure>", lambda e: self.redraw_later())
+        self.cv.bind("<Button-1>", self.on_click)
+        self.cv.bind("<Motion>", self.on_motion)
+        self.cv.bind("<MouseWheel>", self.on_wheel)
+        self.init_canvas_page()
+        watch(self, FILE, self.reload)
+        watch(self, history.FILE, self.redraw_later)
+        self.tick()
+
+    def save(self):
+        pass
+
+    def can_close(self) -> bool:
+        return True
+
+    # ------------------------------------------------------------ data
+    def read(self):
+        try:
+            return load(), ""
+        except (OSError, ValueError) as e:
+            return {"games": {}}, f"⚠ calendar.json can't be read ({e}); fix it and it is read again."
+
+    def reload(self):
+        self.cal, self.error = self.read()
+        if not self.error and self.sheet is None:
+            self.message = "calendar.json changed: read again."
+        self.redraw_later()
+
+    def tick(self):
+        """Repaint on the minute (the countdowns); not while the sheet is open (its fields are being typed in)."""
+        if self.sheet is None and self.winfo_ismapped():
+            self.redraw_later()
+        now = dt.datetime.now()
+        self._tick = self.after(max(1000, (60 - now.second) * 1000 - now.microsecond // 1000 + 200), self.tick)
+
+    def on_show(self):
+        self.redraw_later()
+
+    # ------------------------------------------------------------ events
+    def hit(self, e):
+        x, y = e.x / self.k, e.y / self.k
+        for (x0, y0, x1, y1), fn, key in reversed(self.hits):
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                return fn, key
+        return None, None
+
+    def on_click(self, e):
+        fn, _ = self.hit(e)
+        if fn:
+            fn()
+
+    def on_motion(self, e):
+        fn, key = self.hit(e)
+        cursor = "hand2" if fn and key else ""
+        if self.cv.cget("cursor") != cursor:
+            self.cv.configure(cursor=cursor)
+        self.set_hover(key if fn else None, self.box_of(key))
+
+    def on_wheel(self, e):
+        if self.sheet is not None:
+            return self.sheet.wheel(e.delta)
+        self.scroll = max(0, self.scroll + (-1 if e.delta > 0 else 1))
+        self.redraw_later()
+
+    def pick(self, game: str):
+        self.game, self.scroll = game, 0
+        self.slide(1)
+        self.redraw_later()
+
+    # ------------------------------------------------------------ the sheet
+    def open_sheet(self):
+        if self.error:
+            self.message = self.error
+            return self.redraw_later()
+        cal = copy.deepcopy(self.cal)
+        games = cal.setdefault("games", {})
+        groups, tables = [], []
+        opts = presets()
+        rem = cal.setdefault("reminders", {})
+        rem.setdefault("on", True)
+        rem.setdefault("after_minutes", 30)
+        rem.setdefault("every_minutes", 60)
+        groups.append(sh.Form("Reminders of a new round", rem, [
+            sh.Field("on", "Remind me", "bool", 46,
+                     hint="a Windows notification (Recorder tray) and a question in Honkai Creator"),
+            sh.Field("after_minutes", "Minutes after it starts", "num", 60,
+                     hint="30 = Superstring resetting at 18:00 reminds at 18:30 (or when the PC wakes up after)"),
+            sh.Field("every_minutes", "Again every (minutes)", "num", 60,
+                     hint="until you answer Got it")]))
+        for key, g in games.items():
+            rows = []
+            for c in g.get("contents", []):
+                r = copy.deepcopy(c)
+                ends = r.get("ends") or []
+                r["_ends"] = ", ".join([ends] if isinstance(ends, str) else ends)
+                r.setdefault("every", "week")
+                r.setdefault("preset", "")
+                if r["preset"] not in opts:
+                    opts = opts + (r["preset"],)
+                rows.append(r)
+            tables.append((g, rows))
+            groups.append(sh.Form(f"{key}: the game", g, [
+                sh.Field("label", "Name", "text", 240),
+                sh.Field("utc_offset", "Server time zone", "num", 60, hint="hours from UTC (Europe = 1, America = -5, "
+                                                                          "Asia = 8): every time below is server time")]))
+            groups.append(sh.Rows(f"{key}: contents", rows, [
+                sh.Field("label", "Content", "text", 180), sh.Field("preset", "Preset", "choice", 120, opts),
+                sh.Field("every", "Every", "choice", 76, ("week", "days")),
+                sh.Field("_ends", "Ends (week)", "text", 150), sh.Field("start", "Round start (days)", "text", 112),
+                sh.Field("days", "Days", "num", 44), sh.Field("at", "At", "text", 52),
+                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 250)],
+                new={"label": "New content", "preset": "", "every": "week", "_ends": "Sun 22:00", "check": True},
+                note="Week: the weekdays + times it ends, e.g. Wed 22:00, Sun 22:00.  Days: the date a round started "
+                     "(2026-12-01), its length and start time.  Check on = a guessed time."))
+
+        def save_cal():
+            try:
+                rem["after_minutes"] = max(0.0, float(rem.get("after_minutes") or 0))
+                rem["every_minutes"] = max(5.0, float(rem.get("every_minutes") or 60))
+            except (TypeError, ValueError):
+                raise ValueError("Reminders: minutes must be numbers") from None
+            rem["on"] = bool(rem.get("on"))
+            for key, (g, rows) in zip(list(games), tables):
+                out = []
+                for r in rows:
+                    c = {k: v for k, v in r.items() if not k.startswith("_")}
+                    name = c.get("label") or "a content"
+                    c.setdefault("id", (c.get("preset") or name).upper().replace(" ", "_"))
+                    if c.get("every") == "days":
+                        c.pop("ends", None)
+                        c.setdefault("start", "")
+                        if not c.get("days"):
+                            raise ValueError(f"{key} · {name}: how many days is a round?")
+                        if c.get("start"):
+                            try:
+                                dt.date.fromisoformat(str(c["start"]).strip())
+                            except ValueError:
+                                raise ValueError(f"{key} · {name}: round start “{c['start']}” is not a date "
+                                                 "like 2026-12-01") from None
+                        if c.get("at"):
+                            try:
+                                parse_hm(c["at"])
+                            except ValueError:
+                                raise ValueError(f"{key} · {name}: “{c['at']}” is not a time like 04:00") from None
+                    else:
+                        ends = [e.strip() for e in str(r.get("_ends") or "").split(",") if e.strip()]
+                        if not ends:
+                            raise ValueError(f"{key} · {name}: when does a round end? (e.g. Sun 22:00)")
+                        for e in ends:
+                            try:
+                                parse_end(e)
+                            except ValueError as err:
+                                raise ValueError(f"{key} · {name}: {err}") from None
+                        c["ends"] = ends
+                        for k in ("start", "days", "at", "open"):
+                            c.pop(k, None)
+                    c["check"] = bool(c.get("check"))
+                    if not c.get("preset"):
+                        c.pop("preset", None)
+                    out.append(c)
+                g["contents"] = out
+            save(cal)
+            self.cal, self.error = cal, ""
+
+        self.sheet = sh.Sheet("Edit calendar", "When each content's round ends or resets, per game. Saved in "
+                              "calendar.json (the page follows it).", groups, save_cal)
+        self.redraw_later()
+
+    def close_sheet(self, saved=False):
+        if self.sheet is None:
+            return
+        self.sheet = None
+        if saved:
+            self.message = "Calendar saved."
+        self.redraw_later()
+
+    # ------------------------------------------------------------ drawing
+    def redraw_later(self):
+        if self._job:
+            self.after_cancel(self._job)
+        self._job = self.after(12, self.redraw)
+
+    def base(self, W, H) -> Image.Image:
+        key = (W, H, ap.wallpaper_key())
+        if not self._base or self._base[0] != key:
+            p = ap.wallpaper_path()
+            try:
+                pic = Image.open(p).convert("RGB") if p else None
+            except OSError:
+                pic = None
+            img = backdrop((W, H), pic, wallpaper=True)
+            sw = round(SIDE_W * self.k)
+            img.alpha_composite(Image.new("RGBA", (sw, H), SIDEBAR), (0, 0))
+            img.alpha_composite(Image.new("RGBA", (1, H), (255, 255, 255, 30)), (sw, 0))
+            self._base = (key, img)
+        return self._base[1].copy()
+
+    def redraw(self):
+        self._job = None
+        if self.defer_paint():
+            return
+        W, H = max(self.cv.winfo_width(), 400), max(self.cv.winfo_height(), 300)
+        self.begin_paint()
+        base = self.base(W, H)
+        p = Paint(base.copy(), self.k, self._base[0] if self._base else None)
+        self.layout(p, W / self.k, H / self.k)
+        if self.sheet is not None:
+            self.sheet.draw(self, p, W / self.k, H / self.k)
+        self.present(p, base)
+
+    def tag(self, p, x, y, label) -> float:
+        """A small gold-rimmed tag (e.g. "check the time"); returns its width."""
+        tw = p.tw(label, 8, "semi") + 16
+        p.glass((x, y, x + tw, y + 20), 10, tint=(246, 215, 122, 40))
+        p.outline((x, y, x + tw, y + 20), 10, GOLD + (150,), 1)
+        p.text(x + tw / 2, y + 10, label, 8, "semi", fill=GOLD_HEX, anchor="center")
+        return tw
+
+    def layout(self, p: Paint, w: float, h: float):
+        draw_switch(self, p, "week")
+        games = self.cal.get("games", {})
+        if self.game not in games:
+            self.game = next(iter(games), "")
+        for i, key in enumerate(games):
+            cy = 132 + i * 80
+            active = key == self.game
+            self.hits.append(((0, cy - 34, SIDE_W, cy + 46), lambda k=key: self.pick(k), f"page:{key}"))
+            if active:
+                p.outline((SIDE_W / 2 - 25, cy - 25, SIDE_W / 2 + 25, cy + 25), 25, GOLD + (255,), 2)
+                p.rect((0, cy - 16, 3, cy + 16), GOLD + (255,))
+            p.text(SIDE_W / 2, cy, self.fit(key, 12, "semi", 44), 12, "semi", fill=WHITE if active else FAINT,
+                   anchor="center")
+            p.text(SIDE_W / 2, cy + 31, self.fit(games[key].get("label") or key, 8, "", SIDE_W - 8), 8,
+                   fill=DIM if active else FAINT, anchor="n")
+
+        x0 = 128
+        p.text(x0 + 2, 34, "This week", 30, "semi", fill="#2a1f66")
+        p.text(x0, 32, "This week", 30, "semi")
+        g = games.get(self.game, {})
+        contents = [c for c in g.get("contents", []) if isinstance(c, dict)]
+        now = dt.datetime.now(dt.timezone.utc)
+        runs = history.load()["runs"]
+        rows = []
+        for c in contents:
+            rnd = round_of(c, g.get("utc_offset", 0), now)
+            rows.append((c, rnd, posted(runs, c.get("preset", ""), rnd, now)))
+        n_done = sum(1 for _, rnd, run in rows if run)
+
+        band_w, band_h, by = 600, 36, 104
+        p.paste(ribbon_band(p.K(band_w), p.K(band_h), p.K(90)), x0 - 10, by)
+        parts = [g.get("label") or self.game or "No games in calendar.json",
+                 f"{len(contents)} content{'s' if len(contents) != 1 else ''}", f"{n_done} done this round"]
+        p.text(x0 - 10 + band_w / 2, by + band_h / 2, self.fit("    ✦    ".join(parts), 11, "semi", band_w - 60), 11,
+               "semi", anchor="center")
+
+        px0, py0, px1, py1 = 120, 160, w - 36, h - 140
+        p.glass((px0, py0, px1, py1), 20, tint=PANEL_TINT)
+        X, Y, X1 = px0 + 28, py0 + 22, px1 - 28
+        off = float(g.get("utc_offset", 0) or 0)
+        srv = now.astimezone(dt.timezone(dt.timedelta(hours=off)))
+        p.text(X, Y, "EACH CONTENT", 10, "semi", fill=GOLD_HEX)
+        zone = f"UTC{'+' if off >= 0 else '−'}{abs(off):g}" if off else "UTC"
+        p.text(X1, Y, self.fit(f"server time {srv:%a %H:%M} ({zone})  ·  dates below in your time", 9, "",
+                               (X1 - X) - 160), 9, fill=FAINT, anchor="ne")
+        if not contents:
+            p.text(X, Y + 34, "Nothing here yet: add the game's contents with Edit calendar.", 10, fill=DIM,
+                   width=X1 - X, lines=2)
+        W_ = X1 - X
+        ca = W_ * 0.38
+        cb = W_ * 0.27
+        xa, xb, xc = X, X + ca + 16, X + ca + cb + 32
+        cc = X1 - xc
+        rh = 88
+        y = Y + 36
+        room = max(1, int((py1 - 12 - y) // rh))
+        self.scroll = min(self.scroll, max(0, len(rows) - room))
+        for i, (c, rnd, run) in enumerate(rows[self.scroll:self.scroll + room]):
+            if i:
+                p.rect((X, y - 10, X1, y - 9), (255, 255, 255, 22))
+            # column A: name, check tag, note
+            name = c.get("label") or c.get("id") or "?"
+            tagw = p.tw("check the time", 8, "semi") + 16 if c.get("check") else 0
+            label = self.fit(name, 13, "semi", ca - (tagw + 10 if tagw else 0))
+            p.text(xa, y, label, 13, "semi")
+            if tagw:
+                self.tag(p, xa + p.tw(label, 13, "semi") + 10, y + 3, "check the time")
+            sub = c.get("preset") or "no preset: nothing counts as posted"
+            p.text(xa, y + 28, self.fit(sub if not c.get("preset") else f"preset {sub}", 9, "", ca), 9, fill=FAINT)
+            if c.get("note"):
+                p.text(xa, y + 46, c["note"], 9, fill=DIM, width=ca, lines=2)
+            # column B: the countdown
+            if rnd["unknown"]:
+                p.text(xb, y, "Round dates unknown", 12, "semi", fill=DIM)
+                link = "Set the date of the current round ›"
+                lt = self.fit(link, 9, "semi", cb)
+                p.text(xb, y + 28, lt, 9, "semi", fill=YELLOW_HEX)
+                self.hits.append(((xb - 4, y + 24, xb + p.tw(lt, 9, "semi") + 4, y + 46), self.open_sheet,
+                                  f"date:{c.get('id', name)}"))
+            elif rnd["error"]:
+                p.text(xb, y, "⚠ Can't read the time", 12, "semi", fill="#ff9f9f")
+                p.text(xb, y + 28, rnd["error"], 9, fill=DIM, width=cb, lines=2)
+            elif rnd["open"]:
+                p.text(xb, y + 1, "ends in", 9, fill=FAINT)
+                p.text(xb, y + 16, self.fit(left(rnd["end"] - now), 17, "semi", cb), 17, "semi")
+                p.text(xb, y + 50, self.fit(local(rnd["end"]), 9, "", cb), 9, fill=DIM)
+            else:
+                p.text(xb, y + 1, "ended  ·  next opens in", 9, fill=FAINT)
+                p.text(xb, y + 16, self.fit(left(rnd["next"] - now), 17, "semi", cb), 17, "semi", fill=DIM)
+                p.text(xb, y + 50, self.fit(local(rnd["next"]), 9, "", cb), 9, fill=DIM)
+            # column C: posted this round?
+            if run:
+                p.text(xc, y + 1, self.fit("✓  Done this round", 12, "semi", cc), 12, "semi", fill=GOLD_HEX)
+                title = run.get("title") or "(no title)"
+                p.text(xc, y + 26, title, 9, fill=WHITE, width=cc, lines=2)
+                extra = run.get("date", "") + ("  ·  on YouTube" if run.get("youtube") else "  ·  not uploaded")
+                p.text(xc, y + 30 + p.text_h(title, 9, "", cc, lines=2), self.fit(extra, 8, "", cc), 8, fill=FAINT)
+            elif rnd["start"]:
+                p.text(xc, y + 1, self.fit("Not yet", 12, "semi", cc), 12, "semi", fill=DIM)
+                since = rnd["start"].astimezone()
+                p.text(xc, y + 26, f"No {c.get('preset') or 'video'} finished since {since:%a} {since.day} "
+                                   f"{since:%b}, {since:%H:%M} (Done step).", 9, fill=FAINT, width=cc, lines=2)
+            else:
+                p.text(xc, y + 1, "–", 12, "semi", fill=FAINT)
+                p.text(xc, y + 26, "Known once the round's date is set.", 9, fill=FAINT, width=cc, lines=2)
+            y += rh
+        if len(rows) > room:
+            p.text(X1, py1 - 12, f"{self.scroll + 1}–{min(len(rows), self.scroll + room)} of {len(rows)} "
+                                 "(mouse wheel)", 8, fill=FAINT, anchor="se")
+
+        # Edit calendar: a round pill, bottom right
+        label = "Edit calendar"
+        bw = max(190, p.tw(label, 12, "semi") + 70)
+        bx1, by1 = w - 36, h - 24
+        box = (bx1 - bw, by1 - 58, bx1, by1)
+        p.pill(box, YELLOW + (255,))
+        p.icon(box[0] + 30, (box[1] + box[3]) / 2, "", 13, "#1c1a12")
+        p.text(box[0] + 52, (box[1] + box[3]) / 2, self.fit(label, 12, "semi", bw - 70), 12, "semi",
+               fill="#1c1a12", anchor="w")
+        self.hits.append((box, self.open_sheet, "edit"))
+        nb = (120, h - 122, min(box[0] - 20, max(420, w - 470)), h - 24)
+        unconfirmed = sum(1 for c in contents if c.get("check"))
+        self.notices(p, w, h, self.error or self.message or
+                     "Rounds from calendar.json, dates in your local time. ✓ = a video of the content's preset "
+                     "finished on the Done step inside the current round.", box=nb,
+                     extra=[f"{unconfirmed} time{'s are' if unconfirmed != 1 else ' is'} a guess (“check the "
+                            "time”): untick Check in Edit calendar once it's right." if unconfirmed else ""])

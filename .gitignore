@@ -85,3 +85,5 @@ Card_Maker/web/icon-*.png
 # Local check lists (tools/check.py): your own test files
 checks.json
 history.json
+
+reminders.json

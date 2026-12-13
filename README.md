@@ -32,6 +32,8 @@ Builds **intro + content clips + outro** with music, cutting each clip by rules 
 Open it from the recorder's tray (**Open Recordings**, or double-click its icon), or `.venv\Scripts\pythonw main.py --video`. It shows the recorder's folder of a game (`Videos\BH3` / `Videos\StarRail`, from `Recorder\config.json`): switch with the **Honkai Impact 3rd / Star Rail** pills at the top. 📁 picks another folder, F5 reads it again. The takes are on the left; Notices (what was picked, files not used) on the right.
 - **+N more** (many takes of one fight) opens every take of that fight, best score first: click one to use it, double-click to
   watch it, Esc or a click outside closes it.
+- Runs of **several presets in one folder** (e.g. Memorial Arena and Superstring takes in `Videos\BH3`): one pill per preset under
+  the game pills, the newest run first; each shows only its own takes (recordings without a preset, like team clips, go with any).
 - Starward: a boss fought twice (fight 1 and fight 3) gets two columns (takes are grouped in recording order).
 - Anomaly: the cycles are read two ways: the digit of the **Cycles Used** badge (compared with the digits it has learned in
   `study\cycles\`; teach it a new one with `main.py --cycle-template VIDEO SECONDS DIGIT`), and the purple **⧗6** marker of the action
@@ -234,6 +236,11 @@ project wrote, or the newest `.vmproj` of the preset that uses them) and its ren
 - Always kept: the card and its description, the `.vmproj`, the preset folders (`Output` included), and the test recordings
   listed in `checks.json` (see Checking a change).
 - The run's scores go into the Score History (`history.json`); a score above your best on that boss shows **★ New best** in Notices.
+- **Make a Short** (next to Publish): a vertical 1080×1920 YouTube Short from the end of the best fight (highest score; with
+  cycles, the last fight), up to the results screen: the fight in the middle over a blurred copy of itself, the title on top, the boss
+  and its score below. 45 s by default (`"short": {"seconds": 30}` in a preset of `rules.json` to change it, 59 at most). Written as
+  `<video>_short.mp4` with a `.txt` (the description, `#Shorts` added to the title); **Publish Short** uploads it like the video, and it
+  moves with the video at clean up.
 - SUPERSTRING: **Label the fight in Study first** opens the Phase Study page on the chosen take, to add it to the phase library
   before the take goes to the Recycle Bin. The ← button in its side bar comes back here; if you saved the phases, the description is
   rewritten with them.
@@ -411,6 +418,24 @@ and each song's plan are kept in `musicvideo.json`. Song and video studies are c
 `history.json` at the root (yours, not shared): date, preset, title, each fight's boss and score (or cycles), the total and the
 YouTube link once published. The left bar lists the presets; the page shows each boss with its best and last score and a small chart
 of every run (gold dot: the best), and the latest videos on the right. It follows the file: no reload needed.
+
+## 🗓 This week
+**This week** in the mode switcher. Per game (left bar), each recurring content with the time left until its round ends or
+resets, the end date in your local time, and whether a video of it is done for the current round (✓ + its title, read from
+`history.json`: a finished video of the content's preset dated after the round started) or not yet. The rounds come from
+`calendar.json` at the root: per game a server time zone (`utc_offset`) and contents that end on weekdays + times
+(`"every": "week"`, `"ends": ["Wed 22:00", "Sun 22:00"]`) or turn every N days from a known round start
+(`"every": "days"`, `"start"`, `"days"`, `"at"`). The shipped times are guesses, tagged **check the time** until you untick
+**Check**. Edit everything with **Edit calendar** (a round with no start date has a link to it); the page follows the file and
+counts down once a minute.
+
+**New-round reminders**: when a round has been open for 30 minutes (Superstring resetting at 18:00 → 18:30), or as soon as the
+PC wakes up after that, the Recorder's tray shows a Windows notification and Honkai Creator opens its **New round** panel over
+the app (each round and until when it's open; **Got it** or Enter, **Remind me in 60 min** or Esc). Without an answer it comes back every hour. **Got it** in either place (the tray menu's
+**✓ Got it: new round of …**, or Got it in Honkai Creator) stops it for that round; a video of the round finished on the Done step
+counts as got it. Never while the Recorder is recording (it would be in the video): it waits for the end. Set it in **Edit
+calendar → Reminders of a new round** (on/off, minutes after the start, minutes between reminders); a content's `"remind_after"`
+in `calendar.json` overrides the minutes for it. What was reminded / confirmed is kept in `reminders.json` (yours, not shared).
 
 ## Checking a change
 There is no test suite. `.venv\Scripts\python tools\check.py` compiles every `.py`, then reads your test files again and lists what

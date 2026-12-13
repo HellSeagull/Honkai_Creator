@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from PIL import Image
 
 from .. import identify as idf
-from .. import cleanup, history, youtube
+from .. import cleanup, history, shorts, youtube
 from ..engine import VIDEO_EXT
 from ..engine import Project, output_default, probe, videos_dir
 from creator.look import (YELLOW, YELLOW_INK, WHITE, DIM, FAINT, UI, UI_SEMI, YELLOW_HEX, GOLD_HEX, rounded_picture,
@@ -111,17 +111,17 @@ class DonePage:
                 dur = "?"
             stamp = time.strftime("%d/%m %H:%M", time.localtime(os.path.getmtime(video)))
             has_txt = Path(video).with_suffix(".txt").exists()
-            title, room = cleanup.title_of(video), int(vw / 7.6)
-            p.text(vx0, vy0 + vh + 14, title if len(title) <= room else title[:room - 1] + "…", 11, "semi")
+            p.text(vx0, vy0 + vh + 14, self.fit(cleanup.title_of(video), 11, "semi", vw), 11, "semi")
             p.text(vx0, vy0 + vh + 40, f"{Path(video).name}  ·  {dur}  ·  {cleanup.fmt_size(cleanup.size_of([video]))}"
                    f"  ·  rendered {stamp}  ·  {'description ✓' if has_txt else 'no description'}", 9, fill=FAINT, width=vw)
             # Publish on YouTube
             py = vy0 + vh + 72
             done = youtube.published(video)
+            up_short = self.uploading_of(shorts.short_path(video))
             if done:
                 label = f"On YouTube ({done.get('privacy', '')}) · open in Studio"
                 fn = lambda u=done.get("studio") or done.get("url"): os.startfile(u)
-            elif self.uploading:
+            elif self.uploading and not up_short:
                 self.draw_upload(p, vx0, py, vw)
                 label = None
             else:
@@ -133,6 +133,9 @@ class DonePage:
                 p.icon(vx0 + 20, py + 19, "check" if done else "play", 10)
                 p.text(vx0 + 38, py + 19, label, 10, "semi", anchor="w")
                 self.hits.append((box, fn, "yt"))
+                self.draw_short(p, box[2] + 12, py, vx0 + vw, video, pp, cols)
+            if up_short:                                    # the Short's upload: its bar under the buttons
+                self.draw_upload(p, vx0, py + 52, vw, "Uploading the Short")
         else:
             p.glass((vx0, vy0, vx0 + vw, vy0 + vh), 14, tint=(0, 0, 0, 60))
             lines = (("No project yet", "Recordings → Make project, render it in Video Maker, then come back here.")
@@ -222,13 +225,22 @@ class DonePage:
         self.round_button(p, w - 36 - 37, by + bh / 2, "back", lambda: self.show_page("video"), "back")
 
     # ------------------------------------------------------------ publish on YouTube
+    def uploading_of(self, video) -> bool:
+        """True while this video (the final one or its Short) is the one uploading."""
+        up = getattr(self, "up_video", "")
+        return bool(self.uploading and up and os.path.normcase(str(up)) == os.path.normcase(str(video)))
+
     def open_publish(self, video: str, project: str):
         if youtube.published(video):
             return
+        if self.uploading:
+            self.message = "One upload at a time: wait for this one to finish (or Cancel it)."
+            return self.redraw()
         PublishDialog(self, video, project)
 
     def start_upload(self, post: "youtube.Post", playlist_title: str):
         self.uploading = "Uploading… 0 %"
+        self.up_video = str(post.video)
         self.up_prog = (0.0, "Signing in…")
         self.up_cancel = cancel = threading.Event()
         self.message = f"Uploading “{post.title}” ({post.privacy})…"
@@ -258,12 +270,12 @@ class DonePage:
                                     setattr(self, "up_prog", (0.0, "")), setattr(self, "message", msg), self.redraw()))
         threading.Thread(target=work, daemon=True).start()
 
-    def draw_upload(self, p, x0, y, w):
+    def draw_upload(self, p, x0, y, w, what: str = "Uploading to YouTube"):
         """The upload's bar under the video: percentage, MB sent, speed, time left, and Cancel."""
         frac, msg = self.up_prog
         stopping = self.up_cancel is not None and self.up_cancel.is_set()
         bx1 = x0 + w - 130
-        p.text(x0, y + 4, "Cancelling…" if stopping else f"Uploading to YouTube  {frac * 100:.0f} %", 11, "semi")
+        p.text(x0, y + 4, "Cancelling…" if stopping else f"{what}  {frac * 100:.0f} %", 11, "semi")
         p.rect((x0, y + 28, bx1, y + 36), (255, 255, 255, 30))
         p.rect((x0, y + 28, x0 + (bx1 - x0) * max(0.0, min(1.0, frac)), y + 36), (255, 70, 70, 255))
         p.text(x0, y + 44, self.fit(msg, 9, "", bx1 - x0), 9, fill=FAINT)
@@ -347,6 +359,77 @@ class DonePage:
             except Exception as e:
                 report.append(f"⚠ {e}")
             self.calls.put(lambda: self.cleaned("  ·  ".join(report)))
+        threading.Thread(target=work, daemon=True).start()
+
+    # ------------------------------------------------------------ Short (videomaker/shorts.py)
+    def short_source(self, cols) -> tuple[str, str, str]:
+        """(take, boss, score text) of the fight the Short shows: the best score, else the last fight."""
+        recs = {r.path: r for r in self.recs.values()}
+        fights = []
+        for c in cols:
+            for s in c:
+                i = recs[s.chosen].ident if s.chosen in recs else None
+                if s.kind == "fight" and i:
+                    fights.append({"take": s.chosen, "boss": i.boss or i.boss_read or s.title, "score": i.score,
+                                   "cycles": i.cycles})
+        f = shorts.best_fight(fights)
+        if not f:
+            return "", "", ""
+        if f.get("cycles") is not None:
+            what = f"{f['cycles']} cycle{'s' if f['cycles'] != 1 else ''}"
+        else:
+            what = f"{f['score']:,}".replace(",", " ") if isinstance(f.get("score"), int) else ""
+        return f["take"], f["boss"], what
+
+    def draw_short(self, p, x, y, x1, video: str, project: str, cols):
+        """Make a Short / Short ✓ · open + Publish Short, right of the Publish button (when there is room)."""
+        out = shorts.short_path(video)
+        busy = getattr(self, "shorting", "") or ("Uploading the Short…" if self.uploading_of(out) else "")
+        if busy:
+            items = [(busy, None, "", "short")]
+        elif out.exists():
+            done = youtube.published(out)
+            items = [("Short ✓ · open", lambda: os.startfile(out), "play", "short")]
+            items.append(("Short on YouTube" if done else "Publish Short",
+                          (lambda u=done.get("studio") or done.get("url"): os.startfile(u)) if done
+                          else (lambda: self.open_publish(str(out), project)), "check" if done else "play", "short_yt"))
+        else:
+            items = [("Make a Short", lambda: self.make_short(video, cols), "add", "short")]
+        for label, fn, icon, key in items:
+            bw = (56 if icon else 32) + p.tw(label, 10, "semi")
+            if x + bw > x1:
+                return
+            box = (x, y, x + bw, y + 38)
+            p.glass(box, 19, tint=(255, 255, 255, 50 if self.hover_key == key and fn else 26))
+            if icon:
+                p.icon(x + 20, y + 19, icon, 10)
+            p.text(x + (38 if icon else 16), y + 19, label, 10, "semi", anchor="w")
+            if fn:
+                self.hits.append((box, fn, key))
+            x += bw + 10
+
+    def make_short(self, video: str, cols):
+        take, boss, score = self.short_source(cols)
+        if not take or not Path(take).exists():
+            self.message = "⚠ No fight take to make a Short from (the takes were cleaned up?)."
+            return self.redraw()
+        seconds = self.book.presets.get(self.preset(), {}).get("short", {}).get("seconds", shorts.DEFAULT_SECONDS)
+        title = cleanup.title_of(video)
+        self.shorting = "Short… 0 %"
+        self.message = f"Making a {seconds:g} s Short from the end of {Path(take).name}…"
+        self.redraw()
+
+        def progress(frac):
+            self.calls.put(lambda: (setattr(self, "shorting", f"Short… {frac * 100:.0f} %"), self.redraw_later()))
+
+        def work():
+            try:
+                out = shorts.make_short(take, shorts.short_path(video), title, boss, score, seconds, progress)
+                shorts.write_txt(video, out)
+                msg = f"Short ready: {out.name} (Publish Short uploads it; YouTube files it under Shorts)."
+            except Exception as e:
+                msg = f"⚠ Short failed: {e}"
+            self.calls.put(lambda: (setattr(self, "shorting", ""), setattr(self, "message", msg), self.redraw()))
         threading.Thread(target=work, daemon=True).start()
 
     def history_run(self, cols, video: str) -> dict:

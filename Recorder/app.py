@@ -69,6 +69,7 @@ class App:
             sys.exit(1)
         log.info("Using ffmpeg: %s", ffmpeg)
 
+        self.rounds_pending: list = []
         self.icon = pystray.Icon("HonkaiRecorder", ICONS["idle"], APP_NAME, self._menu())
         self.engine = CaptureEngine(self.cfg, ffmpeg, self.notify, self.refresh)
         self.engine.on_saved = self.flash_saved
@@ -93,6 +94,8 @@ class App:
                  + f" ({hk['toggle_record'].upper()})",
                  lambda: threading.Thread(target=self.engine.toggle_record, daemon=True).start()),
             pystray.Menu.SEPARATOR,
+            item(lambda _: "✓ Got it: new round of " + ", ".join(i["label"] for i in self.rounds_pending),
+                 self.confirm_rounds, visible=lambda _: bool(self.rounds_pending)),
             item("Open Recordings (Video Maker)", self.open_recordings, default=True),
             item("Open videos folder", self.open_folder),
             item("Settings (config.json)", lambda: os.startfile(CONFIG_PATH)),
@@ -147,6 +150,41 @@ class App:
         self.hotkeys.start()
         if self.cfg["replay_enabled_on_start"]:
             threading.Thread(target=self.engine.set_replay, args=(True,), daemon=True).start()
+        threading.Thread(target=self.round_watch, daemon=True).start()
+
+    def round_watch(self):
+        """Every minute (and right after the PC wakes up): a new round (Honkai Creator's calendar.json) whose reminder
+        time has come (30 min after it starts) pops up a Windows notification, again every hour until it is
+        confirmed (tray "Got it", or in Honkai Creator). Not while recording: it would be in the video."""
+        import time
+        try:
+            sys.path.insert(0, str(APP_DIR.parent))
+            from creator import rounds
+        except Exception as e:
+            log.warning("round reminders off: %s", e)
+            return
+        self._rounds = rounds
+        while True:
+            try:
+                items = rounds.pending()
+                if [i["key"] for i in items] != [i["key"] for i in self.rounds_pending]:
+                    self.rounds_pending = items
+                    self.icon.update_menu()
+                due = [i for i in items if i["due"]]
+                if due and not self.engine.recording:
+                    log.info("new round reminder: %s", rounds.describe(due))
+                    self.icon.notify("Time to record! Right-click the tray icon → Got it to stop these reminders.",
+                                     "New round: " + rounds.describe(due))
+                    rounds.said([i["key"] for i in due])
+            except Exception as e:
+                log.warning("round check: %s", e)
+            time.sleep(60)
+
+    def confirm_rounds(self):
+        if getattr(self, "_rounds", None) and self.rounds_pending:
+            self._rounds.confirm([i["key"] for i in self.rounds_pending])
+            self.rounds_pending = []
+            self.icon.update_menu()
 
     def quit(self):
         log.info("Quitting")

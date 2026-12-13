@@ -1,6 +1,6 @@
 """Score history: one line per finished video, kept in history.json at the root (yours, not shared).
 
-    {"runs": [{"date": "2026-12-13", "preset": "MEMORIAL", "game": "HI3", "title": "...",
+    {"runs": [{"date": "2026-12-13", "finished": "2026-12-13T21:40:00+01:00", "preset": "MEMORIAL", "game": "HI3", "title": "...",
                "fights": [{"boss": "Alien Guard Supplement", "score": 47904}, ...],
                "total": 119836, "cycles": null, "video": "C:/.../title.mp4", "youtube": "https://youtu.be/..."}]}
 
@@ -44,6 +44,7 @@ def record(preset: str, title: str, fights: list[dict], video: str = "", game: s
     scores = [f["score"] for f in fights if isinstance(f.get("score"), int)]
     cycles = [f["cycles"] for f in fights if isinstance(f.get("cycles"), int)]
     run = {"date": date or datetime.date.today().isoformat(), "preset": preset, "game": game, "title": title,
+           "finished": "" if date else datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
            "fights": fights, "total": sum(scores) if scores else None,
            "cycles": sum(cycles) if cycles else None, "video": str(video or "")}
     run.update({k: v for k, v in extra.items() if v not in (None, "")})

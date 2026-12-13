@@ -62,6 +62,28 @@ class Shell(BaseTk):
         self.protocol("WM_DELETE_WINDOW", self.close)
         mode = mode if mode in switcher.MODE_KEYS else read_state().get("mode", "video")
         self.switch(mode if mode in switcher.MODE_KEYS else "video", **opts)
+        self.after(3000, self.round_notice)
+
+    def round_notice(self):
+        """Every minute: a new round whose reminder time has come (creator/rounds.py, calendar.json "reminders") asks
+        Got it (no more reminders) or Later (again in an hour). The Recorder's tray reminds too; Got it in either stops both."""
+        try:
+            from creator import rounds
+            due = [i for i in rounds.pending() if i["due"]]
+            if due and not getattr(self, "_asking_round", False):
+                self._asking_round = True
+                rounds.said([i["key"] for i in due])
+                from creator.reminder import RoundReminder
+
+                def answer(ok, keys=[i["key"] for i in due]):
+                    self._asking_round = False
+                    if ok:
+                        rounds.confirm(keys)
+                RoundReminder(self, due, rounds.settings()["every_minutes"], answer)
+        except Exception as e:
+            self._asking_round = False
+            print("round notice:", e)
+        self.after(60_000, self.round_notice)
 
     # ------------------------------------------------------------ modes
     def make_view(self, name: str, **opts) -> tk.Frame:
@@ -89,6 +111,9 @@ class Shell(BaseTk):
         if name == "history":
             from creator.historypage import HistoryPage
             return HistoryPage(self)
+        if name == "week":
+            from creator.weekpage import WeekPage
+            return WeekPage(self)
         if name == "cards":
             from cardmaker.app import CardMaker
             return CardMaker(self)

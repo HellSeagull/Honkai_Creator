@@ -65,6 +65,7 @@ creator/                # shell.py (window + modes), switcher.py, settings.py, a
                         # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py,
                         # look.py (the shared look: colours, fonts, icons, glass/pill/backdrop helpers, Paint)
                         # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
+                        # weekpage.py (This week mode: rounds/resets from calendar.json, posted-this-round from history.json)
 videomaker/             # launcher.py (Recordings: the wizard's shell — loading, navigation, paint dispatch; still re-exports
                         # the look and the model), pages/ (one mixin per step: recordings, card, clips, music, render,
                         # done + PublishDialog; common.py = model, recorder folders, helpers several pages share), engine.py (render),
@@ -90,6 +91,7 @@ Card_Maker/cardmaker/   # HSR card mode (HoYoLAB data, Pillow renderer)
 Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip
 rules.json              # presets SUPERSTRING / MEMORIAL / STARWARD / ANOMALY: cuts, music, description, tags
 study/                  # phase library, cycles digits, cache (cache is safe to delete)
+calendar.json           # tracked: per game, each recurring content's round end / rotation (This week mode, edited in-app)
 checks.json, history.json  # local: test files for tools/check.py (never recycled by Done), score history
 creator.json, user_settings.json, musicvideo.json   # app state (last mode, backdrop strength, playlists, folders)
 ```

@@ -1,0 +1,248 @@
+"""Rounds of each game's recurring content (calendar.json), without Tk: used by the This week mode, the
+app's start-up notice and the Recorder's tray reminder (new_rounds)."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+from pathlib import Path
+
+FILE = Path(__file__).resolve().parent.parent / "calendar.json"
+RULES = Path(__file__).resolve().parent.parent / "rules.json"
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+# ------------------------------------------------------------ the calendar (no Tk)
+def load() -> dict:
+    try:
+        d = json.loads(FILE.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        return {"games": {}}
+    if not isinstance(d.get("games"), dict):
+        raise ValueError("no \"games\" in it")
+    return d
+
+
+def save(d: dict):
+    tmp = FILE.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, FILE)
+    touch_seen(FILE)
+
+
+def parse_hm(s: str) -> tuple[int, int]:
+    h, _, m = str(s).strip().partition(":")
+    h, m = int(h), int(m or 0)
+    if not (0 <= h < 24 and 0 <= m < 60):
+        raise ValueError
+    return h, m
+
+
+def parse_end(s: str) -> tuple[int, int, int]:
+    """'Wed 22:00' -> (2, 22, 0). Raises ValueError."""
+    day, _, hm = str(s).strip().partition(" ")
+    try:
+        wd = WEEKDAYS.index(day[:3].lower())
+        return (wd,) + parse_hm(hm or "0:00")
+    except ValueError:
+        raise ValueError(f"“{s}” is not a weekday and a time (like Wed 22:00)") from None
+
+
+def round_of(c: dict, offset: float, now: dt.datetime) -> dict:
+    """The content's current round: {start, end, open, next (closed rotation: when it opens again),
+    unknown (rotation without a start date), error}. Datetimes are aware (UTC-based)."""
+    tz = dt.timezone(dt.timedelta(hours=float(offset or 0)))
+    here = now.astimezone(tz)
+    out = {"start": None, "end": None, "open": True, "next": None, "unknown": False, "error": ""}
+    try:
+        if c.get("every", "week") == "days":
+            if not str(c.get("start") or "").strip():
+                out["unknown"] = True
+                return out
+            days = float(c.get("days") or 0)
+            if days <= 0:
+                raise ValueError("“days” must be more than 0")
+            h, m = parse_hm(c.get("at") or "04:00")
+            try:
+                d0 = dt.date.fromisoformat(str(c["start"]).strip())
+            except ValueError:
+                raise ValueError(f"start “{c['start']}” is not a date like 2026-12-01") from None
+            s0 = dt.datetime(d0.year, d0.month, d0.day, h, m, tzinfo=tz)
+            span = dt.timedelta(days=days)
+            k = (here - s0) // span
+            rs = s0 + k * span
+            out["start"], out["end"] = rs, rs + span
+            opened = float(c.get("open") or 0)
+            if 0 < opened < days:
+                close = rs + dt.timedelta(days=opened)
+                out["end"] = close
+                if here >= close:
+                    out["open"], out["next"] = False, rs + span
+            return out
+        ends = c.get("ends") or []
+        if isinstance(ends, str):
+            ends = [ends]
+        if not ends:
+            raise ValueError("no end time (“ends”)")
+        nxt, prev = [], []
+        for e in ends:
+            wd, h, m = parse_end(e)
+            base = dt.datetime(here.year, here.month, here.day, h, m, tzinfo=tz) + dt.timedelta(
+                days=wd - here.weekday())
+            for w in (-7, 0, 7):
+                t = base + dt.timedelta(days=w)
+                (nxt if t > here else prev).append(t)
+        out["start"], out["end"] = max(prev), min(nxt)
+    except (ValueError, TypeError) as e:
+        out["error"] = str(e) or "can't be read"
+    return out
+
+
+def run_time(r: dict) -> dt.datetime | None:
+    """When a run was finished: its "finished" time (history.py), else its video's file date if the file is still
+    there, else its day at noon."""
+    try:
+        if r.get("finished"):
+            return dt.datetime.fromisoformat(r["finished"]).astimezone()
+    except ValueError:
+        pass
+    v = r.get("video")
+    if v:
+        try:
+            return dt.datetime.fromtimestamp(os.stat(v).st_mtime).astimezone()
+        except OSError:
+            pass
+    try:
+        d = dt.date.fromisoformat(str(r.get("date", ""))[:10])
+    except ValueError:
+        return None
+    return dt.datetime(d.year, d.month, d.day, 12, 0).astimezone()
+
+
+def posted(runs: list[dict], preset: str, rnd: dict, now: dt.datetime) -> dict | None:
+    """The latest run of preset finished since the current round started, or None."""
+    if not preset or not rnd["start"]:
+        return None
+    best = None
+    for r in runs:
+        if r.get("preset") != preset:
+            continue
+        t = run_time(r)
+        if t and t > rnd["start"] and (best is None or t > best[0]):
+            best = (t, r)
+    return best[1] if best else None
+
+
+def left(delta: dt.timedelta) -> str:
+    mins = max(0, int(delta.total_seconds() // 60))
+    d, rest = divmod(mins, 1440)
+    h, m = divmod(rest, 60)
+    if d:
+        return f"{d} d {h} h"
+    if h:
+        return f"{h} h {m:02d} min"
+    return f"{m} min"
+
+
+def local(t: dt.datetime) -> str:
+    t = t.astimezone()
+    return f"{t:%a} {t.day} {t:%b} · {t:%H:%M}"
+
+
+def presets() -> tuple:
+    try:
+        return ("",) + tuple(json.loads(RULES.read_text(encoding="utf-8-sig")).get("presets", {}))
+    except (OSError, ValueError):
+        return ("",)
+
+
+
+
+REMINDERS = Path(__file__).resolve().parent.parent / "reminders.json"   # local: reminded / confirmed rounds
+REMIND_AFTER = 30           # default minutes after a round starts (calendar.json "reminders" / a content's "remind_after")
+REMIND_EVERY = 60           # default minutes between two reminders of a round not confirmed yet
+
+
+def settings() -> dict:
+    """calendar.json "reminders": {"on": true, "after_minutes": 30, "every_minutes": 60}."""
+    r = load().get("reminders", {}) or {}
+    return {"on": bool(r.get("on", True)), "after_minutes": float(r.get("after_minutes", REMIND_AFTER)),
+            "every_minutes": max(5.0, float(r.get("every_minutes", REMIND_EVERY)))}
+
+
+def _key(gid: str, c: dict, r: dict) -> str:
+    return f"{gid}|{c.get('id', c.get('label', ''))}|{r['start'].isoformat()}"
+
+
+def _state() -> dict:
+    try:
+        return json.loads(REMINDERS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_state(st: dict, now: dt.datetime):
+    # rounds over for more than 2 weeks are forgotten
+    keep = {k: v for k, v in st.items() if v.get("until", "") >= (now - dt.timedelta(days=14)).isoformat()}
+    tmp = REMINDERS.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(keep, indent=1), encoding="utf-8")
+    os.replace(tmp, REMINDERS)
+
+
+def pending(now: dt.datetime | None = None) -> list[dict]:
+    """The open rounds whose reminder time has come (start + remind_after) and that are not confirmed:
+    [{key, game, label, end, due}], due = True when it should be said now (never said, or an hour ago)."""
+    now = now or dt.datetime.now().astimezone()
+    conf = settings()
+    if not conf["on"]:
+        return []
+    st = _state()
+    try:
+        from videomaker import history                     # a finished video of the round confirms it
+        runs = history.load()["runs"]
+    except Exception:
+        runs = []
+    out = []
+    for gid, g in load().get("games", {}).items():
+        for c in g.get("contents", []):
+            try:
+                r = round_of(c, g.get("utc_offset", 0), now)
+            except Exception:
+                continue
+            if not r.get("start") or not r.get("open", True) or r.get("unknown"):
+                continue
+            after = c.get("remind_after")
+            after = conf["after_minutes"] if after in (None, "") else float(after)
+            if now < r["start"] + dt.timedelta(minutes=after):
+                continue
+            k = _key(gid, c, r)
+            s = st.get(k, {})
+            if s.get("ok") or (c.get("preset") and posted(runs, c["preset"], r, now)):
+                continue
+            last = s.get("said")
+            due = not last or (now - dt.datetime.fromisoformat(last)).total_seconds() >= conf["every_minutes"] * 60
+            out.append({"key": k, "game": g.get("label", gid), "label": c.get("label", c.get("id", "")),
+                        "end": r.get("end"), "due": due})
+    return out
+
+
+def said(keys: list[str], now: dt.datetime | None = None):
+    """The reminder of these rounds was shown now (the next one in an hour)."""
+    now = now or dt.datetime.now().astimezone()
+    st = _state()
+    for k in keys:
+        st.setdefault(k, {}).update(said=now.isoformat(timespec="seconds"), until=now.isoformat())
+    _save_state(st, now)
+
+
+def confirm(keys: list[str], now: dt.datetime | None = None):
+    """The user saw these rounds: no more reminders for them."""
+    now = now or dt.datetime.now().astimezone()
+    st = _state()
+    for k in keys:
+        st.setdefault(k, {}).update(ok=True, until=now.isoformat())
+    _save_state(st, now)
+
+
+def describe(items: list[dict]) -> str:
+    return ", ".join(i["label"] + (f" (until {i['end']:%a %d %b %H:%M})" if i.get("end") else "") for i in items)
