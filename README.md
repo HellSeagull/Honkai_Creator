@@ -86,7 +86,9 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
     (GIMP's own 256-step table: the same result as GIMP). Both renderers get the same picture. The file also lists the
     looks of the templates' own character pictures (`looks`): Superstring = Courbe Honkai + "Ombre Hi3" (X 30, Y 45,
     black, 0.9); Starward / Anomaly = Courbe Honkai + Ombre Score + "HSR AA Glow" (white, blur 4.51, grow 1, 0.454); King =
-    Courbe Honkai. A column's `shadow` can be a list (applied in order).
+    Courbe Honkai. A column's `shadow` can be a list (applied in order). The **Looks** mode edits all of it (see Looks
+    below), and each upload column has **Look** pills once it holds a picture: the template's look (default), another
+    look of filters.json, or None.
   - **Bosses and Astral Ops** (Superstring's Boss and Astral Op, Memorial's three bosses and three Astral Ops, Thumbnail's
     boss (right half, 960 × 1080) and MA Thumbnail's boss strip under each character (640 × 250)): the same
     New picture… / Paste picture. The picture gets Courbe Honkai (look "Boss" / "Memorial"), is cut around a face when one
@@ -460,6 +462,25 @@ for good: pictures go to the Recycle Bin. Small copies for the grid are cached i
 The library was first filled from the GIMP templates with
 `.venv\Scripts\python -m Template_Generator.library.extract` (what to take from each template: `library\extract.json`).
 Running it again only adds pictures it hasn't seen and keeps your edits.
+
+## 🎨 Looks
+
+The filters given to pictures put into a card (uploads: characters, bosses, the King, logos) and the looks made of
+them, all in `Template_Generator\filters.json`. Left: the looks, then the filters (**+ New look**, **+ New filter**).
+Middle: a Library picture (Hi3rd / Star Rail, ‹ › for another) with the selected look or filter, worked at card size
+(~900 px) and shown smaller. Right: the selected one.
+- A **look** = colour filters in order, then shadows / glows / outlines in order: **+ Add**, ▲ ▼, ✕; click a filter's
+  name to open it. A Card page column names its look in `mode.json` (`upload` → `look`); its Look pills pick another.
+- Filters: **Colour adjust** (hue, saturation, lightness, brightness, contrast), **Colourize** (one colour, keeping
+  lights and darks; strength), **Gradient map** (the picture's brightness mapped on colour stops; strength),
+  **Inner glow** (colour along the inside of the edge; size, opacity), **Shadow / Glow / Outline** (GIMP's Drop Shadow:
+  offset, blur, spread, colour, opacity; Glow = no offset, Outline = spread with a sharp edge), and the **curves**
+  imported from GIMP (read only here: `python -m Template_Generator.filters import-curve "<name>"`).
+- Colours: type `#rrggbb`, click a swatch, or **Pick…**. Double-click a slider: back to its default.
+- The name field renames it in filters.json and in every `mode.json` that names it. **Delete** only works for what no
+  look or template uses; **Duplicate** copies it.
+- Colour filters change the picture itself (a copy cached in `kits\_looks`), so GIMP and Pillow cards look the same;
+  shadows are drawn by the renderers. Every change is saved at once and the file is watched.
 
 ## Look
 - Colours: top of `videomaker\theme.py` (same night/violet/gold palette as the Template Generator).

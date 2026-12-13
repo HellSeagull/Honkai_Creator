@@ -745,7 +745,11 @@ def upload_actions(d: Draft) -> tuple[list, list]:
             continue
         u = col["upload"]
         path = GAMES / (up.get("game") or spec.get("game", "")) / "pictures" / up["pic"]
-        look = {} if u.get("auto") is not None and _baked(d, up["pic"]) else filters.look(u.get("look", ""))
+        chosen = up.get("look") or ""              # the column's Look pills: another look, or "None"
+        if chosen:
+            look = {} if chosen == "None" else filters.look(chosen)
+        else:
+            look = {} if u.get("auto") is not None and _baked(d, up["pic"]) else filters.look(u.get("look", ""))
         if not path.exists():                      # deleted since: the slot stays empty
             continue
         try:
@@ -785,7 +789,7 @@ def upload_actions(d: Draft) -> tuple[list, list]:
                 if pl:
                     opts.update(scale=pl["scale"], pos=pl["pos"], flip=pl["flip"], rotate=pl.get("rotate", 0))
                     path = pl["path"]
-                    if pl["rel"] != up["pic"] and "/_full/" in "/" + pl["rel"]:
+                    if pl["rel"] != up["pic"] and "/_full/" in "/" + pl["rel"] and not chosen:
                         look = {} if _baked(d, Path(pl["rel"]).name) else look
         acts.append(["show", group, True])          # its group may be hidden when no layer of it is chosen
         fld = d.model.fields.get(col.get("field"), {}) if d.model is not None and col.get("field") else {}

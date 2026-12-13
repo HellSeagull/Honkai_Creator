@@ -65,6 +65,7 @@ creator/                # shell.py (window + modes), switcher.py, settings.py, a
                         # look.py (the shared look: colours, fonts, icons, glass/pill/backdrop helpers, Paint)
                         # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
                         # weekpage.py (This week mode: rounds/resets from calendar.json, posted-this-round from history.json)
+                        # lookspage.py (Looks mode: filters.json filters + looks, live preview on a Library picture)
 videomaker/             # launcher.py (Recordings: the wizard's shell — loading, navigation, paint dispatch; still re-exports
                         # the look and the model), pages/ (one mixin per step: recordings, card, clips, music, render,
                         # done + PublishDialog; common.py = model, recorder folders, helpers several pages share), engine.py (render),
@@ -78,7 +79,8 @@ Template_Generator/     # GIMP 3 templates (.xcf), profiles.py, template_engine.
                         # template_gui.py (old GTK program, still works), tools\realesrgan,
                         # kit.py (GIMP exports each template once to kits/<stem>/) + pilrender.py / piltext.py
                         # (cards rendered with Pillow from the kit, the GIMP actions ported; GIMP = fallback)
-                        # filters.json + filters.py (looks of uploads: GIMP Curves preset tables, drop shadows)
+                        # filters.json + filters.py (looks of uploads: curves, colour adjust, colourize, gradient map,
+                        # inner glow = baked into the picture; shadow / glow / outline = drop shadows drawn by the renderers)
                         # facecrop.py (anime face → Memorial upload crop; tools/animeface cascade read with numpy)
                         # autoplace.py (Starward / Anomaly: picture placed in any block by its face + facing;
                         # games/<GAME>/framing.json keeps found / user-drawn faces; mode.json upload "auto")

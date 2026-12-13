@@ -20,6 +20,7 @@ MODES = {
     "history": ("Score History", "\ue9d2", "Your scores per boss, run after run"),
     "week": ("This week", "\ue787", "Open rounds, resets and what you've posted"),
     "library": ("Library", "\ue8b9", "Characters, bosses, gear: the pictures of the cards"),
+    "looks": ("Looks", "\ue790", "Colour filters, shadows, glows and outlines of card pictures"),
     "settings": ("Settings", "", "Background, look and folders"),
 }
 MODE_KEYS = list(MODES)

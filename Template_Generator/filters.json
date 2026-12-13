@@ -1,5 +1,5 @@
 {
- "_help": "Looks for pictures put into a card (King, logo). 'curves': GIMP Curves tables (import one with: python -m Template_Generator.filters import-curve \"<GIMP preset name>\"). 'shadow': GIMP Drop Shadow values. A mode.json column names them in 'insert' → 'looks' (choices) and 'shadow'.",
+ "_help": "Looks for pictures put into a card (uploads, King, logo), edited in Honkai Creator's Looks mode. 'presets' = filters: 'curves' (GIMP Curves tables; import one with: python -m Template_Generator.filters import-curve \"<GIMP preset name>\"), 'adjust', 'colorize', 'gradient_map', 'inner_glow' (change the picture's pixels) and 'shadow' (GIMP Drop Shadow values; 'style' shadow / glow / outline). 'looks' = colour filters ('curves', in order) + 'shadows' (in order). A mode.json column names a look ('upload' → 'look') or presets ('insert' → 'look' pills, 'shadow').",
  "presets": {
   "Ombre Score": {
    "kind": "shadow",

@@ -1137,6 +1137,22 @@ class SlotForm:
         y += 34
         return y - y0
 
+    @staticmethod
+    def sf_fields(col) -> list:
+        """The column's fields; an upload column also gets Look (its look of filters.json, another one, or none),
+        shown once it holds a picture."""
+        fields = list(col.get("fields", []))
+        up = col.get("upload")
+        if up:
+            from Template_Generator import filters
+            looks = [n for n, v in filters.load().get("looks", {}).items() if not n.startswith("_") and isinstance(v, dict)]
+            default = up.get("look") or "None"
+            fields.append({"key": f"_upload.{col['id']}.look", "label": "Look",
+                           "options": [""] + [n for n in looks if n != up.get("look")] + (["None"] if up.get("look") else []),
+                           "labels": {"": f"{default} (template)" if default != "None" else "None (template)"},
+                           "when": f"_upload.{col['id']}.pic"})
+        return fields
+
     def _sf_opts(self, d, f):
         if f.get("toggle"):
             return ["On", "Off"]
@@ -1254,7 +1270,7 @@ class SlotForm:
                         g["kind"])), 7, "", gw - 8), 7, fill=DIM, anchor="center")
                     self._hit(gb, lambda g=g: self.sf_open(d, spec, col, g), gk)
             y += max(g.get("height", 64) for g in col["gear"]) + 8
-        for f in col.get("fields", []):
+        for f in self.sf_fields(col):
             if f.get("when") and not get(d.cfg, f["when"]):
                 continue
             if not dry:

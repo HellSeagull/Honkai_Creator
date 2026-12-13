@@ -102,6 +102,9 @@ class Shell(BaseTk):
         if name == "library":
             from creator.librarypage import LibraryPage
             return LibraryPage(self)
+        if name == "looks":
+            from creator.lookspage import LooksPage
+            return LooksPage(self)
         if name == "study":
             from videomaker.studypage import StudyPage
             return StudyPage(self, opts.get("video"), opts.get("preset"), bool(opts.get("back")))
