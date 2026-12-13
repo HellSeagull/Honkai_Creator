@@ -1,9 +1,10 @@
 {
- "_help": "The Card page of this template: one column per slot, filled from the picture library. 'field' + 'slot' = the template's form field (profiles.py) the picture goes to; fields under a column are paths in its settings ('.text' = a text layer). 'replaces': the form sections the columns take the place of. 'upload': the column takes a new picture (file / clipboard, saved in the Library) that is not a layer of the template: the render puts it where the template's own go, with the template's look (filters.json 'looks': curve + shadows). A 'place' column covers its side's block and is cut to it; otherwise 'box' (x, y, w, h) is the frame it is fitted in ('align' 0..1, [0.5, 1] = standing on the bottom), at the top of 'group'. 'quiet': warnings it makes moot. A field's 'when': shown only when that value is set. 'upload' with 'auto': the picture is placed by its face (Template_Generator/autoplace.py: sized and put where the template's own show a face, mirrored to look towards the middle, kept inside the block); faces not found are drawn once by the user and kept in games/<GAME>/framing.json. 'auto' may hold face_h / x / y to change the block's face point.",
+ "_help": "The Card page of this template: one column per slot, filled from the picture library. 'field' + 'slot' = the template's form field (profiles.py) the picture goes to; fields under a column are paths in its settings ('.text' = a text layer). 'replaces': the form sections the columns take the place of. 'upload': the column takes a new picture (file / clipboard, saved in the Library) that is not a layer of the template: the render puts it where the template's own go, with the template's look (filters.json 'looks': curve + shadows). A 'place' column covers its side's block and is cut to it; otherwise 'box' (x, y, w, h) is the frame it is fitted in ('align' 0..1, [0.5, 1] = standing on the bottom), at the top of 'group'. 'quiet': warnings it makes moot. A field's 'when': shown only when that value is set. 'upload' with 'auto': the picture is placed by its face (Template_Generator/autoplace.py: sized and put where the template's own show a face, mirrored to look towards the middle, kept inside the block); faces not found are drawn once by the user and kept in games/<GAME>/framing.json. 'auto' may hold face_h / x / y to change the block's face point. 'card': fields of the whole card, in one row under the columns ('options_from': the pills of a template field; 'toggle': On / Off of one layer of a 'toggles' field; 'lines': a text of several lines typed as 'line 1 / line 2'; 'width': 'rest' = what the row has left).",
  "template": "Template_HSR_Starward",
  "game": "HSR",
  "style": "starward",
  "replaces": [
+  "Mode",
   "Bosses (choose the side of each one to show)",
   "Characters (choose the side of each one to show)",
   "Other layers (tick the ones to show)"
@@ -377,5 +378,23 @@
  "shown_only": [
   "scores"
  ],
- "hue_simple": true
+ "hue_simple": true,
+ "card": [
+  {
+   "key": "mode.",
+   "label": "Game mode",
+   "options_from": "mode"
+  },
+  {
+   "key": "logo",
+   "label": "Template logo",
+   "toggle": "Logo"
+  },
+  {
+   "key": "title..text",
+   "label": "Title",
+   "lines": true,
+   "width": "rest"
+  }
+ ]
 }

@@ -62,7 +62,7 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
   click its type (pre-selected from the library; a type chosen for an entry that had none is remembered there). A Superstring
   character brings its weapon and stigmata (its defaults in the Library, else the matching ones). ‹ › under a picture = another
   picture of the same one (outfit, crop). Then the typed fields under each column (ATK, weather, difficulty, score…);
-  values for the whole card (Superstring's weapon tiles) are in a row under the columns. **Generate** turns yellow when
+  values for the whole card are in a row under the columns (Superstring's weapon tiles; Starward's **Game mode**, **Template logo** On / Off and **Title**, typed as `line 1 / line 2 / line 3`). **Generate** turns yellow when
   nothing required (*) is empty. Entries with no picture in this template are greyed. The columns scroll with the rest of the
   form. **Classic form** goes back to the old form for that template. What the columns hold:
   `Template_Generator\modes\<MODE>\mode.json`.
@@ -79,7 +79,7 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
     `"align"` in the column's `insert`), the template's own logos hidden, with the "Ombre Score" drop shadow (X 4.525, Y 10.498,
     blur 0, black, opacity 0.9). **Shadow** On adds "Ombre Logo" (the column's `shadow_switch`): a big soft black shadow under
     the whole picture (grown 45 px, blur 50, opacity 0.95); Off (default) = without it. Use a transparent PNG: a white
-    background is kept as it is. The **Logo** tick box (Starward: Mode section; Anomaly: next to Version / Week) shows or
+    background is kept as it is. The **Logo** switch (Starward: Template logo, in the row under the columns; Anomaly: next to Version / Week) shows or
     hides it (the column's `"when"`). A logo whose centre is not the middle of its picture (the Star Rail clock) gets
     `"anchor"` [x, y] (0..1 of the picture) and `"rotate"` (degrees, + = anticlockwise) in its `library.json` entry: that
     point goes on the box's centre line, turned straight (XII and VI over the Anomaly triangle's tip).
@@ -162,7 +162,7 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
   long lists open a picker with a search box (type, Enter takes the first), Hue sliders (drag along the colour bar; the value and preview follow, double-click = 0), the side of each
   Starward / Anomaly picture, the "Other layers" sections. Every section is shown open (the form scrolls); a mode's
   `replaces` list (`modes/<MODE>/mode.json`) hides the sections that never change for it (Thumbnail: Frame, Support / DPS
-  banners, Other layers; Memorial, MA Thumbnail, Starward, Anomaly: Other layers / Other text layers, MA Thumbnail's
+  banners, Other layers; Starward: Mode; Memorial, MA Thumbnail, Starward, Anomaly: Other layers / Other text layers, MA Thumbnail's
   Props; they keep their saved values, and **Classic form** still shows them), and its `one_field` list shows a texts section as one line, the
   text of the layer in use (Thumbnail: Rank texts, Score texts, Weather), its `shown_only` list keeps only the texts
   shown on the card, as plain fields (Starward: Scores; Anomaly: Texts), its `value_checks` put a field's layer as a

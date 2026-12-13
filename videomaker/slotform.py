@@ -1115,7 +1115,10 @@ class SlotForm:
             for f in card:
                 lw = p.tw(f["label"], 9) + 10
                 opts = self._sf_opts(d, f)
-                fw = (sum(max(30, p.tw(str(o), 8, "semi") + 14) + 4 for o in opts) if opts else 160)
+                fw = (sum(max(30, p.tw(str(f.get("labels", {}).get(o, o)), 8, "semi") + 14) + 4 for o in opts)
+                      if opts else 160)
+                if f.get("width") == "rest":        # a text taking what the row has left
+                    fw = max(160, x1 - x - lw)
                 if not dry:
                     self._t(p, x, y + 12, f["label"], 9, fill=DIM, anchor="w")
                 self._sf_field(p, x + lw, y, fw, d, f, f"sf:card:{f['key']}", dry)
@@ -1135,6 +1138,8 @@ class SlotForm:
         return y - y0
 
     def _sf_opts(self, d, f):
+        if f.get("toggle"):
+            return ["On", "Off"]
         if f.get("options"):                    # the values, in order (their names on the pills: "labels")
             return list(f["options"])
         if f.get("pills"):
@@ -1146,6 +1151,16 @@ class SlotForm:
         return None
 
     def _sf_field(self, p, x, y, w, d, f, key, dry) -> float:
+        if f.get("toggle"):                     # a "toggles" field's layer (e.g. the template's own logo): On / Off
+            cur = get(d.cfg, f["key"])
+            cur = cur if isinstance(cur, list) else []
+            on = f["toggle"] in cur
+
+            def flip(v, cur=cur):
+                if (v == "On") != on:
+                    put(d.cfg, f["key"], cur + [f["toggle"]] if v == "On" else [n for n in cur if n != f["toggle"]])
+                    self.tg_changed(d)
+            return self._sf_pills(p, x, y, w, ["On", "Off"], "On" if on else "Off", flip, key, dry)
         opts = self._sf_opts(d, f)
         if opts:
             cur = str(get(d.cfg, f["key"]) or f.get("default", ""))      # (not set yet: the default)
@@ -1167,8 +1182,13 @@ class SlotForm:
                           color=hue[1] if hue else None, enabled=hue[0] if hue else True)
             return y + 30
         if not dry:
-            self.tg_entry(f"{d.stem}|sf|{f['key']}", (x, y, x + w, y + 28), str(get(d.cfg, f["key"]) or ""),
-                          lambda t: (put(d.cfg, f["key"], t), self.tg_changed(d)))
+            if f.get("lines"):                  # a text of several lines, typed as "line 1 / line 2"
+                self.tg_entry(f"{d.stem}|sf|{f['key']}", (x, y, x + w, y + 28),
+                              str(get(d.cfg, f["key"]) or "").replace("\n", " / "),
+                              lambda t: (put(d.cfg, f["key"], t.replace(" / ", "\n")), self.tg_changed(d)))
+            else:
+                self.tg_entry(f"{d.stem}|sf|{f['key']}", (x, y, x + w, y + 28), str(get(d.cfg, f["key"]) or ""),
+                              lambda t: (put(d.cfg, f["key"], t), self.tg_changed(d)))
         return y + 28
 
     def _sf_col(self, p, x, y0, w, d, spec, lib, col, dry=False) -> float:
