@@ -1351,11 +1351,18 @@ class TemplatePage(SlotForm):
         self._t(p, x + LW, y + 2, hint, 8, fill=FAINT, width=w - LW, lines=2)
         y += p.text_h(hint, 8, "", w - LW, 2) + 8
         # renderer: Pillow from the template's kit (fast, no GIMP), or GIMP itself
-        self._label(p, x, y, "Renderer")
         rend = s.get("renderer", "auto")
-        y = self._pills(p, x + LW, y + 1, w - LW, [("auto", "Fast (no GIMP)"), ("gimp", "GIMP")], rend,
-                        lambda v: set_setting("renderer", v), "tg-rend") + 4
-        if rend != "gimp":
+        if cs.is_json(d.stem):                      # a template.json template: always Pillow
+            self._label(p, x, y, "Renderer")
+            self._t(p, x + LW, y + 6, "Fast (no GIMP): made without GIMP, from its template.json.", 8, fill=FAINT,
+                    width=w - LW, lines=2)
+            y += ROW + 8
+            rend = "json"
+        else:
+            self._label(p, x, y, "Renderer")
+            y = self._pills(p, x + LW, y + 1, w - LW, [("auto", "Fast (no GIMP)"), ("gimp", "GIMP")], rend,
+                            lambda v: set_setting("renderer", v), "tg-rend") + 4
+        if rend not in ("gimp", "json"):
             busy, ready = cs.kit_busy(d.stem), cs.pillow_ready(d.stem)
             hint = ("Preparing this template for fast renders (GIMP exports its layers, a few minutes)…" if busy
                     else "Ready: cards render in a few seconds, without GIMP." if ready
@@ -1390,8 +1397,9 @@ class TemplatePage(SlotForm):
                  ("Change output folder…", lambda: self.tg_pick_output(d), "folder"),
                  ("Reset to template", lambda: self.tg_reset(d), "refresh"),
                  ("Load preset…", lambda: self.tg_load_preset(d), None),
-                 ("Save preset…", lambda: self.tg_save_preset(d), None),
-                 ("Re-read layers", lambda: self.tg_read_layers(d.stem), None)]
+                 ("Save preset…", lambda: self.tg_save_preset(d), None)]
+        if not cs.is_json(d.stem):
+            pills.append(("Re-read layers", lambda: self.tg_read_layers(d.stem), None))
         cols = 2 if w < 560 else 3
         bw = (w - 8 * (cols - 1)) / cols
         for i, (lab, fn, ic) in enumerate(pills):

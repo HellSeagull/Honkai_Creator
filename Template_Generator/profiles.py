@@ -478,6 +478,14 @@ PROFILES = {
 
 
 def profile_for(stem):
-    """Profile for a template; unknown templates get an automatic one."""
+    """Profile for a template; a template.json one (templates/<stem>/) is made from its file; unknown templates
+    get an automatic one."""
+    if stem not in PROFILES:
+        try:
+            import jsontemplate
+        except ImportError:
+            from Template_Generator import jsontemplate
+        if jsontemplate.is_json(stem):
+            return jsontemplate.profile(stem)
     return PROFILES.get(stem) or {"title": stem, "fields": {}, "sections": [],
                                   "auto": True}

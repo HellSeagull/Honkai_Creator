@@ -30,6 +30,9 @@ rules.json.bak
 Template_Generator/games/*/.thumbs/
 Template_Generator/games/*/library.json.tmp
 
+# Templates made without GIMP (template.json + their pictures): yours hold game art; only the example ships
+Template_Generator/templates/*
+!Template_Generator/templates/Example_Three/
 # Pillow render kits (exported from the .xcf: they hold the templates art)
 Template_Generator/kits/
 Template_Generator/.kit_job.json

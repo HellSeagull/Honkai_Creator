@@ -463,6 +463,17 @@ The library was first filled from the GIMP templates with
 `.venv\Scripts\python -m Template_Generator.library.extract` (what to take from each template: `library\extract.json`).
 Running it again only adds pictures it hasn't seen and keeps your edits.
 
+## 🧩 Templates without GIMP
+
+A template can also be a folder `Template_Generator\templates\<Name>\` with a `template.json` and its pictures: no
+`.xcf`, no code. It shows up as a tab of the Card page after the GIMP templates, with one column per picture slot
+(Library picker, New picture… / Paste picture, Size / Across / Down / Flip / Look pills) and its texts under their
+column or in the row under the columns. **Generate** renders it with Pillow in a few seconds, names it from its
+`output.name` pattern (`{title_text}_{date}`…) and, with `"description": true`, writes the YouTube `.txt` like the
+others. The format is in [docs/template-format.md](docs/template-format.md); `Example_Three` is a sample (three
+characters with name and score, a title, a logo; its pictures are drawn, no game art). Your own template folders
+are kept out of git (they hold game art). The Template Editor mode, to draw them in the app, comes next.
+
 ## 🎨 Looks
 
 The filters given to pictures put into a card (uploads: characters, bosses, the King, logos) and the looks made of

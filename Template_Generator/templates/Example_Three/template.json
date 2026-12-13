@@ -1,0 +1,269 @@
+{
+ "title": "Example: three characters",
+ "game": "HSR",
+ "size": [
+  1920,
+  1080
+ ],
+ "background": "#000000",
+ "output": {
+  "name": "{title_text}_{date}",
+  "format": "png",
+  "numbered": true,
+  "jpg_copy": false
+ },
+ "description": false,
+ "layers": [
+  {
+   "id": "bg",
+   "type": "image",
+   "file": "background.png",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fit": "cover"
+  },
+  {
+   "id": "L",
+   "type": "slot",
+   "label": "Left",
+   "kind": "character",
+   "row": "Characters",
+   "box": [
+    44,
+    154,
+    552,
+    882
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.15
+   ],
+   "look": "HSR character",
+   "name_to": "name_L"
+  },
+  {
+   "id": "M",
+   "type": "slot",
+   "label": "Middle",
+   "kind": "character",
+   "row": "Characters",
+   "box": [
+    684,
+    154,
+    552,
+    882
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.15
+   ],
+   "look": "HSR character",
+   "name_to": "name_M"
+  },
+  {
+   "id": "R",
+   "type": "slot",
+   "label": "Right",
+   "kind": "character",
+   "row": "Characters",
+   "box": [
+    1324,
+    154,
+    552,
+    882
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.15
+   ],
+   "look": "HSR character",
+   "name_to": "name_R"
+  },
+  {
+   "id": "frame",
+   "type": "image",
+   "file": "frame.png",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "fit": "stretch"
+  },
+  {
+   "id": "name_L",
+   "type": "text",
+   "label": "Name",
+   "column": "L",
+   "box": [
+    60,
+    935,
+    520,
+    40
+   ],
+   "text": "",
+   "font": "Bahnschrift SemiBold",
+   "size": 30,
+   "color": "#ffffff",
+   "align": "center",
+   "valign": "middle",
+   "upper": true
+  },
+  {
+   "id": "name_M",
+   "type": "text",
+   "label": "Name",
+   "column": "M",
+   "box": [
+    700,
+    935,
+    520,
+    40
+   ],
+   "text": "",
+   "font": "Bahnschrift SemiBold",
+   "size": 30,
+   "color": "#ffffff",
+   "align": "center",
+   "valign": "middle",
+   "upper": true
+  },
+  {
+   "id": "name_R",
+   "type": "text",
+   "label": "Name",
+   "column": "R",
+   "box": [
+    1340,
+    935,
+    520,
+    40
+   ],
+   "text": "",
+   "font": "Bahnschrift SemiBold",
+   "size": 30,
+   "color": "#ffffff",
+   "align": "center",
+   "valign": "middle",
+   "upper": true
+  },
+  {
+   "id": "score_L",
+   "type": "text",
+   "label": "Score",
+   "column": "L",
+   "box": [
+    60,
+    972,
+    520,
+    46
+   ],
+   "text": "40000",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "center",
+   "valign": "middle",
+   "stroke": {
+    "width": 2,
+    "color": "#1c1838"
+   }
+  },
+  {
+   "id": "score_M",
+   "type": "text",
+   "label": "Score",
+   "column": "M",
+   "box": [
+    700,
+    972,
+    520,
+    46
+   ],
+   "text": "40000",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "center",
+   "valign": "middle",
+   "stroke": {
+    "width": 2,
+    "color": "#1c1838"
+   }
+  },
+  {
+   "id": "score_R",
+   "type": "text",
+   "label": "Score",
+   "column": "R",
+   "box": [
+    1340,
+    972,
+    520,
+    46
+   ],
+   "text": "40000",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "center",
+   "valign": "middle",
+   "stroke": {
+    "width": 2,
+    "color": "#1c1838"
+   }
+  },
+  {
+   "id": "title_text",
+   "type": "text",
+   "label": "Title",
+   "box": [
+    40,
+    14,
+    1500,
+    92
+   ],
+   "text": "PURE FICTION · WEEK 1",
+   "font": "Bahnschrift Bold",
+   "size": 64,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "upper": true,
+   "shadow": {
+    "x": 4,
+    "y": 6,
+    "radius": 0,
+    "grow_radius": 0,
+    "color": "black",
+    "opacity": 0.8
+   }
+  },
+  {
+   "id": "logo",
+   "type": "slot",
+   "label": "Logo",
+   "kind": "logo",
+   "box": [
+    1560,
+    10,
+    340,
+    100
+   ],
+   "fit": "contain",
+   "align": [
+    1.0,
+    0.5
+   ],
+   "clip": false
+  }
+ ]
+}

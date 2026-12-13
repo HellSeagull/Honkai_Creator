@@ -441,6 +441,9 @@ class SlotForm:
         if not col.get("upload"):
             return None
         pics = it.get("pictures", {}).get(spec.get("style", ""), [])
+        if spec.get("any_style"):                             # a template.json slot: any picture of the entry
+            pics = pics or [r for ps in it.get("pictures", {}).values() for r in ps]
+            return pics[0] if pics else None
         if col["upload"].get("auto") is not None:             # placed by its face: any picture, a layer's too,
             if not pics:                                      # of another style too (added as "default"…)
                 pics = [r for ps in it.get("pictures", {}).values() for r in ps]

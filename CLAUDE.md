@@ -77,6 +77,8 @@ Template_Generator/     # GIMP 3 templates (.xcf), profiles.py, template_engine.
                         # games/<GAME>/ (library.json + pictures/<kind>/<style>/), library/ (lib.py, extract.py),
                         # modes/<MODE>/mode.json (Card page slot columns, read by videomaker/slotform.py),
                         # template_gui.py (old GTK program, still works), tools\realesrgan,
+                        # templates/<Name>/template.json + jsontemplate.py: templates without GIMP or profiles.py
+                        # (Pillow; format in docs/template-format.md; listed after the .xcf ones on the Card page)
                         # kit.py (GIMP exports each template once to kits/<stem>/) + pilrender.py / piltext.py
                         # (cards rendered with Pillow from the kit, the GIMP actions ported; GIMP = fallback)
                         # filters.json + filters.py (looks of uploads: curves, colour adjust, colourize, gradient map,

@@ -168,11 +168,22 @@ def templates(folder: str | Path | None = None) -> list[str]:
             return set()
     found = xcfs(g.dir) | xcfs(g.eng.SOURCE_DIR)
     ordered = [s for s in g.profiles.PROFILES if s in found]
-    return ordered + sorted(xcfs(g.dir) - set(ordered), key=str.lower)
+    rest = sorted(xcfs(g.dir) - set(ordered), key=str.lower)
+    from Template_Generator import jsontemplate                 # templates made without GIMP, last
+    return ordered + rest + [s for s in jsontemplate.stems() if s not in found]
+
+
+def is_json(stem: str) -> bool:
+    """A template.json template (Template_Generator/templates/<stem>/): no .xcf, rendered with Pillow."""
+    from Template_Generator import jsontemplate
+    return jsontemplate.is_json(stem)
 
 
 def game_of(stem: str) -> str:
     """"HI3" / "HSR" (from the template's description), "" if unknown."""
+    if is_json(stem):
+        from Template_Generator import jsontemplate
+        return jsontemplate.load(stem).get("game", "")
     return (generator().profiles.profile_for(stem).get("description") or {}).get("game", "")
 
 
@@ -181,6 +192,8 @@ def read_layers(stem: str) -> dict:
     Re-read layers. {"ok", "error"}."""
     g = generator()
     eng = g.eng
+    if is_json(stem):
+        return {"ok": True}                       # nothing to read: its file says it all
     xcf = eng.template_path(stem)
     if not os.path.isfile(xcf):
         return {"ok": False, "error": f"Template not found: {xcf}"}
@@ -203,6 +216,11 @@ def load_draft(stem: str, folder: str | Path | None = None, cfg: dict | None = N
     layers haven't been read (or were read before the template needed more)."""
     g = generator(folder)
     eng, profiles = g.eng, g.profiles
+    if is_json(stem):
+        from Template_Generator import jsontemplate as jt
+        saved = cfg if cfg is not None else g.settings().get("configs", {}).get(stem)
+        model = jt.Model(stem)
+        return Draft(preset, stem, profiles.profile_for(stem), jt.Catalog(stem), model, model.merge(saved), [])
     xcf = eng.template_path(stem)
     if not os.path.isfile(xcf):
         raise FileNotFoundError(f"Template not found: {xcf}")
@@ -457,7 +475,11 @@ _specs: dict = {}
 
 
 def spec_for(stem: str) -> dict | None:
-    """The mode.json whose "template" is stem (None: the template keeps its old form)."""
+    """The mode.json whose "template" is stem (None: the template keeps its old form); a template.json template:
+    the columns made from its file."""
+    if is_json(stem):
+        from Template_Generator import jsontemplate
+        return jsontemplate.spec(stem)
     found = None
     for f in MODES.glob("*/mode.json") if MODES.exists() else ():
         try:
@@ -805,6 +827,8 @@ def upload_actions(d: Draft) -> tuple[list, list]:
 def check(d: Draft) -> tuple[list[str], list, list[str]]:
     """(errors, actions, warnings), like the Template Generator's form."""
     eng = generator().eng
+    if is_json(d.stem):                            # drawn by jsontemplate.render: no actions
+        return d.model.validate(d.cfg), [], []
     for k, v in ((spec_for(d.stem) or {}).get("fixed") or {}).items():   # values the Card page doesn't offer
         d.cfg[k] = v
     to_uploads(d)
@@ -913,6 +937,8 @@ def render(d: Draft, progress=lambda m: None) -> dict:
     if upscaler == "ai" and not eng.ai_available():
         upscaler = "gimp"
     write_values(d)
+    if is_json(d.stem):
+        return _render_json(d, g, out, size)
     if s.get("renderer", "auto") != "gimp" and pillow_ready(d.stem):
         return _render_pillow(d, g, acts, out, size, upscaler, progress)
     if not Path(GIMP_PYTHON).exists():
@@ -955,8 +981,29 @@ def render(d: Draft, progress=lambda m: None) -> dict:
 _kit_jobs: dict = {}
 
 
+def _render_json(d: Draft, g, out: Path, size) -> dict:
+    """A template.json card (Pillow), its .jpg copy and its description, like the others."""
+    from Template_Generator import jsontemplate
+    res = jsontemplate.render(d.stem, d.cfg, str(out), size)
+    if not res.get("ok"):
+        return res
+    remember(d)
+    if d.profile.get("also_jpg") and out.suffix.lower() not in (".jpg", ".jpeg"):
+        from PIL import Image
+        from Template_Generator import pilrender
+        res["jpg"] = pilrender.save_jpg(Image.open(out), str(out.with_suffix(".jpg")))
+    try:
+        res["txt"] = g.yd.write(d.stem, d.profile, d.cfg, res.get("output") or str(out))
+    except Exception:
+        import traceback
+        res["warning"] = "description not written:\n" + traceback.format_exc()
+    return res
+
+
 def pillow_ready(stem: str) -> bool:
     """This template's kit (Template_Generator/kits/<stem>) exists and matches its .xcf."""
+    if is_json(stem):
+        return True
     try:
         from Template_Generator import kit
         return kit.kit_fresh(stem)
