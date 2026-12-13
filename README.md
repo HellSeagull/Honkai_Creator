@@ -472,7 +472,23 @@ column or in the row under the columns. **Generate** renders it with Pillow in a
 `output.name` pattern (`{title_text}_{date}`…) and, with `"description": true`, writes the YouTube `.txt` like the
 others. The format is in [docs/template-format.md](docs/template-format.md); `Example_Three` is a sample (three
 characters with name and score, a title, a logo; its pictures are drawn, no game art). Your own template folders
-are kept out of git (they hold game art). The Template Editor mode, to draw them in the app, comes next.
+are kept out of git (they hold game art). Draw them in the **Template Editor** mode below.
+
+## ✏️ Template Editor
+
+Draws the templates above without GIMP. **Left:** your templates, **+ New template** (size, game, and a start: a
+blank card, a picture, or one of your GIMP templates as it is set on its tab, which becomes the background picture),
+then the template's layers, top first (click to select; up / down, hide, remove). **Middle:** the card as Generate
+makes it, with Library pictures of each slot's kind in the slots (‹ › shows others). **+ Picture slot**, **+ Text** and
+**+ Image…** add layers. Click a box to select it, drag it to move it, drag a corner to resize it: it snaps to the card's
+edges and middle and to the other boxes (hold Alt not to snap); arrows nudge by 1 px, Shift+arrows by 10. **Right:** the
+selected layer's settings (id, label, box, and per type: kind of Library pictures, fit, alignment, look, the text its
+name fills, Card page row; or font, size, colour, alignment, lines, capitals, outline, shadow, the column it is typed
+under), or with **The template itself** selected: title, game, size, background, output name, numbering, format, .jpg
+copy, description, Open folder, Recycle template. Every change is saved to `template.json` at once; **Undo** / Ctrl+Z
+goes back. Renaming a layer also renames it where other layers and the output name use it. Pictures you add are copied
+into the template's folder; a removed template goes to the Recycle Bin.
+
 
 ## 🎨 Looks
 

@@ -2,8 +2,8 @@
 
 A card template that needs neither a GIMP `.xcf` nor Python code in `profiles.py`. It is a folder
 `Template_Generator/templates/<Name>/` holding `template.json` and the pictures it names. Pillow renders it
-(`Template_Generator/jsontemplate.py`); the Card page builds its columns from it. The Template Editor mode (step 3)
-writes these folders; they can also be written by hand.
+(`Template_Generator/jsontemplate.py`); the Card page builds its columns from it. The Template Editor mode
+(`creator/editorpage.py`) writes these folders; they can also be written by hand (the editor watches the file).
 
 ## The file
 
@@ -34,7 +34,7 @@ Boxes are `[x, y, width, height]` in card pixels.
 |---|---|---|
 | `image` | a fixed picture of the template | `file` (in the folder), `box`, `fit` (`cover` / `contain` / `stretch`), `opacity` (0..1), `hidden` |
 | `slot` | a picture chosen on the Card page (Library, file, clipboard) | `label`, `kind` (Library kind: character, boss, splash, king, logo…), `box`, `fit`, `align` [x, y] 0..1, `clip` (default true: cut to the box), `look` (filters.json look, default none), `mask` (a picture in the folder: its alpha cuts the slot), `name_to` (a text layer that gets the picked entry's name), `row`, `required` |
-| `text` | a text typed on the Card page | `label`, `box`, `text` (default), `font` (installed font name) or `font_file` (in the folder), `size` (largest; shrinks to fit), `color`, `align` (`left` / `center` / `right`), `valign` (`top` / `middle` / `bottom`), `lines` (most lines; words wrap), `upper`, `stroke` {width, color}, `shadow` (drop shadow values, as filters.json), `row`, `column` (a slot id: shown under that column), `required` |
+| `text` | a text typed on the Card page | `label`, `box`, `text` (default), `font` (installed font name; a variable font's style too: `Bahnschrift SemiBold`) or `font_file` (in the folder), `size` (largest; shrinks to fit), `color`, `align` (`left` / `center` / `right`), `valign` (`top` / `middle` / `bottom`), `lines` (most lines; words wrap), `upper`, `stroke` {width, color}, `shadow` (drop shadow values, as filters.json), `row`, `column` (a slot id: shown under that column), `required` |
 
 Every layer may have `"hidden": true` (kept in the file, not drawn) and `opacity`.
 

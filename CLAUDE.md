@@ -66,6 +66,7 @@ creator/                # shell.py (window + modes), switcher.py, settings.py, a
                         # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
                         # weekpage.py (This week mode: rounds/resets from calendar.json, posted-this-round from history.json)
                         # lookspage.py (Looks mode: filters.json filters + looks, live preview on a Library picture)
+                        # editorpage.py (Template Editor mode: draws Template_Generator/templates/<Name>/template.json)
 videomaker/             # launcher.py (Recordings: the wizard's shell — loading, navigation, paint dispatch; still re-exports
                         # the look and the model), pages/ (one mixin per step: recordings, card, clips, music, render,
                         # done + PublishDialog; common.py = model, recorder folders, helpers several pages share), engine.py (render),

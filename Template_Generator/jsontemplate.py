@@ -305,6 +305,29 @@ def _shadowed(im: Image.Image, shadows: list) -> tuple[Image.Image, int, int]:
 
 
 ALIGN = {"Left": 0.0, "Top": 0.0, "Center": 0.5, "Middle": 0.5, "Right": 1.0, "Bottom": 1.0}
+PIC_MAX = 3000                       # pictures are kept at most this big: a slot never needs more
+_pics: dict = {}
+
+
+def picture(path) -> Image.Image:
+    """A picture as RGBA, at most PIC_MAX px on its long side; the last few are kept (Library pictures can be
+    4K+ renders that take seconds to open)."""
+    import warnings
+    path = Path(path)
+    st = path.stat()
+    key = (str(path), st.st_mtime, st.st_size)
+    got = _pics.get(key)
+    if got is None:
+        with warnings.catch_warnings():             # they're the user's own pictures
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            with Image.open(path) as src:
+                im = src.convert("RGBA")
+        if max(im.size) > PIC_MAX:
+            im.thumbnail((PIC_MAX, PIC_MAX), Image.LANCZOS)
+        if len(_pics) >= 12:
+            _pics.pop(next(iter(_pics)))
+        got = _pics[key] = im
+    return got.copy()
 
 
 def _draw_slot(card: Image.Image, stem: str, t: dict, l: dict, cfg: dict):
@@ -314,12 +337,7 @@ def _draw_slot(card: Image.Image, stem: str, t: dict, l: dict, cfg: dict):
         return
     chosen = up.get("look") or ""
     look = {} if chosen == "None" else filters.look(chosen or l.get("look", ""))
-    import warnings
-    with warnings.catch_warnings():                 # Library pictures can be very big (4K+ renders): they're ours
-        warnings.simplefilter("ignore", Image.DecompressionBombWarning)
-        with Image.open(path) as src:
-            src.draft("RGBA", (src.width, src.height))
-            im = src.convert("RGBA")
+    im = picture(path)
     if up.get("flip") == "Yes":
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
     x, y, w, h = [round(v) for v in l["box"]]
@@ -351,15 +369,53 @@ def _draw_slot(card: Image.Image, stem: str, t: dict, l: dict, cfg: dict):
     card.alpha_composite(_with_opacity(layer, float(l.get("opacity", 1))))
 
 
-def font_path(stem: str, l: dict) -> str | None:
-    if l.get("font_file") and (folder(stem) / l["font_file"]).is_file():
-        return str(folder(stem) / l["font_file"])
+def find_font(name: str) -> tuple[str | None, str]:
+    """(file, style) of an installed font: "Impact", "Arial Bold"; a variable font's named style too ("Bahnschrift
+    SemiBold" = bahnschrift.ttf, style SemiBold)."""
     from Template_Generator import piltext
-    for name in (l.get("font"), "Bahnschrift", "Segoe UI Bold", "Arial Bold", "DejaVu Sans Bold"):
-        f = piltext.font_file(name) if name else None
+    if not name:
+        return None, ""
+    f = piltext.font_file(name)
+    if f:
+        return f, ""
+    words = name.split()
+    for i in range(len(words) - 1, 0, -1):
+        f = piltext.font_file(" ".join(words[:i]))
         if f:
-            return f
-    return None
+            style = " ".join(words[i:])
+            try:
+                names = [n.decode() if isinstance(n, bytes) else n
+                         for n in ImageFont.truetype(f, 20).get_variation_names()]
+            except (OSError, ValueError):
+                names = []
+            got = next((n for n in names if n.replace(" ", "").lower() == style.replace(" ", "").lower()), None)
+            if got:
+                return f, got
+    return None, ""
+
+
+def font_path(stem: str, l: dict) -> tuple[str | None, str]:
+    """(file, variable style) of a text layer's font; Bahnschrift (or a usual one) when it isn't installed."""
+    if l.get("font_file") and (folder(stem) / l["font_file"]).is_file():
+        return str(folder(stem) / l["font_file"]), ""
+    for name in (l.get("font"), "Bahnschrift Bold", "Bahnschrift", "Segoe UI Bold", "Arial Bold",
+                 "DejaVu Sans Bold"):
+        f, style = find_font(name) if name else (None, "")
+        if f:
+            return f, style
+    return None, ""
+
+
+def _load_font(fp, style: str, size: int):
+    if not fp:
+        return ImageFont.load_default(size)
+    font = ImageFont.truetype(fp, size)
+    if style:
+        try:
+            font.set_variation_by_name(style)
+        except (OSError, ValueError):
+            pass
+    return font
 
 
 def _wrap(text: str, font, width: int) -> list[str]:
@@ -380,12 +436,12 @@ def _wrap(text: str, font, width: int) -> list[str]:
 def layout_text(stem: str, l: dict, text: str):
     """(font, lines, line height) of a text layer: the largest size up to l["size"] that fits its box."""
     x, y, w, h = l["box"]
-    fp = font_path(stem, l)
+    fp, style = font_path(stem, l)
     most = max(1, int(l.get("lines", 1)))
     pad = int((l.get("stroke") or {}).get("width", 0))
     size = int(l.get("size", 48))
     while True:
-        font = ImageFont.truetype(fp, size) if fp else ImageFont.load_default(size)
+        font = _load_font(fp, style, size)
         lines = _wrap(text, font, w - 2 * pad) if most > 1 else [text.replace("\n", " ")]
         asc, desc = font.getmetrics()
         lh = round((asc + desc) * float(l.get("line_height", 1.0)))
