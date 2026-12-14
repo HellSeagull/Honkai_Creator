@@ -14,7 +14,8 @@ User-facing docs are in `README.md` (and each tool's own README). Keep them up t
 3. **Pre-fill, don't make the user type.** Fill values from recordings, templates and last settings. Give automatic
    defaults and allow editing in the app. Use one pre-filled JSON, not many hand-written files.
 4. **Never delete for good.** Clean up moves files to the Recycle Bin. Preset folders, cards, `.vmproj` files and
-   `Output` folders are never removed. Don't clean the Memorial test set (`Videos\BH3` takes, `MEMORIAL\Output`).
+   `Output` folders are never removed. Don't clean the Memorial test set (`Videos\BH3_tests` takes, kept out of the Recorder's
+   folder so Recordings stays clean; `MEMORIAL\Output`).
    Test cleanup only on copies.
 5. **AZERTY keyboard**: match number-row shortcuts by key code (48–57, numpad 96–105), never by keysym, and don't
    give Shift+digit its own meaning.

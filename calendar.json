@@ -14,8 +14,8 @@
   ],
   "reminders": {
     "on": true,
-    "after_minutes": 30,
-    "every_minutes": 60
+    "after_minutes": 30.0,
+    "every_minutes": 60.0
   },
   "games": {
     "HI3": {
@@ -28,11 +28,11 @@
           "preset": "SUPERSTRING",
           "every": "week",
           "ends": [
-            "Wed 18:00",
-            "Sun 18:00"
+            "Wed 22:00",
+            "Sun 22:00"
           ],
           "check": true,
-          "note": "Sunday 18:00 seen by the user (13 Dec); Wednesday 18:00 assumed to match"
+          "note": "Sunday 22:00 seen by the user (13 Dec); Wednesday 22:00 assumed to match"
         },
         {
           "id": "MEMORIAL",
@@ -40,7 +40,7 @@
           "preset": "MEMORIAL",
           "every": "week",
           "ends": [
-            "Sun 22:00"
+            "Mon 04:00"
           ],
           "check": true
         }

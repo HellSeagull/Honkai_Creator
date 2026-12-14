@@ -260,10 +260,11 @@
    ],
    "fit": "contain",
    "align": [
-    1.0,
+    0.5,
     0.5
    ],
-   "clip": false
+   "clip": false,
+   "look": "HSR character"
   }
  ]
 }
