@@ -90,7 +90,7 @@ Template_Generator/     # GIMP 3 templates (.xcf), profiles.py, template_engine.
                         # games/<GAME>/framing.json keeps found / user-drawn faces; mode.json upload "auto")
 musicvideo/             # Music Video mode: audio.py (librosa beats/energy/spectrum), scenes.py (video study + black bars),
                         # lyrics.py (LRCLIB, .lrc, pasted lines lined up), plan.py (beat cuts ↔ scenes), overlay.py
-                        # (visualizer, logo, lyrics), render.py (ffmpeg in/out, frames drawn in Python), page.py; styles.json
+                        # (visualizer, logo, lyrics), asslyrics.py (animated lyric styles: an ASS file burnt in by ffmpeg/libass), render.py (ffmpeg in/out, frames drawn in Python), page.py; styles.json
 BG_Remover/bgremover/   # cut-out mode (rembg / onnxruntime-directml, upscale)
 Card_Maker/cardmaker/   # HSR card mode (HoYoLAB data, Pillow renderer)
 Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip

@@ -6,6 +6,7 @@ logo and the song's lyrics.
   lyrics.py    LRCLIB lookup, .lrc files, pasted lyrics lined up with the vocals
   plan.py      which part of which scene plays on each beat span
   overlay.py   the visualizer, the logo and the lyrics drawn over each frame
+  asslyrics.py the animated lyric styles: each word an ASS event moved by the beats, drawn by ffmpeg (libass)
   render.py    decode the planned spans, draw the overlay, encode with the song
   page.py      the mode's pages (Song, Videos, Lyrics, Plan, Look, Render)
 """

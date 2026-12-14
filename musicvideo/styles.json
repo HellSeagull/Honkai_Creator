@@ -1,5 +1,5 @@
 {
-  "_help": "Defaults of the Music Video look. Sizes and places are fractions of the picture (x of its width, y and sizes of its height), so any resolution works. visualizer.shape: bars, blocks, dots or wave; visualizer.colors: one (color), gradient or level (color to color2), rainbow. visualizer.start / end: seconds the visualizer and logo show (end 0 = the song's end), faded over fade. lyrics.lead / stay: a line shows this long before it is sung and stays this long after. visualizer.place: free (at x, y: dragged on the Look preview), bottom-left or bottom-right. lyrics.place: auto (the bottom cinema bar, else at height y) or free (centred on x, y). cinema: black bands top and bottom so the picture is aspect wide (2.39 = cinema); the lyrics then sit in the bottom band. The app keeps your changes in musicvideo.json; this file is only the starting point.",
+  "_help": "Defaults of the Music Video look. Sizes and places are fractions of the picture (x of its width, y and sizes of its height), so any resolution works. visualizer.shape: bars, blocks, dots or wave; visualizer.colors: one (color), gradient or level (color to color2), rainbow. visualizer.start / end: seconds the visualizer and logo show (end 0 = the song's end), faded over fade. lyrics.lead / stay: a line shows this long before it is sung and stays this long after. visualizer.place: free (at x, y: dragged on the Look preview), bottom-left or bottom-right. lyrics.style: classic (drawn plainly) or an animated style (drawn by ffmpeg's libass, see musicvideo/asslyrics.py): its enter (fade, rise, zoom, sung), pop, bump, glow and shake; lyric_styles are the ready-made ones. logo.pulse: how much the logo grows on each beat, logo.kick: more on each bar's first beat. lyrics.place: auto (the bottom cinema bar, else at height y) or free (centred on x, y). cinema: black bands top and bottom so the picture is aspect wide (2.39 = cinema); the lyrics then sit in the bottom band. The app keeps your changes in musicvideo.json; this file is only the starting point.",
   "video": {"width": 1920, "height": 1080, "fps": 60, "quality": 21},
   "cuts": {"loud_at": 0.68, "quiet_at": 0.38, "loud": 1, "mid": 2, "quiet": 4, "min_len": 0.42, "max_len": 4.5},
   "visualizer": {
@@ -21,7 +21,7 @@
     "backing": 0.45,
     "pulse": 0.07
   },
-  "logo": {"path": "", "size": 0.94, "spin": 0.0},
+  "logo": {"path": "", "size": 0.94, "spin": 0.0, "pulse": 0.12, "kick": 0.08},
   "lyrics": {
     "on": true,
     "font": "impact.ttf",
@@ -32,7 +32,14 @@
     "active": "#ffe14a",
     "outline": 0,
     "lead": 0.15, "stay": 0.2, "fade": 0.15,
-    "max_width": 0.86
+    "max_width": 0.86,
+    "style": "kinetic", "enter": "rise", "pop": 0.18, "bump": 0.05, "glow": 0.35, "shake": 0
+  },
+  "lyric_styles": {
+    "clean":   {"style": "clean",   "enter": "fade", "pop": 0.08, "bump": 0.02, "glow": 0,    "shake": 0},
+    "kinetic": {"style": "kinetic", "enter": "rise", "pop": 0.18, "bump": 0.05, "glow": 0.35, "shake": 0},
+    "neon":    {"style": "neon",    "enter": "fade", "pop": 0.1,  "bump": 0.04, "glow": 1.0,  "shake": 0},
+    "impact":  {"style": "impact",  "enter": "zoom", "pop": 0.25, "bump": 0.08, "glow": 0.25, "shake": 2.0}
   },
   "cinema": {"on": true, "aspect": 2.39},
   "beat": {"flash": 0.18, "punch": 0.022}

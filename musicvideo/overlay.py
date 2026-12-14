@@ -138,6 +138,8 @@ class Overlay:
         lg = style.get("logo", {})
         self.logo = None
         self.logo_spin = float(lg.get("spin", 0.0))
+        self.logo_pulse = float(lg.get("pulse", 0.12))          # grows this much on each beat (loud parts more)
+        self.logo_kick = float(lg.get("kick", 0.08))            # and this much more on the first beat of a bar
         p = lg.get("path") or ""
         if p and Path(p).is_file():
             try:
@@ -189,6 +191,8 @@ class Overlay:
             self.ly_maxh = H * 0.3
         self.ly_maxw = max(50.0, self.ly_x1 - self.ly_x0)
         self.ly_box = None                                  # where the last line was drawn (x, y, w, h)
+        self.ly_ass = False                                 # True: ffmpeg draws them (an animated lyric style)
+        self.ly_space = 1.0                                 # wider gaps when words grow (asslyrics: pop, bump)
         fp = find_font(ly.get("font", "seguisb.ttf"))
         self.font_path = fp
         self._line_cache: dict = {}
@@ -202,6 +206,11 @@ class Overlay:
 
     def pulse(self, t: float) -> float:
         return math.exp(-self.since(self.beats, t) / 0.11) * (0.35 + 0.65 * self.energy_at(t))
+
+    def logo_scale(self, t: float) -> float:
+        """The logo's size at t: a bump on every beat, a harder kick on each bar's first beat."""
+        kick = math.exp(-self.since(self.down, t) / 0.16) * (0.4 + 0.6 * self.energy_at(t))
+        return 1 + self.logo_pulse * self.pulse(t) + self.logo_kick * kick
 
     # ------------------------------------------------------------ the whole frame
     def draw(self, frame: np.ndarray, f: int):
@@ -332,7 +341,7 @@ class Overlay:
         blend(frame, ink, bars * show, self.ox, self.oy)
         if self.logo is not None:
             rgb, a = self.logo
-            d = int(a.shape[0] / 2 * (1 + pul))
+            d = int(a.shape[0] / 2 * self.logo_scale(t))
             if self.logo_spin:
                 M = cv2.getRotationMatrix2D((a.shape[1] / 2, a.shape[0] / 2), -t * self.logo_spin * 360 / 60, 1)
                 rgb = cv2.warpAffine(rgb, M, (a.shape[1], a.shape[0]))
@@ -341,7 +350,7 @@ class Overlay:
             a_s = cv2.resize(a, (d, d), interpolation=cv2.INTER_AREA)
             blend(frame, rgb_s, a_s * show, int(self.cx - d / 2), int(self.cy - d / 2))
         else:
-            d = int(R * 1.6)
+            d = int(self.R * 1.6 * self.logo_scale(t))
             disc = np.zeros((d, d), np.float32)
             cv2.circle(disc, (d // 2, d // 2), d // 2 - 1, 1.0, -1, cv2.LINE_AA)
             blend(frame, tuple(int(c * 0.25) for c in self.color), disc * (0.55 * show),
@@ -361,7 +370,7 @@ class Overlay:
     def layout_line(self, line: Line):
         """The line drawn once: (rgb normal, rgb active, alpha, word boxes [(x0, y0, x1, y1)], words timing).
         Too wide: on two rows, then smaller, so it never leaves the picture."""
-        key = (id(line), line.text, line.t)
+        key = (id(line), line.text, line.t, self.ly_space)
         got = self._line_cache.get(key)
         if got is not None:
             return got
@@ -370,7 +379,7 @@ class Overlay:
         size = self.ly_size
         while True:
             font = self._font(size)
-            space = font.getlength(" ")
+            space = font.getlength(" ") * self.ly_space
             widths = [font.getlength(w) for w in words]
             rows = [[]]
             cur = 0.0
@@ -406,12 +415,17 @@ class Overlay:
             y += lh + gap
         a_txt = np.array(txt).astype(np.float32) / 255
         a_edge = (np.array(cv2.GaussianBlur(np.array(edge), (3, 3), 0)).astype(np.float32) / 255) if o else None
-        got = (a_txt, a_edge, boxes, times, (width, height))
+        got = (a_txt, a_edge, boxes, times, (width, height), size)
         if len(self._line_cache) > 60:
             fonts = {k: v for k, v in self._line_cache.items() if k[0] == "font"}
             self._line_cache = fonts
         self._line_cache[key] = got
         return got
+
+    def line_xy(self, w: int, h: int) -> tuple[int, int]:
+        """Top left of a laid out line of w×h: centred in the lyrics' box, kept in the picture."""
+        x, y = int((self.ly_x0 + self.ly_x1) / 2 - w / 2), int(self.ly_y - h / 2)
+        return max(0, min(self.W - w, x)), max(0, min(self.H - h, y))
 
     def draw_lyrics(self, frame: np.ndarray, t: float):
         lead, stay, fd = self.ly_lead, self.ly_stay, self.ly_fade
@@ -420,11 +434,11 @@ class Overlay:
             return
         fade = min(1.0, (t - (line.t - lead)) / fd, (line.end + stay - t) / fd)
         fade = max(0.0, fade)
-        a_txt, a_edge, boxes, times, (w, h) = self.layout_line(line)
-        x, y = int((self.ly_x0 + self.ly_x1) / 2 - w / 2), int(self.ly_y - h / 2)
-        x = max(0, min(self.W - w, x))
-        y = max(0, min(self.H - h, y))
+        a_txt, a_edge, boxes, times, (w, h), _ = self.layout_line(line)
+        x, y = self.line_xy(w, h)
         self.ly_box = (x, y, w, h)
+        if self.ly_ass:                                     # drawn by ffmpeg (asslyrics.py): only its place here
+            return
         # outline (dark) if any, then the text: the sung part in the active colour
         if a_edge is not None:
             blend(frame, (0, 0, 0), a_edge * (0.85 * fade), x, y)

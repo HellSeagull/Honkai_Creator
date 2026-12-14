@@ -126,6 +126,7 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         self.tap = None                         # Tap along running: {"i", "t0", "ready"}
         self.tap_lines: list[lyrics.Line] = []
         self.look_tab = "visualizer"
+        self.lyrics_view = "text"                      # the Lyrics tab of Look: Text (colours, place) or Motion
         self.lt0, self.lspan = 0.0, 20.0        # Lyrics timeline: its start and length (seconds)
         self.sel_line = -1                      # the line chosen on the timeline
         self.lcursor = None                     # where Play starts when no line is chosen
@@ -1821,6 +1822,10 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         self.pills(p, SX, yy, SX1, "Spin", "logo.spin", [("off", 0), ("2/min", 2), ("6/min", 6), ("20/min", 20)])
         yy += 34
         self.slider(p, SX, yy, SX1 - SX, "Size", "logo.size", 0.5, 1.2, 0.01, "{:.0f} %", 100)
+        yy += 27
+        self.slider(p, SX, yy, SX1 - SX, "Beat bump", "logo.pulse", 0, 0.4, 0.005, "{:.0f} %", 100)
+        yy += 27
+        self.slider(p, SX, yy, SX1 - SX, "Bar kick", "logo.kick", 0, 0.3, 0.005, "{:.0f} %", 100)
         yy += 36
         yy = self.section(p, SX, yy, "SHOWN (with the visualizer)")
         dur = self.song.duration if self.song else 1.0
@@ -1847,8 +1852,15 @@ class MusicVideoPage(CanvasPage, tk.Frame):
                8, fill=FAINT, width=SX1 - SX, lines=3)
 
     def look_lyrics(self, p, SX, SX1, yy, ybot):
-        self.toggle(p, SX, yy, "Show", "lyrics.on")
+        nx = self.toggle(p, SX, yy, "Show", "lyrics.on")
+        for label, key in (("Text", "text"), ("Motion", "motion")):
+            b = (nx, yy, nx + p.tw(label, 8, "semi") + 18, yy + 26)
+            self.pill_button(p, b, label, lambda k=key: self.set_lyrics_view(k), f"lv:{key}",
+                             on=self.lyrics_view == key, size=8)
+            nx = b[2] + 4
         yy += 36
+        if self.lyrics_view == "motion":
+            return self.look_lyric_motion(p, SX, SX1, yy, ybot)
         p.text(SX, yy, "Text", 8, fill=FAINT)
         yy += 16
         self.swatches(p, SX, yy, "lyrics.color")
@@ -1884,6 +1896,52 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         self.button(p, (SX, yy, SX + bw, yy + 26), "Line times…", lambda: self.show_page("lyrics"), "toly", size=8)
         p.text(SX + bw + 8, yy + 13, self.fit("each line: on the Lyrics page", 8, "", SX1 - SX - bw - 8), 8,
                fill=FAINT, anchor="w")
+
+    def set_lyrics_view(self, key):
+        self.lyrics_view = key
+        self.redraw_later()
+
+    def set_lyric_style(self, name):
+        preset = self.defaults.get("lyric_styles", {}).get(name, {})
+        self.put_many({f"lyrics.{k}": v for k, v in {"style": name, **preset}.items()})
+
+    def look_lyric_motion(self, p, SX, SX1, yy, ybot):
+        """The lyrics' animation: a ready-made style (styles.json lyric_styles), then its values."""
+        yy = self.section(p, SX, yy, "STYLE")
+        names = [("Plain", "classic")] + [(n.title(), n) for n in self.defaults.get("lyric_styles", {})]
+        cur = self.get("lyrics.style", "classic")
+        x = SX
+        for text, val in names:
+            b = (x, yy, x + p.tw(text, 8, "semi") + 16, yy + 26)
+            if b[2] > SX1:
+                yy += 30
+                x = SX
+                b = (x, yy, x + p.tw(text, 8, "semi") + 16, yy + 26)
+            self.pill_button(p, b, text, lambda v=val: self.set_lyric_style(v), f"ls:{val}", on=cur == val, size=8)
+            x = b[2] + 4
+        yy += 36
+        if cur == "classic":
+            p.text(SX, yy, "Plain: the lines fade in and out and the sung words change colour, with no motion. "
+                   "The other styles move with the music.", 8, fill=FAINT, width=SX1 - SX, lines=4)
+            return
+        if not render.has_libass():
+            p.text(SX, yy, "⚠ This ffmpeg can't draw subtitles (no libass): the lyrics are drawn plainly. An ffmpeg "
+                   "“full” build (gyan.dev) has it.", 8, fill=GOLD_HEX, width=SX1 - SX, lines=4)
+            yy += 52
+        self.pills(p, SX, yy, SX1, "Enter", "lyrics.enter",
+                   [("Fade", "fade"), ("Rise", "rise"), ("Zoom", "zoom"), ("Sung", "sung")])
+        yy += 34
+        for label, path, lo, hi, st, fmt, sc in (("Word pop", "lyrics.pop", 0, 0.4, 0.01, "{:.0f} %", 100),
+                                                 ("Beat bump", "lyrics.bump", 0, 0.15, 0.005, "{:.0f} %", 100),
+                                                 ("Glow", "lyrics.glow", 0, 1, 0.01, "{:.2f}", 1),
+                                                 ("Shake", "lyrics.shake", 0, 5, 0.1, "{:.1f}°", 1)):
+            self.slider(p, SX, yy, SX1 - SX, label, path, lo, hi, st, fmt, sc)
+            yy += 27
+        yy += 6
+        p.text(SX, yy, "Enter: how a line comes in (Rise and Zoom: word after word; Sung: each word when it is "
+               "sung). Word pop: a word grows as it is sung. Beat bump: on every beat, more in loud parts. Glow: "
+               "behind the sung words, in their colour. Shake: on each bar's first beat, loud parts only.",
+               8, fill=FAINT, width=SX1 - SX, lines=max(1, int((ybot - 10 - yy) // 13)))
 
     def look_video(self, p, SX, SX1, yy, ybot):
         H = int(self.get("video.height", 1080))

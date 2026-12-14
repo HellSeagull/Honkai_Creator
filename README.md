@@ -405,11 +405,17 @@ lyrics are shown with the sung word lit. Steps (left bar):
     colours (**One**; **Gradient**, colour 1 at the bottom to colour 2 at the top; **By level**, quiet bars colour 1 and loud
     ones colour 2; **Rainbow**, turning slowly), size, bar length, number of bars, height (centred only), glow, pulse (on
     beats), shade (a soft dark disc so the bars read on bright scenes), ring. **+** after the swatches picks any colour.
-  - **Logo**: **Choose…** any picture (cropped to a circle, inside the visualizer; without one, a plain disc), spin, size.
+  - **Logo**: **Choose…** any picture (cropped to a circle, inside the visualizer; without one, a plain disc), spin, size,
+    **Beat bump** (how much it grows on each beat, more in loud parts) and **Bar kick** (a harder hit on each bar's first beat).
     **Shown From / Until** (with **Here** = the preview's time) and **Fade**: when the visualizer and logo are on screen.
   - **Lyrics**: text colour, sung-word colour, size, place (**Auto**: the bottom cinema bar, else at **Height**; **Free (drag)**:
     anywhere, with **Across** / **Height**); **When**: shown before it is sung, kept after
     it ends, fade. Each line's own times are on the Lyrics page. Impact, no outline (`lyrics.font` / `lyrics.outline`).
+    **Motion** (next to **Text**) moves the lyrics with the music: a style (**Plain**: no motion; **Clean**, **Kinetic**,
+    **Neon**, **Impact**: `lyric_styles` in styles.json), then **Enter** (Fade; Rise and Zoom, word after word; Sung, each word
+    when it is sung), **Word pop** (a word grows as it is sung), **Beat bump**, **Glow** (behind the sung words, stronger in
+    loud parts) and **Shake** (a jolt on each bar's first beat, loud parts only). These lyrics are written as an ASS subtitle file
+    that ffmpeg draws (libass, in the usual "full" ffmpeg builds); without libass they are drawn plainly.
   - **Video**: 1080p / 1440p / 4K, 30 / 60 fps, quality.
   Double-click a slider to go back to its default.
 - **Render**: the name (pre-filled from the song's title), saved in the render folder (Settings › Folders) under

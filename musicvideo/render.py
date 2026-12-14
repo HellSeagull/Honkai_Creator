@@ -7,13 +7,15 @@ from __future__ import annotations
 
 import os
 import queue
+import shutil
 import subprocess
+import tempfile
 import threading
 from pathlib import Path
 
 import numpy as np
 
-from . import audio
+from . import asslyrics, audio
 from .audio import NO_WINDOW, Song, ffmpeg
 from .lyrics import Line
 from .overlay import Overlay
@@ -52,6 +54,49 @@ def _has_nvenc(codec: str) -> bool:
         except (OSError, subprocess.TimeoutExpired):
             _nvenc[codec] = False
     return _nvenc[codec]
+
+
+_libass: list = []
+
+
+def has_libass() -> bool:
+    """ffmpeg can draw ASS subtitles (the animated lyric styles); else the lyrics are drawn the plain way."""
+    if not _libass:
+        try:
+            r = subprocess.run([ffmpeg(), "-hide_banner", "-filters"], capture_output=True, text=True, timeout=30,
+                               creationflags=NO_WINDOW)
+            _libass.append(any(ln.split()[1:2] == ["ass"] for ln in r.stdout.splitlines()))
+        except (OSError, subprocess.TimeoutExpired, IndexError):
+            _libass.append(False)
+    return _libass[0]
+
+
+def animated_lyrics(style: dict, lines: list[Line]) -> bool:
+    ly = style.get("lyrics", {})
+    return bool(lines) and ly.get("on", True) and ly.get("style", "classic") != "classic" and has_libass()
+
+
+def ass_setup(style: dict, song: Song, lines: list[Line], ov: Overlay, t_lo=0.0, t_hi=1e9):
+    """(work folder, filter) when the lyrics are animated (ffmpeg draws them, run in that folder), else (None, "")."""
+    if not animated_lyrics(style, lines):
+        return None, ""
+    ov.ly_ass = True
+    ly = style.get("lyrics", {})
+    ov.ly_space = round(1 + 1.6 * float(ly.get("pop", 0)) + 2 * float(ly.get("bump", 0)), 3)
+    work = Path(tempfile.mkdtemp(prefix="mv_lyrics_"))
+    return work, asslyrics.write(work, ov, song, lines, style.get("lyrics", {}), t_lo, t_hi)
+
+
+def apply_ass(frame: np.ndarray, t: float, work: Path, flt: str) -> np.ndarray:
+    """One frame with the animated lyrics of song time t drawn by ffmpeg."""
+    H, W = frame.shape[:2]
+    r = subprocess.run([ffmpeg(), "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "1000",
+                        "-i", "-", "-vf", f"setpts=PTS+{t:.4f}/TB,{flt}", "-frames:v", "1", "-pix_fmt", "rgb24",
+                        "-f", "rawvideo", "-"], input=frame.tobytes(), capture_output=True, cwd=str(work),
+                       creationflags=NO_WINDOW, timeout=60)
+    if r.returncode != 0 or len(r.stdout) != W * H * 3:
+        raise RuntimeError("ffmpeg could not draw the lyrics: " + r.stderr.decode("utf-8", "replace")[-300:])
+    return np.frombuffer(r.stdout, np.uint8).reshape(H, W, 3).copy()
 
 
 CROPS: dict[str, list[float]] = {}     # video (normcase) -> the picture inside its black bars (from the studies)
@@ -131,7 +176,14 @@ def still(style: dict, song: Song, pieces: list[Piece], lines: list[Line], t: fl
     ov = overlay or make_overlay(style, song, lines, W, H, fps)
     p = next((q for q in pieces if q.t0 <= t < q.t1), pieces[-1] if pieces else None)
     frame = read_piece(p.video, p.src + (t - p.t0), 1, W, H, fps)[0] if p else np.zeros((H, W, 3), np.uint8)
+    ov.ly_ass, ov.ly_space = False, 1.0
+    work, flt = ass_setup(style, song, lines, ov, t - 0.5, t + 0.5)
     ov.draw(frame, int(round(t * fps)))
+    if work:
+        try:
+            frame = apply_ass(frame, t, work, flt)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
     return Image.fromarray(frame), ov
 
 
@@ -147,6 +199,8 @@ def render(style: dict, song: Song, pieces: list[Piece], lines: list[Line], out:
     if progress:
         progress(0.0, "Measuring the spectrum…")
     ov = make_overlay(style, song, lines, W, H, fps)
+    work, flt = ass_setup(style, song, lines, ov, t_from, t_to)
+    vf = ["-vf", f"setpts=PTS+{t_from:.4f}/TB,{flt},setpts=PTS-STARTPTS"] if work else []
     nums = frame_numbers(pieces, fps)
     f_from, f_to = round(t_from * fps), round(t_to * fps)
     jobs = []                                      # (piece, first frame to read, count, where it lands)
@@ -162,10 +216,11 @@ def render(style: dict, song: Song, pieces: list[Piece], lines: list[Line], out:
     venc = (["-c:v", "libx264", "-preset", "veryfast", "-crf", "23"] if preview
             else encoder_args(int(vs.get("quality", 21))))
     cmd = [ffmpeg(), "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", f"{fps}",
-           "-i", "-", "-ss", f"{t_from:.4f}", "-t", f"{(t_to - t_from):.4f}", "-i", str(song.path),
-           "-map", "0:v", "-map", "1:a", *venc, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k",
-           "-movflags", "+faststart", "-shortest", str(tmp)]
-    enc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW)
+           "-i", "-", "-ss", f"{t_from:.4f}", "-t", f"{(t_to - t_from):.4f}", "-i", str(Path(song.path).resolve()),
+           "-map", "0:v", "-map", "1:a", *vf, *venc, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "320k",
+           "-movflags", "+faststart", "-shortest", str(tmp.resolve())]
+    enc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=NO_WINDOW,
+                           cwd=str(work) if work else None)
     err: list[bytes] = []
     threading.Thread(target=lambda: err.append(enc.stderr.read()), daemon=True).start()
     # the next pieces' ffmpeg are started ahead: they seek while the current piece is drawn
@@ -211,6 +266,9 @@ def render(style: dict, song: Song, pieces: list[Piece], lines: list[Line], out:
             raise
         msg = b"".join(err).decode("utf-8", "replace").strip()
         raise RuntimeError(f"The encoder stopped: {msg[-400:] or e}") from e
+    finally:
+        if work:
+            shutil.rmtree(work, ignore_errors=True)
     tmp.replace(out)
     if progress:
         progress(1.0, "Done")
