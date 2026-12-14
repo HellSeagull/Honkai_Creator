@@ -118,7 +118,7 @@ class WeekPage(CanvasPage, tk.Frame):
 
     def on_wheel(self, e):
         if self.sheet is not None:
-            return self.sheet.wheel(e.delta)
+            return self.sheet.wheel(e.delta, e.x / self.k, e.y / self.k)
         self.scroll = max(0, self.scroll + (-1 if e.delta > 0 else 1))
         self.redraw_later()
 
@@ -166,12 +166,12 @@ class WeekPage(CanvasPage, tk.Frame):
             groups.append(sh.Rows(f"{key}: contents", rows, [
                 sh.Field("label", "Content", "text", 180), sh.Field("preset", "Preset", "choice", 120, opts),
                 sh.Field("every", "Every", "choice", 76, ("week", "days")),
-                sh.Field("_ends", "Ends (week)", "text", 150), sh.Field("start", "Round start (days)", "text", 112),
-                sh.Field("days", "Days", "num", 44), sh.Field("at", "At", "text", 52),
-                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 250)],
+                sh.Field("_ends", "Ends (week)", "weektimes", 170), sh.Field("start", "Round start (days)", "date", 136),
+                sh.Field("days", "Days", "num", 44), sh.Field("at", "At", "clock", 116),
+                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 190)],
                 new={"label": "New content", "preset": "", "every": "week", "_ends": "Sun 22:00", "check": True},
-                note="Week: the weekdays + times it ends, e.g. Wed 22:00, Sun 22:00.  Days: the date a round started "
-                     "(2026-12-01), its length and start time.  Check on = a guessed time."))
+                note="Week: click Ends to pick the weekdays + times it ends.  Days: the date a round started (click it), "
+                     "its length and start time.  Check on = a guessed time."))
 
         def save_cal():
             try:
@@ -229,6 +229,8 @@ class WeekPage(CanvasPage, tk.Frame):
     def close_sheet(self, saved=False):
         if self.sheet is None:
             return
+        if not saved and self.sheet.popup:               # Escape closes an open picker first
+            return self.sheet.close_popup()
         self.sheet = None
         if saved:
             self.message = "Calendar saved."

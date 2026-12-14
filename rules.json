@@ -172,6 +172,7 @@
       "description": { "title": "[MA EX] {1} {2} | {3} {4} | {5} {6} | Honkai Impact 3rd {version} Week {week}", "intro": "Intro+card", "each_content": true, "content": "{pair}", "outro": "Outro",
                        "tags_game": "HI3",
                        "tags": "Honkai Impact 3rd, Honkai Impact, Honkai, Exalted, Hi3rd, Honkai Impact 3, Hi3, 崩坏3, Houkai3rd, Houkai, 崩壊3, 崩壊3rd, 崩坏3rd, Memorial Arena" },
+      "short": { "per_fight": true, "seconds": 45, "title": "[MA EX] {boss} {score} | Honkai Impact 3rd {version} Week {week}" },
       "settings": {},
       "card_image": "",
       "rules": [
@@ -207,6 +208,7 @@
                        "game": "HSR", "team_size": 4, "intro": "Intro+card", "each_content": true, "content": "{pair}", "characters": "Characters", "outro": "Outro",
                        "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Honkai Impact 3rd, Hi3rd, Hi3, Starward, HSR {version}",
                        "mode_tags": { "Pure Fiction": "Pure Fiction, PF", "Memory of Chaos": "Memory of Chaos, MoC", "Apocalyptic Shadow": "Apocalyptic Shadow, AS" } },
+      "short": { "per_fight": true, "seconds": 45, "title": { "Memory of Chaos": "MoC 12 {boss} | {cycles} Cycles | Starward {version} Week {week} | Honkai Star Rail", "*": "{1} {boss} | {score} pts | Starward {version} Week {week} | Honkai Star Rail" } },
       "settings": {},
       "card_image": "",
       "rules": [
@@ -240,6 +242,7 @@
                        "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Chrysos Heir, Amphoreus, Flame Chaser, Honkai Impact 3rd, Hi3rd, Hi3, Anomaly Arbitration, AA, Platinum, {cycle}, HSR {version}, {king}, Yabuli, Graphia, Banacademic, Voracity",
                        "knights": ["Yabuli", "Graphia", "Banacademic"],
                        "_tags_note": "knights = this rotation's Knights in fight order (the King comes last, from the Template Generator); the Recordings window orders the fights by it. Voracity is an enemy state, only a tag. Update both when the rotation changes (the Knights aren't in the card's .txt)" },
+      "short": { "per_fight": true, "seconds": 45, "title": "Anomaly Arbitration : {boss} | {cycles} Cycles | Honkai Star Rail v{version}" },
       "settings": {},
       "card_image": "",
       "rules": [

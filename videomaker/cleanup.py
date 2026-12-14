@@ -53,9 +53,15 @@ def move_final(video: str | Path, dest_dir: str | Path) -> list[Path]:
         side = video.with_suffix(ext)
         if side.exists():
             moved.append(Path(shutil.move(str(side), str(target.with_suffix(ext)))))
-    short = video.with_name(f"{video.stem}_short.mp4")    # its Short (videomaker/shorts.py), same name + _short
-    if short.exists():
-        to = target.with_name(f"{target.stem}_short.mp4")
+    # its Shorts (videomaker/shorts.py): same name + _short, or one per fight + _short_<n>
+    head = f"{video.stem}_short_"                         # no glob: titles may hold [ ]
+    tails = ["_short"] + [p.stem[len(video.stem):] for p in video.parent.iterdir()
+                          if p.suffix.lower() == ".mp4" and p.stem.startswith(head) and p.stem[len(head):].isdigit()]
+    for tail in tails:
+        short = video.with_name(f"{video.stem}{tail}.mp4")
+        if not short.exists():
+            continue
+        to = target.with_name(f"{target.stem}{tail}.mp4")
         moved.append(Path(shutil.move(str(short), str(to))))
         for ext in (".txt", ".youtube.json"):
             if short.with_suffix(ext).exists():

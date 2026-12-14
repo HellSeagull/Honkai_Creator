@@ -190,7 +190,8 @@ def _save_state(st: dict, now: dt.datetime):
 
 
 def pending(now: dt.datetime | None = None) -> list[dict]:
-    """The open rounds whose reminder time has come (start + remind_after) and that are not confirmed:
+    """The open rounds whose reminder time has come (start + remind_after) today, and that are not confirmed (from
+    the next day on, a round is no longer reminded):
     [{key, game, label, end, due}], due = True when it should be said now (never said, or an hour ago)."""
     now = now or dt.datetime.now().astimezone()
     conf = settings()
@@ -213,8 +214,9 @@ def pending(now: dt.datetime | None = None) -> list[dict]:
                 continue
             after = c.get("remind_after")
             after = conf["after_minutes"] if after in (None, "") else float(after)
-            if now < r["start"] + dt.timedelta(minutes=after):
-                continue
+            at = r["start"] + dt.timedelta(minutes=after)
+            if now < at or now.date() != at.astimezone(now.tzinfo).date():
+                continue                                   # only on the day the round comes out (local time)
             k = _key(gid, c, r)
             s = st.get(k, {})
             if s.get("ok") or (c.get("preset") and posted(runs, c["preset"], r, now)):

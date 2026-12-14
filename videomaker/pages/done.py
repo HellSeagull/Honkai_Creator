@@ -90,7 +90,8 @@ class DonePage:
         rendered = bool(video) and Path(video).exists()
         # left: the finished video
         vx0, vy0 = px0 + 26, py0 + 24
-        vw = min((px1 - px0) * 0.5, (py1 - py0 - 110) * 16 / 9)
+        fight_shorts = rendered and shorts.per_fight(self.short_cfg())     # a row of Shorts under Publish
+        vw = min((px1 - px0) * 0.5, (py1 - py0 - (160 if fight_shorts else 110)) * 16 / 9)
         vh = vw * 9 / 16
         if rendered:
             pic = self.picture(self.final_thumb(video))
@@ -117,7 +118,8 @@ class DonePage:
             # Publish on YouTube
             py = vy0 + vh + 72
             done = youtube.published(video)
-            up_short = self.uploading_of(shorts.short_path(video))
+            outs = [shorts.short_path(video)] + [shorts.short_path(video, n) for n in range(1, 10)]
+            up_short = any(self.uploading_of(o) for o in outs)
             if done:
                 label = f"On YouTube ({done.get('privacy', '')}) · open in Studio"
                 fn = lambda u=done.get("studio") or done.get("url"): os.startfile(u)
@@ -134,8 +136,11 @@ class DonePage:
                 p.text(vx0 + 38, py + 19, label, 10, "semi", anchor="w")
                 self.hits.append((box, fn, "yt"))
                 self.draw_short(p, box[2] + 12, py, vx0 + vw, video, pp, cols)
+            by = py
+            if fight_shorts and (label or up_short):
+                by = self.draw_fight_shorts(p, vx0, py + 48, vw, video, pp, cols) - 38
             if up_short:                                    # the Short's upload: its bar under the buttons
-                self.draw_upload(p, vx0, py + 52, vw, "Uploading the Short")
+                self.draw_upload(p, vx0, by + 52, vw, "Uploading the Short")
         else:
             p.glass((vx0, vy0, vx0 + vw, vy0 + vh), 14, tint=(0, 0, 0, 60))
             lines = (("No project yet", "Recordings → Make project, render it in Video Maker, then come back here.")
@@ -362,27 +367,54 @@ class DonePage:
         threading.Thread(target=work, daemon=True).start()
 
     # ------------------------------------------------------------ Short (videomaker/shorts.py)
-    def short_source(self, cols) -> tuple[str, str, str]:
-        """(take, boss, score text) of the fight the Short shows: the best score, else the last fight."""
+    def short_cfg(self) -> dict:
+        return self.book.presets.get(self.preset(), {}).get("short", {}) or {}
+
+    def short_fights(self, cols) -> list[dict]:
+        """The run's fights in video order: {take, boss, score, cycles, what (the score as the Short shows it)}."""
         recs = {r.path: r for r in self.recs.values()}
         fights = []
         for c in cols:
             for s in c:
                 i = recs[s.chosen].ident if s.chosen in recs else None
                 if s.kind == "fight" and i:
-                    fights.append({"take": s.chosen, "boss": i.boss or i.boss_read or s.title, "score": i.score,
-                                   "cycles": i.cycles})
-        f = shorts.best_fight(fights)
-        if not f:
-            return "", "", ""
-        if f.get("cycles") is not None:
-            what = f"{f['cycles']} cycle{'s' if f['cycles'] != 1 else ''}"
-        else:
-            what = f"{f['score']:,}".replace(",", " ") if isinstance(f.get("score"), int) else ""
-        return f["take"], f["boss"], what
+                    f = {"take": s.chosen, "boss": i.boss or i.boss_read or s.title, "score": i.score,
+                         "cycles": i.cycles}
+                    if f["cycles"] is not None:
+                        f["what"] = f"{f['cycles']} cycle{'s' if f['cycles'] != 1 else ''}"
+                    else:
+                        f["what"] = f"{f['score']:,}".replace(",", " ") if isinstance(f["score"], int) else ""
+                    fights.append(f)
+        return fights
+
+    def short_source(self, cols) -> tuple[str, str, str]:
+        """(take, boss, score text) of the fight the Short shows: the best score, else the last fight."""
+        f = shorts.best_fight(self.short_fights(cols))
+        return (f["take"], f["boss"], f["what"]) if f else ("", "", "")
+
+    def short_values(self, project: str, f: dict, n: int) -> tuple[list[str], dict]:
+        """(card name parts, values) for fight n's Short title: the description's values ({version} {week}…)
+        and the fight's {boss} {score} {cycles} {n} {pair}."""
+        from .. import description
+        cfg, dv = self.book.description(self.preset())
+        values = {**dv, **{k: v for k, v in description.title_values(cfg, "", "").items() if v}}
+        parts = []
+        try:
+            proj = Project.load(project)
+            parts = description.card_parts(proj.card[0]) if proj.card else []
+        except Exception:
+            pass
+        score = f["cycles"] if f.get("cycles") is not None else f.get("score")
+        values.update({"boss": f["boss"], "n": n, "score": "" if score is None else str(score),
+                       "cycles": "" if f.get("cycles") is None else str(f["cycles"]),
+                       "pair": " ".join(parts[2 * n - 2:2 * n]) if len(parts) >= 2 * n else ""})
+        return parts, values
 
     def draw_short(self, p, x, y, x1, video: str, project: str, cols):
-        """Make a Short / Short ✓ · open + Publish Short, right of the Publish button (when there is room)."""
+        """Make a Short / Short ✓ · open + Publish Short, right of the Publish button (when there is room).
+        One Short per fight ("per_fight"): their own row, under it (draw_fight_shorts)."""
+        if shorts.per_fight(self.short_cfg()):
+            return
         out = shorts.short_path(video)
         busy = getattr(self, "shorting", "") or ("Uploading the Short…" if self.uploading_of(out) else "")
         if busy:
@@ -429,6 +461,92 @@ class DonePage:
                 msg = f"Short ready: {out.name} (Publish Short uploads it; YouTube files it under Shorts)."
             except Exception as e:
                 msg = f"⚠ Short failed: {e}"
+            self.calls.put(lambda: (setattr(self, "shorting", ""), setattr(self, "message", msg), self.redraw()))
+        threading.Thread(target=work, daemon=True).start()
+
+    def draw_fight_shorts(self, p, x0, y, w, video: str, project: str, cols) -> float:
+        """One Short per fight: a row with Make Shorts (the missing ones), then per fight its name (opens it)
+        and a round Publish / On YouTube button. Returns the row's bottom."""
+        fights = self.short_fights(cols)
+        if not fights:
+            return y
+        outs = [shorts.short_path(video, n) for n in range(1, len(fights) + 1)]
+        busy = getattr(self, "shorting", "") or next(
+            (f"Uploading Short {n}…" for n, o in enumerate(outs, 1) if self.uploading_of(o)), "")
+        x, x1 = x0, x0 + w
+        missing = [n for n, o in enumerate(outs, 1) if not o.exists()]
+        label = busy or (("Make the Shorts" if len(missing) == len(outs) else f"Make {len(missing)} more")
+                         if missing else "")
+        if label:
+            bw = (32 if busy else 56) + p.tw(label, 10, "semi")
+            box = (x, y, x + bw, y + 38)
+            p.glass(box, 19, tint=(255, 255, 255, 50 if self.hover_key == "shorts" and not busy else 26))
+            if not busy:
+                p.icon(x + 20, y + 19, "add", 10)
+            p.text(x + (16 if busy else 38), y + 19, label, 10, "semi", anchor="w")
+            if not busy:
+                self.hits.append((box, lambda: self.make_shorts(video, project, cols), "shorts"))
+            x += bw + 10
+        made = [(n, o, f) for n, (o, f) in enumerate(zip(outs, fights), 1) if o.exists()]
+        if made:
+            share = (x1 - x - 10 * (len(made) - 1)) / len(made)
+            for n, o, f in made:
+                if share < 90:
+                    break
+                done = youtube.published(o)
+                nb = (x, y, x + share - 44, y + 38)
+                p.glass(nb, 19, tint=(255, 255, 255, 50 if self.hover_key == f"sh{n}" else 26))
+                p.icon(x + 20, y + 19, "play", 10)
+                p.text(x + 36, y + 19, self.fit(f"{n}. {f['boss']}", 10, "semi", share - 44 - 50), 10, "semi",
+                       anchor="w")
+                self.hits.append((nb, lambda o=o: os.startfile(o), f"sh{n}"))
+                cx, key = x + share - 19, f"shyt{n}"
+                p.circle(cx, y + 19, 19, (255, 255, 255, 50) if done else
+                         (255, 60, 60, 120 if self.hover_key == key else 80))
+                p.icon(cx + (0 if done else 1), y + 19, "check" if done else "play", 9)
+                fn = ((lambda u=done.get("studio") or done.get("url"): os.startfile(u)) if done
+                      else (lambda o=o: self.open_publish(str(o), project)))
+                self.hits.append(((cx - 19, y, cx + 19, y + 38), fn, key))
+                x += share + 10
+        return y + 38
+
+    def make_shorts(self, video: str, project: str, cols):
+        """The missing per-fight Shorts, one after the other (each from the end of its own fight)."""
+        cfg = self.short_cfg()
+        fights = self.short_fights(cols)
+        todo = []
+        for n, f in enumerate(fights, 1):
+            out = shorts.short_path(video, n)
+            if out.exists():
+                continue
+            if not f["take"] or not Path(f["take"]).exists():
+                self.message = f"⚠ Fight {n}'s take is gone (cleaned up?): no Short for {f['boss']}."
+                continue
+            parts, values = self.short_values(project, f, n)
+            todo.append((n, f, out, shorts.fight_title(cfg, parts, values)))
+        if not todo:
+            return self.redraw()
+        seconds = cfg.get("seconds", shorts.DEFAULT_SECONDS)
+        self.shorting = "Shorts… 0 %"
+        self.message = f"Making {len(todo)} Short{'s' * (len(todo) > 1)} of {seconds:g} s, one per fight…"
+        self.redraw()
+
+        def work():
+            made, errs = 0, []
+            for k, (n, f, out, title) in enumerate(todo):
+                def progress(frac, k=k):
+                    pc = (k + frac) / len(todo) * 100
+                    self.calls.put(lambda: (setattr(self, "shorting", f"Short {k + 1}/{len(todo)}… {pc:.0f} %"),
+                                            self.redraw_later()))
+                try:
+                    shorts.make_short(f["take"], out, title.replace(" #Shorts", ""), f["boss"], f["what"],
+                                      seconds, progress)
+                    shorts.write_txt(video, out, title)
+                    made += 1
+                except Exception as e:
+                    errs.append(f"{f['boss']}: {e}")
+            msg = (f"{made} Short{'s' * (made != 1)} ready, one per fight (each has its own Publish button)."
+                   + (f"  ⚠ {'; '.join(errs)}" if errs else ""))
             self.calls.put(lambda: (setattr(self, "shorting", ""), setattr(self, "message", msg), self.redraw()))
         threading.Thread(target=work, daemon=True).start()
 
@@ -503,9 +621,14 @@ class PublishDialog(tk.Toplevel):
                 self.vis.set("private")
                 self.vis.pack(anchor="w", pady=(int(4 * k), 0))
             else:
-                self.when = tk.Entry(col, bg=self.FIELD, fg=WHITE, insertbackground=WHITE, relief="flat", font=f,
-                                     highlightthickness=1, highlightbackground=self.LINE, highlightcolor=YELLOW_HEX)
-                self.when.pack(fill="x", pady=(int(4 * k), 0), ipady=int(3 * k))
+                from creator.datepick import DateTimePicker
+                picks = self.time_picks()
+                first = next((v for _, v in picks if v), "")
+                from datetime import datetime
+                self.when = DateTimePicker(col, self.BG, self.FIELD, self.LINE, WHITE, YELLOW_HEX, YELLOW_INK, f,
+                                           datetime.strptime(first, "%Y-%m-%d %H:%M") if first else datetime.now(),
+                                           empty_label="Now (no schedule)")
+                self.when.pack(anchor="w", pady=(int(4 * k), 0))
                 picks = tk.Frame(col, bg=self.BG)
                 picks.pack(fill="x", pady=(int(4 * k), 0))
                 for text, value in self.time_picks():
@@ -620,7 +743,10 @@ class PublishDialog(tk.Toplevel):
                 self.app.cfg.data["publish_hour"] = local.strftime("%H:%M")     # the next picks use this hour
                 self.app.cfg.save()
             except ValueError:
-                self.note.configure(text="⚠ Time: write it like 2026-12-12 18:00", fg="#ff9f9f")
+                self.note.configure(text="⚠ Pick a date and a time", fg="#ff9f9f")
+                return
+            if local <= datetime.now().astimezone():
+                self.note.configure(text="⚠ That time has passed: pick a later one, or Now", fg="#ff9f9f")
                 return
         title = self.pl.get()
         p.playlist = next((i for i, t in self.lists if t == title), "")

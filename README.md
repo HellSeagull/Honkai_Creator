@@ -241,13 +241,18 @@ project wrote, or the newest `.vmproj` of the preset that uses them) and its ren
   and its score below. 45 s by default (`"short": {"seconds": 30}` in a preset of `rules.json` to change it, 59 at most). Written as
   `<video>_short.mp4` with a `.txt` (the description, `#Shorts` added to the title); **Publish Short** uploads it like the video, and it
   moves with the video at clean up.
+- **One Short per fight** (Memorial Arena, Starward, Anomaly: `"short": {"per_fight": true, "title": "…"}` in the preset): a row under
+  Publish with **Make the Shorts**, then each fight's Short (click its name to watch it) and its own round Publish button. Each is
+  `<video>_short_<n>.mp4`, titled from the preset's `"title"` (`{boss}` `{score}` `{cycles}` `{n}` `{pair}`, the card name's `{1}`
+  `{2}`…, `{version}` `{week}`; a ` | ` part whose value is missing is left out; `#Shorts` added), and described like the video
+  without its timecodes.
 - SUPERSTRING: **Label the fight in Study first** opens the Phase Study page on the chosen take, to add it to the phase library
   before the take goes to the Recycle Bin. The ← button in its side bar comes back here; if you saved the phases, the description is
   rewritten with them.
 
 ### ▶ Publish on YouTube (Done step)
 **Publish on YouTube** under the finished video opens a window filled from its `.txt`: title (line 1), description, tags (the TAGS
-section), the card as thumbnail (**Change…** for another picture), visibility, an optional time to go public (type it, or one click: **Now**, **Today / Tomorrow / Saturday** at the hour you
+section), the card as thumbnail (**Change…** for another picture), visibility, an optional time to go public (pick the day in a month grid and the time with ‹ ›, or one click: **Now**, **Today / Tomorrow / Saturday** at the hour you
 used last time, 18:00 at first), and the playlist (remembered
 per preset). **Upload** asks once more, then uploads in the background: a bar under the video shows the percentage, MB sent, speed and time
 left, and **Cancel** stops it within a few seconds, closes the upload on YouTube's side and deletes the unfinished video YouTube already
@@ -375,7 +380,8 @@ lyrics are shown with the sung word lit. Steps (left bar):
   file). Its tempo, beats, bars and loud parts are found by themselves (about 10 s, then cached).
 - **Videos**: **Add videos…** / **Add a folder…**: recordings, compilations, trailers. Each video is studied once (cached): its scenes,
   how lively each moment is, sharpness, colour, and black bars baked into the picture (they are cut off). Dark and flat stretches
-  (loading, fades) are never used.
+  (loading, fades) are never used. The ✕ on a row or **Remove all** takes videos off the list (the files stay where they are);
+  the plan is made again once you stop clicking. Scroll the list with the wheel.
 - **Lyrics**: looked up on [lrclib.net](https://lrclib.net) by the song's title and length, and saved as a `.lrc` next to the song
   (read from there next time). Not found: paste the lyrics in the box (one line per sung line) and press **Tap along**: the song
   plays and you press **Space** as each line starts (**Esc** stops and keeps the lines tapped so far). **Guess times** spreads the
@@ -426,12 +432,12 @@ resets, the end date in your local time, and whether a video of it is done for t
 `calendar.json` at the root: per game a server time zone (`utc_offset`) and contents that end on weekdays + times
 (`"every": "week"`, `"ends": ["Wed 22:00", "Sun 22:00"]`) or turn every N days from a known round start
 (`"every": "days"`, `"start"`, `"days"`, `"at"`). The shipped times are guesses, tagged **check the time** until you untick
-**Check**. Edit everything with **Edit calendar** (a round with no start date has a link to it); the page follows the file and
+**Check**. Edit everything with **Edit calendar** (a round with no start date has a link to it): nothing to type for the days and times (a weekday + time picker for when a round ends, a month grid for a round start, ‹ › for the hour); the page follows the file and
 counts down once a minute.
 
 **New-round reminders**: when a round has been open for 30 minutes (Superstring resetting at 18:00 → 18:30), or as soon as the
 PC wakes up after that, the Recorder's tray shows a Windows notification and Honkai Creator opens its **New round** panel over
-the app (each round and until when it's open; **Got it** or Enter, **Remind me in 60 min** or Esc). Without an answer it comes back every hour. **Got it** in either place (the tray menu's
+the app (each round and until when it's open; **Got it** or Enter, **Remind me in 60 min** or Esc). Without an answer it comes back every hour, but only on the day the round comes out: from midnight on it stops. **Got it** in either place (the tray menu's
 **✓ Got it: new round of …**, or Got it in Honkai Creator) stops it for that round; a video of the round finished on the Done step
 counts as got it. Never while the Recorder is recording (it would be in the video): it waits for the end. Set it in **Edit
 calendar → Reminders of a new round** (on/off, minutes after the start, minutes between reminders); a content's `"remind_after"`

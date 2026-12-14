@@ -6,6 +6,10 @@
 The clip is the last `seconds` of the take (rules.json preset "short": {"seconds": 45}; 45 by default, at most 59
 so YouTube files it as a Short). Written next to the video as <video>_short.mp4 with <video>_short.txt: the video's
 description with "#Shorts" added to the title, so Publish on YouTube works on it like on the video.
+
+With "per_fight": true (Memorial Arena, Starward, Anomaly) every fight gets its own Short, <video>_short_<n>.mp4,
+titled from the block's "title" ({boss} {score} {n} {pair}, the card name's {1} {2}…, {version} {week}…) and
+described without timecodes.
 """
 from __future__ import annotations
 
@@ -28,9 +32,29 @@ class Cancelled(Exception):
     pass
 
 
-def short_path(video: str | Path) -> Path:
+def short_path(video: str | Path, n: int = 0) -> Path:
+    """<video>_short.mp4, or with one Short per fight (n = 1, 2, 3…) <video>_short_<n>.mp4."""
     v = Path(video)
-    return v.with_name(f"{v.stem}_short.mp4")
+    return v.with_name(f"{v.stem}_short{f'_{n}' if n else ''}.mp4")
+
+
+def per_fight(cfg: dict) -> bool:
+    """The preset's "short" block says one Short per fight (Memorial Arena, Starward, Anomaly)."""
+    return bool((cfg or {}).get("per_fight"))
+
+
+TITLE_MAX = 100                     # YouTube's limit
+
+
+def fight_title(cfg: dict, parts: list[str], values: dict) -> str:
+    """A per-fight Short's title from the preset's "short" "title" (a text, or one per card mode like the
+    video's title). A " | " part whose placeholder has no value is left out; " #Shorts" ends it."""
+    from .description import TOKEN, fill, title_template
+    t = title_template({"title": cfg.get("title") or "{boss} {score}"}, parts)
+    keep = [s.strip() for s in (fill(seg, parts, values) for seg in t.split("|"))]
+    keep = [s for s in keep if s and not TOKEN.search(s)]
+    title = " | ".join(keep) or str(values.get("boss") or "Short")
+    return (title[:TITLE_MAX - 8].rstrip() + " #Shorts").strip()
 
 
 def best_fight(fights: list[dict]) -> dict | None:
@@ -159,15 +183,25 @@ def make_short(take: str, out: str | Path, title: str, boss: str = "", score: st
     return out
 
 
-def write_txt(video: str | Path, short: str | Path) -> Path:
-    """<short>.txt: the video's description, "#Shorts" added to its title (line 1)."""
+def write_txt(video: str | Path, short: str | Path, title: str = "") -> Path:
+    """<short>.txt: the video's description, "#Shorts" added to its title (line 1).
+    With a title (one Short per fight): that title instead, and no timecodes (the chapters block and any
+    "1:23 - ..." line are left out: a Short is one fight)."""
+    from .description import CHAPTER
     src = Path(video).with_suffix(".txt")
     dst = Path(short).with_suffix(".txt")
     try:
         lines = src.read_text(encoding="utf-8").splitlines()
     except OSError:
         lines = [Path(video).stem]
-    if lines and "#shorts" not in lines[0].lower():
+    if title:
+        lines = [title] + [l for l in lines[1:] if not CHAPTER.match(l.strip())]
+        out = []                                    # no double blank lines where the chapters were
+        for l in lines:
+            if l.strip() or (out and out[-1].strip()):
+                out.append(l)
+        lines = out
+    elif lines and "#shorts" not in lines[0].lower():
         lines[0] = (lines[0].rstrip()[:90] + " #Shorts").strip()
-    dst.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    dst.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     return dst

@@ -646,7 +646,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
 
     def on_wheel(self, e):
         if self.sheet is not None:
-            return self.sheet.wheel(e.delta)
+            return self.sheet.wheel(e.delta, e.x / self.k, e.y / self.k)
         if self.page == "card" and self.tg_wheel(e):
             return
         if self.pk and self.page == "music":

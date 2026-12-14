@@ -344,6 +344,8 @@ class ProjectPage:
     def close_sheet(self, saved=False):
         if self.sheet is None:
             return
+        if not saved and self.sheet.popup:               # Escape closes an open picker first
+            return self.sheet.close_popup()
         self.sheet = None
         self.message = "Rules saved: the page uses them now." if saved else self.message
         self.redraw()

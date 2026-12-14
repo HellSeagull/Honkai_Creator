@@ -2,7 +2,9 @@
 
 What it shows is described, not drawn by hand, so any page can open one:
 
-  Field(key, label, kind, width, options=(), hint="")    kind: text | num | time | bool | choice
+  Field(key, label, kind, width, options=(), hint="")    kind: text | num | time | bool | choice, or picked
+                                               without typing: date ("2026-12-14", a month grid), clock ("04:00",
+                                               ‹ › steppers) and weektimes ("Wed 18:00, Sun 18:00": weekdays + times)
   Form(title, data, fields)                    one record (dotted keys reach inside: "duck.ratio")
   Rows(title, rows, fields, new, sub=None)     a list of records: ▲ ▼ to reorder, ✕ to remove, + Add
   Sub(key, fields, new, label)                 a list inside each row (e.g. the uses of a music track)
@@ -11,15 +13,19 @@ What it shows is described, not drawn by hand, so any page can open one:
                                                is shown in the sheet)
 
 The host page (a CanvasPage) calls sheet.draw(page, p, w, h) last in its layout, sends the mouse wheel to
-sheet.wheel(d) and Escape to page.close_sheet().
+sheet.wheel(d, x, y) and Escape to page.close_sheet() (which closes an open picker first: sheet.popup).
 """
 from __future__ import annotations
 
+import calendar
 import copy
+import datetime as dt
 import tkinter as tk
 from dataclasses import dataclass, field
 
 from PIL import Image
+
+from creator import datepick as DP
 
 WHITE, DIM, FAINT, GOLD_HEX = "#ffffff", "#cfc8f2", "#8f88b8", "#f6d77a"
 RED = "#ff9f9f"
@@ -114,6 +120,7 @@ class Sheet:
         self.error = ""
         self.entries: dict = {}
         self.max_scroll = 0.0
+        self.popup: dict | None = None        # an open picker: {kind, data, key, box, ym}
 
     @staticmethod
     def _data(g):
@@ -131,6 +138,7 @@ class Sheet:
         page.widgets.clear()
         page.drags.clear()
         page.hits.append(((0, 0, w, h), lambda: None, None))           # the page underneath is not clickable
+        self.wheels = []                      # (box, fn(±1)): the wheel over a stepper / month steps it
         x0, y0, x1, y1 = 150, 60, w - 60, h - 40
         p.glass((x0, y0, x1, y1), 22, tint=(24, 18, 60, 215))
         p.text(x0 + 28, y0 + 20, self.title, 18, "semi")
@@ -171,6 +179,8 @@ class Sheet:
             from creator.canvaspage import ScrollDrag
             ScrollDrag((x1 - 12, top, x1 - 8, bottom), (ty, ty + th), self.max_scroll,
                        lambda v: setattr(self, "scroll", v)).add(page)
+        if self.popup:
+            self._popup(w, h)
 
     def vis(self, y0, y1) -> bool:
         return y0 >= self.band[0] - 1 and y1 <= self.band[1] + 1
@@ -280,7 +290,216 @@ class Sheet:
                     self._set(data, f.key, opts[(i + d) % len(opts)])
                 page.hits.append(((bx - 11, box[1], bx + 11, box[3]), cycle, f"sh|{key}|{d}"))
             return
+        if f.kind == "clock":
+            self._clock(key, data, f.key, box)
+            return
+        if f.kind in ("date", "weektimes"):
+            text = shown(value, "text")
+            if f.kind == "date" and text:
+                try:
+                    text = DP.nice_date(dt.date.fromisoformat(text))
+                except ValueError:
+                    pass
+            on = self.popup and self.popup["data"] is data and self.popup["key"] == f.key
+            p.glass(box, 8, tint=(255, 255, 255, 40 if on else 22))
+            p.outline(box, 8, (246, 215, 122, 255) if on else (75, 67, 133, 255), 1)
+            p.text(box[0] + 8, cy, page.fit(text or "pick…", 10, "", f.width - 26), 10, fill=WHITE if text else FAINT,
+                   anchor="w")
+            p.icon(box[2] - 11, cy, "down", 7, DIM)
+            page.hits.append((box, lambda: self._open(f.kind, data, f.key, box), f"sh|{key}"))
+            return
         self._entry(key, box, shown(value, f.kind), lambda t: put(data, f.key, parse(t, f.kind)))
+
+    # ------------------------------------------------------------ pickers (no typing)
+    def _stepper(self, box, text, fn, key, size=10):
+        """‹ text ›: fn(-1) / fn(+1); the wheel over it steps too."""
+        p, page = self.p, self.page
+        cy = (box[1] + box[3]) / 2
+        p.glass(box, 8, tint=(255, 255, 255, 22))
+        p.text((box[0] + box[2]) / 2, cy, text, size, "semi", anchor="center")
+        for d, ic, bx in ((-1, "left", box[0] + 9), (1, "right", box[2] - 9)):
+            p.icon(bx, cy, ic, 6, DIM)
+            page.hits.append(((bx - 9, box[1], bx + 9, box[3]), lambda d=d: fn(d), f"{key}|{d}"))
+        self.wheels.append((box, fn))
+
+    def _clock(self, key, data, fkey, box):
+        """HH:MM as two steppers (hours ±1, minutes to the next 5). Empty: "--" until one is clicked."""
+        v = shown(get(data, fkey), "text")
+        try:
+            h, m = (int(x) for x in v.split(":")) if v else (None, None)
+        except ValueError:
+            h, m = None, None
+        mid = (box[0] + box[2]) / 2
+
+        def step(dh, dm):
+            hh, mm = (h, m) if h is not None else (0, 0)
+            if h is not None:
+                hh, mm = (hh + dh) % 24, DP.step_minute(mm, dm) if dm else mm
+            self._set(data, fkey, f"{hh:02d}:{mm:02d}")
+        self._stepper((box[0], box[1], mid - 5, box[3]), "--" if h is None else f"{h:02d}",
+                      lambda d: step(d, 0), f"sh|{key}|h")
+        self.p.text(mid, (box[1] + box[3]) / 2, ":", 10, "semi", anchor="center")
+        self._stepper((mid + 5, box[1], box[2], box[3]), "--" if m is None else f"{m:02d}",
+                      lambda d: step(0, d), f"sh|{key}|m")
+
+    def _open(self, kind, data, key, box):
+        if self.popup and self.popup["data"] is data and self.popup["key"] == key:
+            return self._close()
+        ym = (dt.date.today().year, dt.date.today().month)
+        if kind == "date":
+            try:
+                d = dt.date.fromisoformat(str(get(data, key) or "").strip())
+                ym = (d.year, d.month)
+            except ValueError:
+                pass
+        self.page.cv.focus_set()
+        self.popup = {"kind": kind, "data": data, "key": key, "box": box, "ym": ym}
+        self.page.redraw_later()
+
+    def close_popup(self):
+        self._close()
+
+    def _close(self):
+        self.popup = None
+        self.page.redraw_later()
+
+    def _popup(self, w, h):
+        """The open picker, drawn over the sheet next to its field; a click outside closes it."""
+        p, page, pp = self.p, self.page, self.popup
+        page.hits.append(((0, 0, w, h), self._close, None))
+        bx0, by0, bx1, by1 = pp["box"]
+        if pp["kind"] == "date":
+            pw, ph = 7 * 36 + 24, 52 + 26 + 6 * 34 + 14
+        else:
+            n = len(self._ends(pp))
+            pw, ph = 7 * 40 + 12 + 2 * 66 + 30 + 40, 20 + (n + 1) * 40 + 52
+        x0 = max(160, min(bx0, w - 70 - pw))
+        y0 = by1 + 6 if by1 + 6 + ph < h - 20 else max(20, by0 - 6 - ph)
+        panel = (x0, y0, x0 + pw, y0 + ph)
+        # Tk fields under the picker would cover it: they are hidden while it is open
+        page.widgets[:] = [(wd, b) for wd, b in page.widgets
+                           if b[2] < panel[0] or b[0] > panel[2] or b[3] < panel[1] or b[1] > panel[3]]
+        # so are the texts and icons drawn under it (Tk draws them over the picture, so over the panel too)
+        K = p.K
+        px0, py0, px1, py1 = K(panel[0]) - 4, K(panel[1]) - 4, K(panel[2]) + 4, K(panel[3]) + 4
+        def covered(t) -> bool:
+            x, y, s, font, _fill, anchor, width = t[:7]
+            size = font[1]
+            tw = K(width) if width else K(p.tw(str(s).split("\n")[0], size, "semi"))
+            th = K(size * 1.8) * max(1, str(s).count("\n") + 1)
+            a = str(anchor)
+            tx0 = x - tw if a in ("e", "ne", "se") else x - tw / 2 if a in ("center", "n", "s") else x
+            ty0 = y - th / 2 if a in ("w", "e", "center") else y - th if a in ("s", "sw", "se") else y
+            return tx0 < px1 and px0 < tx0 + tw and ty0 < py1 and py0 < ty0 + th
+        p.texts[:] = [t for t in p.texts if not covered(t)]
+        p.icons[:] = [t for t in p.icons if not (px0 <= t[0] <= px1 and py0 <= t[1] <= py1)]
+        p.glass(panel, 14, tint=(20, 15, 50, 245))
+        p.outline(panel, 14, (255, 255, 255, 60), 1)
+        page.hits.append((panel, lambda: None, None))
+        (self._month if pp["kind"] == "date" else self._weektimes)(pp, panel)
+
+    def _month(self, pp, panel):
+        p, page = self.p, self.page
+        x0, y0, x1, _ = panel
+        y, m = pp["ym"]
+
+        def nav(d):
+            pp["ym"] = DP.add_months(*pp["ym"], d)
+            page.redraw_later()
+        p.text((x0 + x1) / 2, y0 + 24, f"{calendar.month_name[m]} {y}", 11, "semi", anchor="center")
+        for d, ic, bx in ((-1, "left", x0 + 22), (1, "right", x1 - 22)):
+            p.icon(bx, y0 + 24, ic, 8, WHITE)
+            page.hits.append(((bx - 16, y0 + 8, bx + 16, y0 + 40), lambda d=d: nav(d), f"sh-pop-nav|{d}"))
+        self.wheels.append((panel, lambda d: nav(-d)))
+        gx, gy = x0 + 12, y0 + 52
+        for i, n in enumerate(DP.WEEKDAY_NAMES):
+            p.text(gx + i * 36 + 18, gy + 8, n[:2], 8, "semi", fill=GOLD_HEX if i >= 5 else FAINT, anchor="center")
+        gy += 26
+        try:
+            chosen = dt.date.fromisoformat(str(get(pp["data"], pp["key"]) or "").strip())
+        except ValueError:
+            chosen = None
+        today = dt.date.today()
+        for r, week in enumerate(DP.month_rows(y, m)):
+            for i, day in enumerate(week):
+                if not day:
+                    continue
+                d = dt.date(y, m, day)
+                cx, cy = gx + i * 36 + 18, gy + r * 34 + 15
+                if d == chosen:
+                    p.circle(cx, cy, 30, YELLOW + (255,))
+                elif d == today:
+                    p.outline((cx - 15, cy - 15, cx + 15, cy + 15), 15, YELLOW + (200,), 1)
+                p.text(cx, cy, str(day), 10, "semi" if d == chosen else "", fill="#1c1a12" if d == chosen else WHITE,
+                       anchor="center")
+
+                def pick(d=d):
+                    self._set(pp["data"], pp["key"], d.isoformat())
+                    self._close()
+                page.hits.append(((cx - 17, cy - 16, cx + 17, cy + 16), pick, f"sh-pop-day|{d}"))
+
+    @staticmethod
+    def _ends(pp) -> list[list[int]]:
+        """The field's "Wed 18:00, Sun 18:00" as [[weekday, hour, minute]] (what can't be read is dropped)."""
+        out = []
+        for e in str(get(pp["data"], pp["key"]) or "").split(","):
+            day, _, hm = e.strip().partition(" ")
+            try:
+                wd = [n.lower() for n in DP.WEEKDAY_NAMES].index(day[:3].lower())
+                hh, _, mm = (hm or "0:00").partition(":")
+                out.append([wd, int(hh) % 24, int(mm or 0) % 60])
+            except ValueError:
+                continue
+        return out
+
+    def _weektimes(self, pp, panel):
+        """One line per time it ends: the 7 weekdays (one lit), hour ‹ › : minute ‹ ›, ✕; then + Add, Done."""
+        p, page = self.p, self.page
+        x0, y0, x1, y1 = panel
+        ends = self._ends(pp)
+
+        def store():
+            put(pp["data"], pp["key"], ", ".join(f"{DP.WEEKDAY_NAMES[d]} {h:02d}:{m:02d}" for d, h, m in ends))
+            page.redraw_later()
+        p.text(x0 + 14, y0 + 12, "THE ROUND ENDS ON", 8, "semi", fill=GOLD_HEX)
+        y = y0 + 32
+        for i, e in enumerate(ends):
+            x = x0 + 12
+            for wd, name in enumerate(DP.WEEKDAY_NAMES):
+                b = (x, y, x + 36, y + 30)
+                if wd == e[0]:
+                    p.pill(b, YELLOW + (255,))
+                else:
+                    p.glass(b, 15, tint=(255, 255, 255, 18))
+                p.text((b[0] + b[2]) / 2, y + 15, name, 9, "semi", fill="#1c1a12" if wd == e[0] else DIM,
+                       anchor="center")
+                page.hits.append((b, lambda e=e, wd=wd: (e.__setitem__(0, wd), store()), f"sh-pop-wd|{i}|{wd}"))
+                x += 40
+            x += 8
+
+            def sh(d, e=e):
+                e[1] = (e[1] + d) % 24
+                store()
+
+            def sm(d, e=e):
+                e[2] = DP.step_minute(e[2], d)
+                store()
+            self._stepper((x, y, x + 62, y + 30), f"{e[1]:02d}", sh, f"sh-pop-h|{i}")
+            p.text(x + 66, y + 15, ":", 10, "semi", anchor="center")
+            self._stepper((x + 70, y, x + 132, y + 30), f"{e[2]:02d}", sm, f"sh-pop-m|{i}")
+            if len(ends) > 1:
+                self._x(x + 152, y + 15, lambda i=i: (ends.pop(i), store()), f"sh-pop-del|{i}")
+            y += 40
+        self._button((x0 + 12, y, x0 + 12 + p.tw("+  Add a time", 9, "semi") + 28, y + 28), "+  Add a time",
+                     lambda: (ends.append(list(ends[-1]) if ends else [6, 22, 0]), store()), "sh-pop-add", size=9)
+        dw = 36 + p.tw("Done", 10, "semi")
+        db = (x1 - 12 - dw, y1 - 42, x1 - 12, y1 - 12)
+        p.pill(db, YELLOW + (255,))
+        p.text((db[0] + db[2]) / 2, (db[1] + db[3]) / 2, "Done", 10, "semi", fill="#1c1a12", anchor="center")
+        page.hits.append((db, self._close, "sh-pop-done"))
+        if not ends:
+            ends.append([6, 22, 0])
+            store()
 
     def _entry(self, key, box, value, apply):
         page = self.page
@@ -345,7 +564,15 @@ class Sheet:
         self.scroll = self.max_scroll + 200
         self.page.redraw_later()
 
-    def wheel(self, d):
+    def wheel(self, d, x=None, y=None):
+        """The wheel: steps the picker / stepper under (x, y) (page units) if there is one, else scrolls
+        (and closes an open picker, which would be left behind its field)."""
+        if x is not None:
+            for (x0, y0, x1, y1), fn in reversed(getattr(self, "wheels", [])):
+                if x0 <= x <= x1 and y0 <= y <= y1:
+                    return fn(1 if d > 0 else -1)
+        if self.popup:
+            self.popup = None
         self.scroll = max(0.0, min(self.max_scroll, self.scroll - d / 120 * 60))
         self.page.redraw_later()
 

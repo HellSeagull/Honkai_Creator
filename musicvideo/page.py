@@ -112,6 +112,8 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         self._lyric_job = None
         self.song_search = ""
         self.song_scroll = 0
+        self.vid_scroll = 0                     # Videos: the first row shown
+        self._remove_job = None                 # Videos: save + plan again once removals stop
         self.song_files: list[str] = []
         self.still_img: Image.Image | None = None
         self.still_t = None
@@ -312,9 +314,31 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         self.redraw_later()
 
     def remove_video(self, v):
-        self.state["videos"] = [x for x in self.state["videos"] if x != v]
-        self.studies.pop(v, None)
-        self.study_prog.pop(v, None)
+        self.remove_videos([v])
+
+    def remove_all_videos(self):
+        n = len(self.state["videos"])
+        self.remove_videos(list(self.state["videos"]))
+        if n:
+            self.message = f"{n} video{'s' * (n > 1)} taken off the list (the files are kept)."
+
+    def remove_videos(self, gone):
+        """Take videos off the list (never the files). The list changes at once; saving and planning again wait
+        until the clicks stop, so several removals in a row stay quick."""
+        gone = set(gone)
+        self.state["videos"] = [x for x in self.state["videos"] if x not in gone]
+        for v in gone:
+            self.studies.pop(v, None)
+            self.study_prog.pop(v, None)
+            self.study_err.pop(v, None)
+        self.vid_scroll = min(self.vid_scroll, max(0, len(self.state["videos"]) - 1))
+        if self._remove_job:
+            self.after_cancel(self._remove_job)
+        self._remove_job = self.after(600, self.removed)
+        self.redraw_later()
+
+    def removed(self):
+        self._remove_job = None
         self.save()
         self.replan()
 
@@ -1048,6 +1072,8 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         step = -1 if e.delta > 0 else 1
         if self.page == "song":
             self.song_scroll = max(0, min(getattr(self, "max_scroll", 0), self.song_scroll + step * 3))
+        elif self.page == "videos":
+            self.vid_scroll = max(0, min(getattr(self, "max_vid_scroll", 0), self.vid_scroll + step))
         elif self.page == "lyrics" and self.song:
             if e.state & 0x4:                                   # Ctrl + wheel: zoom
                 mid = self.lt0 + self.lspan / 2
@@ -1272,16 +1298,30 @@ class MusicVideoPage(CanvasPage, tk.Frame):
         b1, b2 = self.bw(p, "Add videos…", icon=True), self.bw(p, "Add a folder…")
         self.button(p, (X1 - b1, y, X1, y + 30), "Add videos…", self.add_videos, "addv", main=True, icon="add")
         self.button(p, (X1 - b1 - 8 - b2, y, X1 - b1 - 8, y + 30), "Add a folder…", self.add_folder, "addf")
-        y += 48
         vids = self.state["videos"]
+        if vids:
+            b3 = self.bw(p, "Remove all")
+            bx = X1 - b1 - 8 - b2 - 8
+            self.button(p, (bx - b3, y, bx, y + 30), "Remove all", self.remove_all_videos, "rmall")
+        y += 48
         if not vids:
             p.text(X, y, "Add the videos to cut from: recordings, compilations, trailers… Each one is studied once "
                          "(its scenes, how lively each moment is, black bars) and the best moments are put on the "
                          "beats.", 10, fill=DIM, width=X1 - X, lines=4)
         TH = 54
+        fit = max(1, int((py1 - 12 - y + 10) // (TH + 10)))
+        if len(vids) > fit:                                  # leave a row for the "above / more" hints
+            fit = max(1, int((py1 - 12 - y - 8) // (TH + 10)))
+        self.max_vid_scroll = max(0, len(vids) - fit)
+        self.vid_scroll = min(self.vid_scroll, self.max_vid_scroll)
+        first = self.vid_scroll
+        if first:
+            p.text(X1, y - 12, f"{first} above (wheel)", 9, fill=FAINT, anchor="e")
         for i, v in enumerate(vids):
-            if y + TH > py1 - 12:
-                p.text(X, y, f"+ {len(vids) - i} more", 9, fill=FAINT)
+            if i < first:
+                continue
+            if i >= first + fit:
+                p.text(X, y, f"+ {len(vids) - i} more (wheel)", 9, fill=FAINT)
                 break
             st = self.studies.get(v)
             col = VIDEO_COLORS[i % len(VIDEO_COLORS)]
