@@ -2,7 +2,7 @@
 
 What it shows is described, not drawn by hand, so any page can open one:
 
-  Field(key, label, kind, width, options=(), hint="")    kind: text | num | time | bool | choice, or picked
+  Field(key, label, kind, width, options=(), hint="", when=None)    kind: text | num | time | bool | choice, or picked
                                                without typing: date ("2026-12-14", a month grid), clock ("04:00",
                                                ‹ › steppers) and weektimes ("Wed 18:00, Sun 18:00": weekdays + times)
   Form(title, data, fields)                    one record (dotted keys reach inside: "duck.ratio")
@@ -42,6 +42,7 @@ class Field:
     width: float = 90
     options: tuple = ()
     hint: str = ""
+    when: object = None            # Rows only: when(row) False = the cell doesn't apply to this row (a faint dash)
 
 
 @dataclass
@@ -207,7 +208,7 @@ class Sheet:
         hx = x0 + 56
         if self.vis(y, y + 18):
             for f in g.fields:
-                p.text(hx + 2, y, f.label, 8, "semi", fill=FAINT)
+                p.text(hx + 2, y, self.page.fit(f.label, 8, "semi", f.width), 8, "semi", fill=FAINT)
                 hx += f.width + 8
         y += 20
         for ri, row in enumerate(g.rows):
@@ -229,7 +230,10 @@ class Sheet:
                                            lambda d=d: self._move(g.rows, ri, d), f"sh-mv|{gi}|{ri}|{d}"))
             x = x0 + 56
             for f in g.fields:
-                self._cell(f"{gi}|{ri}|{f.key}", row, f, x, y)
+                if f.when is None or f.when(row):
+                    self._cell(f"{gi}|{ri}|{f.key}", row, f, x, y)
+                else:
+                    p.text(x + f.width / 2, y + ROW_H / 2, "–", 10, fill="#4d4775", anchor="center")
                 x += f.width + 8
             self._x(x1 - 18, y + ROW_H / 2, lambda: self._remove(g.rows, ri), f"sh-del|{gi}|{ri}")
         y += ROW_H + 6
@@ -583,6 +587,12 @@ class Sheet:
             self.save_fn()
         except (ValueError, OSError) as e:
             self.error = str(e)
+            self.page.redraw_later()
+            return
+        except Exception as e:                 # never a silent Save (pythonw has no console)
+            import traceback
+            traceback.print_exc()
+            self.error = f"Not saved: {type(e).__name__}: {e}"
             self.page.redraw_later()
             return
         self.page.close_sheet(saved=True)

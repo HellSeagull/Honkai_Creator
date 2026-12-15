@@ -97,7 +97,10 @@
     "   A colour can be given: { \"name\": \"Phase 1\", \"color\": \"#4fa3ff\" }. Renaming a phase does not rename",
     "   it in videos already saved to the library (study/library/<PRESET>)."
   ],
-  "description_vars": { "version": "9.1", "week": "6" },
+  "description_vars": {
+    "version": "9.1",
+    "week": "6"
+  },
   "descriptions_json": "Template_Generator/descriptions.json",
   "tag_names": {
     "HI3": {
@@ -140,23 +143,81 @@
   },
   "presets": {
     "SUPERSTRING": {
-      "description": { "title": "[EU] Nirvana {1} - {2} - {3:cap} {4} Pts | Honkai Impact 3rd {version}", "intro": "Intro", "each_content": false, "content": "content", "phases": true, "outro": "Outro",
-                       "tags_game": "HI3",
-                       "tags": "Honkai Impact 3rd, Honkai Impact, Honkai, Herrscher, Abyss, Nirvana, Exalted, Hi3rd, Superstring Dimension, Honkai Impact 3, Hi3, 崩坏3, Houkai3rd, Houkai, 崩壊3, 崩壊3rd, 崩坏3rd, {2}" },
-      "phases": ["Phase 1", "Transition", "Phase 2", "Phase 3", "Mobs"],
+      "description": {
+        "title": "[EU] Nirvana {1} - {2} - {3:cap} {4} Pts | Honkai Impact 3rd {version}",
+        "intro": "Intro",
+        "each_content": false,
+        "content": "content",
+        "phases": true,
+        "lone_phase": "{2}",
+        "outro": "Outro",
+        "tags_game": "HI3",
+        "tags": "Honkai Impact 3rd, Honkai Impact, Honkai, Herrscher, Abyss, Nirvana, Exalted, Hi3rd, Superstring Dimension, Honkai Impact 3, Hi3, 崩坏3, Houkai3rd, Houkai, 崩壊3, 崩壊3rd, 崩坏3rd, {2}"
+      },
+      "phases": [
+        "Phase 1",
+        "Transition",
+        "Phase 2",
+        "Phase 3",
+        "Mobs"
+      ],
       "settings": {},
       "card_image": "",
       "rules": [
-        { "name": "SUPERSTRING intro: 4s, muted (theme plays over it)", "section": "intro", "match": "*", "duration": 4, "mute": true },
-        { "name": "SUPERSTRING card: 4s", "section": "card", "match": "*", "duration": 4 },
-        { "name": "SUPERSTRING content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -1 },
-        { "name": "SUPERSTRING outro: 31s, muted (theme plays over it)", "section": "outro", "match": "*", "duration": 31, "mute": true },
-        { "name": "SUPERSTRING Intro_Outro music: intro + card, then outro", "section": "music", "match": "Intro_Outro*", "volume": 0.5,
+        {
+          "name": "SUPERSTRING intro: 4s, muted (theme plays over it)",
+          "section": "intro",
+          "match": "*",
+          "duration": 4,
+          "mute": true
+        },
+        {
+          "name": "SUPERSTRING card: 4s",
+          "section": "card",
+          "match": "*",
+          "duration": 4
+        },
+        {
+          "name": "SUPERSTRING content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 3,
+          "end": -2
+        },
+        {
+          "name": "SUPERSTRING outro: 31s, muted (theme plays over it)",
+          "section": "outro",
+          "match": "*",
+          "duration": 31,
+          "mute": true
+        },
+        {
+          "name": "SUPERSTRING Intro_Outro music: intro + card, then outro",
+          "match": "Intro_Outro*",
+          "volume": 0.5,
+          "section": "music",
           "play": [
-            { "during": "intro+card", "start": "0:00", "duration": 6 },
-            { "during": "outro", "start": "2:23", "duration": 31 }
-          ] },
-        { "name": "SUPERSTRING content music: whole track", "section": "music", "match": "*", "during": "content", "start": "0:00", "duration": 0, "volume": 0.5 }
+            {
+              "during": "intro+card",
+              "start": "0:00",
+              "duration": 7
+            },
+            {
+              "during": "outro",
+              "start": "2:23",
+              "duration": 31
+            }
+          ]
+        },
+        {
+          "name": "SUPERSTRING content music: whole track",
+          "match": "*",
+          "volume": 0.5,
+          "section": "music",
+          "during": "content",
+          "start": "0:00",
+          "duration": 0
+        }
       ],
       "music": {
         "volume": 0.5,
@@ -164,33 +225,122 @@
         "loop": false,
         "fade_in": 2,
         "fade_out": 4,
-        "duck": { "threshold_db": -15, "ratio": 6, "attack_ms": 20, "release_ms": 600 },
+        "duck": {
+          "threshold_db": -15,
+          "ratio": 6,
+          "attack_ms": 20,
+          "release_ms": 600
+        },
         "loudness_lufs": -14
       }
     },
     "MEMORIAL": {
-      "description": { "title": "[MA EX] {1} {2} | {3} {4} | {5} {6} | Honkai Impact 3rd {version} Week {week}", "intro": "Intro+card", "each_content": true, "content": "{pair}", "outro": "Outro",
-                       "tags_game": "HI3",
-                       "tags": "Honkai Impact 3rd, Honkai Impact, Honkai, Exalted, Hi3rd, Honkai Impact 3, Hi3, 崩坏3, Houkai3rd, Houkai, 崩壊3, 崩壊3rd, 崩坏3rd, Memorial Arena" },
-      "short": { "per_fight": true, "seconds": 45, "title": "[MA EX] {boss} {score} | Honkai Impact 3rd {version} Week {week}" },
+      "description": {
+        "title": "[MA EX] {1} {2} | {3} {4} | {5} {6} | Honkai Impact 3rd {version} Week {week}",
+        "intro": "Intro+card",
+        "each_content": true,
+        "content": "{pair}",
+        "outro": "Outro",
+        "tags_game": "HI3",
+        "tags": "Honkai Impact 3rd, Honkai Impact, Honkai, Exalted, Hi3rd, Honkai Impact 3, Hi3, 崩坏3, Houkai3rd, Houkai, 崩壊3, 崩壊3rd, 崩坏3rd, Memorial Arena"
+      },
+      "short": {
+        "per_fight": true,
+        "seconds": 45,
+        "title": "[MA EX] {boss} {score} | Honkai Impact 3rd {version} Week {week}"
+      },
       "settings": {},
       "card_image": "",
       "rules": [
-        { "name": "MEMORIAL intro: 4s, muted (theme plays over it)", "section": "intro", "match": "*", "duration": 4, "mute": true },
-        { "name": "MEMORIAL card: 4s", "section": "card", "match": "*", "duration": 4 },
-        { "name": "MEMORIAL content 1: trim 1s start, 1s end", "section": "content", "match": "*", "start": 1, "end": -1 },
-        { "name": "MEMORIAL content 2: trim 3s start, 2s end", "section": "content", "match": "*", "start": 3, "end": -2 },
-        { "name": "MEMORIAL content 3: trim 1s start, 1s end", "section": "content", "match": "*", "start": 1, "end": -1 },
-        { "name": "MEMORIAL content 4: trim 3s start, 2s end", "section": "content", "match": "*", "start": 3, "end": -2 },
-        { "name": "MEMORIAL content 5: trim 1s start, 1s end", "section": "content", "match": "*", "start": 1, "end": -1 },
-        { "name": "MEMORIAL content 6: trim 3s start, 2s end", "section": "content", "match": "*", "start": 3, "end": -2 },
-        { "name": "MEMORIAL outro: 31s, muted (theme plays over it)", "section": "outro", "match": "*", "duration": 31, "mute": true },
-        { "name": "MEMORIAL Intro_Outro music: intro + card, then outro", "section": "music", "match": "Intro_Outro*", "volume": 0.5,
+        {
+          "name": "MEMORIAL intro: 4s, muted (theme plays over it)",
+          "section": "intro",
+          "match": "*",
+          "duration": 4,
+          "mute": true
+        },
+        {
+          "name": "MEMORIAL card: 4s",
+          "section": "card",
+          "match": "*",
+          "duration": 4
+        },
+        {
+          "name": "MEMORIAL content 1: trim 1s start, 1s end",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -1
+        },
+        {
+          "name": "MEMORIAL content 2: trim 3s start, 2s end",
+          "section": "content",
+          "match": "*",
+          "start": 3,
+          "end": -2
+        },
+        {
+          "name": "MEMORIAL content 3: trim 1s start, 1s end",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -1
+        },
+        {
+          "name": "MEMORIAL content 4: trim 3s start, 2s end",
+          "section": "content",
+          "match": "*",
+          "start": 3,
+          "end": -2
+        },
+        {
+          "name": "MEMORIAL content 5: trim 1s start, 1s end",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -1
+        },
+        {
+          "name": "MEMORIAL content 6: trim 3s start, 2s end",
+          "section": "content",
+          "match": "*",
+          "start": 3,
+          "end": -2
+        },
+        {
+          "name": "MEMORIAL outro: 31s, muted (theme plays over it)",
+          "section": "outro",
+          "match": "*",
+          "duration": 31,
+          "mute": true
+        },
+        {
+          "name": "MEMORIAL Intro_Outro music: intro + card, then outro",
+          "section": "music",
+          "match": "Intro_Outro*",
+          "volume": 0.5,
           "play": [
-            { "during": "intro+card", "start": "0:00", "duration": 6 },
-            { "during": "outro", "start": "2:23", "duration": 31 }
-          ] },
-        { "name": "MEMORIAL content music: whole track", "section": "music", "match": "*", "during": "content", "start": "0:00", "duration": 0, "volume": 0.5 }
+            {
+              "during": "intro+card",
+              "start": "0:00",
+              "duration": 6
+            },
+            {
+              "during": "outro",
+              "start": "2:23",
+              "duration": 31
+            }
+          ]
+        },
+        {
+          "name": "MEMORIAL content music: whole track",
+          "section": "music",
+          "match": "*",
+          "during": "content",
+          "start": "0:00",
+          "duration": 0,
+          "volume": 0.5
+        }
       ],
       "music": {
         "volume": 0.5,
@@ -198,69 +348,255 @@
         "loop": false,
         "fade_in": 2,
         "fade_out": 4,
-        "duck": { "threshold_db": -15, "ratio": 6, "attack_ms": 20, "release_ms": 600 },
+        "duck": {
+          "threshold_db": -15,
+          "ratio": 6,
+          "attack_ms": 20,
+          "release_ms": 600
+        },
         "loudness_lufs": -14
       }
     },
     "STARWARD": {
-      "description": { "title": { "Memory of Chaos": "MoC 12 Starward {version} Week {week} | {mains} | {cycles} Cycles | Honkai Star Rail",
-                                 "*": "{1} Starward {version} Week {week} | {mains} | {total} pts | Honkai Star Rail {version}" },
-                       "game": "HSR", "team_size": 4, "intro": "Intro+card", "each_content": true, "content": "{pair}", "characters": "Characters", "outro": "Outro",
-                       "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Honkai Impact 3rd, Hi3rd, Hi3, Starward, HSR {version}",
-                       "mode_tags": { "Pure Fiction": "Pure Fiction, PF", "Memory of Chaos": "Memory of Chaos, MoC", "Apocalyptic Shadow": "Apocalyptic Shadow, AS" } },
-      "short": { "per_fight": true, "seconds": 45, "title": { "Memory of Chaos": "MoC 12 {boss} | {cycles} Cycles | Starward {version} Week {week} | Honkai Star Rail", "*": "{1} {boss} | {score} pts | Starward {version} Week {week} | Honkai Star Rail" } },
+      "description": {
+        "title": {
+          "Memory of Chaos": "MoC 12 Starward {version} Week {week} | {mains} | {cycles} Cycles | Honkai Star Rail",
+          "*": "{1} Starward {version} Week {week} | {mains} | {total} pts | Honkai Star Rail {version}"
+        },
+        "game": "HSR",
+        "team_size": 4,
+        "intro": "Intro+card",
+        "each_content": true,
+        "content": "{pair}",
+        "characters": "Characters",
+        "outro": "Outro",
+        "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Honkai Impact 3rd, Hi3rd, Hi3, Starward, HSR {version}",
+        "mode_tags": {
+          "Pure Fiction": "Pure Fiction, PF",
+          "Memory of Chaos": "Memory of Chaos, MoC",
+          "Apocalyptic Shadow": "Apocalyptic Shadow, AS"
+        }
+      },
+      "short": {
+        "per_fight": true,
+        "seconds": 45,
+        "title": {
+          "Memory of Chaos": "MoC 12 {boss} | {cycles} Cycles | Starward {version} Week {week} | Honkai Star Rail",
+          "*": "{1} {boss} | {score} pts | Starward {version} Week {week} | Honkai Star Rail"
+        }
+      },
       "settings": {},
       "card_image": "",
       "rules": [
-        { "name": "STARWARD intro: 10s", "section": "intro", "match": "*", "start": "2:22", "duration": 10 },
-        { "name": "STARWARD card: 5s", "section": "card", "match": "*", "duration": 5 },
-        { "name": "STARWARD content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "STARWARD content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "STARWARD content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "STARWARD characters: 4s each", "section": "characters", "match": "*", "duration": 4 },
-        { "name": "STARWARD outro: 21s", "section": "outro", "match": "*", "duration": 21 },
-        { "name": "STARWARD Intro_Outro music: intro + card, then outro", "section": "music", "match": "Intro_Outro*", "volume": 0.5,
+        {
+          "name": "STARWARD intro: 10s",
+          "section": "intro",
+          "match": "*",
+          "start": "2:22",
+          "duration": 10,
+          "mute": true
+        },
+        {
+          "name": "STARWARD card: 5s",
+          "section": "card",
+          "match": "*",
+          "duration": 5
+        },
+        {
+          "name": "STARWARD content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "STARWARD content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "STARWARD content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "STARWARD characters: 4s each",
+          "section": "characters",
+          "match": "*",
+          "duration": 4
+        },
+        {
+          "name": "STARWARD outro: 21s",
+          "section": "outro",
+          "match": "*",
+          "duration": 21,
+          "start": "2:39",
+          "mute": true
+        },
+        {
+          "name": "STARWARD Intro_Outro music: intro + card, then outro",
+          "match": "Intro_Outro*",
+          "volume": 0.5,
+          "section": "music",
           "play": [
-            { "during": "intro+card", "start": "2:22", "duration": 15 },
-            { "during": "outro", "start": "2:21", "duration": 21 }
-          ] },
-        { "name": "STARWARD character cards music", "section": "music", "match": "characters*", "during": "characters", "start": "0:00", "volume": 0.5 },
-        { "name": "STARWARD content music: whole track", "section": "music", "match": "*", "during": "content", "start": "0:00", "duration": 0, "volume": 0.5 }
+            {
+              "during": "intro+card",
+              "start": "2:22",
+              "duration": 15
+            },
+            {
+              "during": "outro",
+              "start": "2:39",
+              "duration": 21
+            }
+          ]
+        },
+        {
+          "name": "STARWARD character cards music",
+          "match": "characters*",
+          "volume": 0.8,
+          "section": "music",
+          "during": "characters",
+          "start": "0:00"
+        },
+        {
+          "name": "STARWARD content music: whole track",
+          "match": "*",
+          "volume": 0.8,
+          "section": "music",
+          "during": "content",
+          "start": "0:00",
+          "duration": 0
+        }
       ],
       "music": {
-        "volume": 0.35,
+        "volume": 0.8,
+        "clip_volume": 0.5,
         "during": "content",
-        "loop": false,
+        "loop": true,
         "fade_in": 2,
         "fade_out": 4,
-        "duck": { "threshold_db": -30, "ratio": 6, "attack_ms": 20, "release_ms": 600 },
+        "duck": false,
         "loudness_lufs": -14
       }
     },
     "ANOMALY": {
-      "description": { "title": "Anomaly Arbitration : King {king} | Platinum {cycle} | Honkai Star Rail v{version}", "game": "HSR", "team_size": 4, "intro": "Intro+card", "each_content": true, "content": "{pair}", "characters": "Characters", "outro": "Outro",
-                       "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Chrysos Heir, Amphoreus, Flame Chaser, Honkai Impact 3rd, Hi3rd, Hi3, Anomaly Arbitration, AA, Platinum, {cycle}, HSR {version}, {king}, Yabuli, Graphia, Banacademic, Voracity",
-                       "knights": ["Yabuli", "Graphia", "Banacademic"],
-                       "_tags_note": "knights = this rotation's Knights in fight order (the King comes last, from the Template Generator); the Recordings window orders the fights by it. Voracity is an enemy state, only a tag. Update both when the rotation changes (the Knights aren't in the card's .txt)" },
-      "short": { "per_fight": true, "seconds": 45, "title": "Anomaly Arbitration : {boss} | {cycles} Cycles | Honkai Star Rail v{version}" },
+      "description": {
+        "title": "Anomaly Arbitration : King {king} | Platinum {cycle} | Honkai Star Rail v{version}",
+        "game": "HSR",
+        "team_size": 4,
+        "intro": "Intro+card",
+        "each_content": true,
+        "content": "{pair}",
+        "characters": "Characters",
+        "outro": "Outro",
+        "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Chrysos Heir, Amphoreus, Flame Chaser, Honkai Impact 3rd, Hi3rd, Hi3, Anomaly Arbitration, AA, Platinum, {cycle}, HSR {version}, {king}, Yabuli, Graphia, Banacademic, Voracity",
+        "knights": [
+          "Yabuli",
+          "Graphia",
+          "Banacademic"
+        ],
+        "_tags_note": "knights = this rotation's Knights in fight order (the King comes last, from the Template Generator); the Recordings window orders the fights by it. Voracity is an enemy state, only a tag. Update both when the rotation changes (the Knights aren't in the card's .txt)"
+      },
+      "short": {
+        "per_fight": true,
+        "seconds": 45,
+        "title": "Anomaly Arbitration : {boss} | {cycles} Cycles | Honkai Star Rail v{version}"
+      },
       "settings": {},
       "card_image": "",
       "rules": [
-        { "name": "ANOMALY intro: 10s", "section": "intro", "match": "*", "duration": 10 },
-        { "name": "ANOMALY card: 5s", "section": "card", "match": "*", "duration": 5 },
-        { "name": "ANOMALY content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "ANOMALY content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "ANOMALY content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "ANOMALY content: trim 1s both ends", "section": "content", "match": "*", "start": 1, "end": -2 },
-        { "name": "ANOMALY characters: 4s each", "section": "characters", "match": "*", "duration": 4 },
-        { "name": "ANOMALY outro: 21s", "section": "outro", "match": "*", "duration": 21 },
-        { "name": "ANOMALY Intro_Outro music: intro + card, then outro", "section": "music", "match": "Intro_Outro*", "volume": 0.5,
+        {
+          "name": "ANOMALY intro: 10s",
+          "section": "intro",
+          "match": "*",
+          "duration": 10
+        },
+        {
+          "name": "ANOMALY card: 5s",
+          "section": "card",
+          "match": "*",
+          "duration": 5
+        },
+        {
+          "name": "ANOMALY content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "ANOMALY content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "ANOMALY content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "ANOMALY content: trim 1s both ends",
+          "section": "content",
+          "match": "*",
+          "start": 1,
+          "end": -2
+        },
+        {
+          "name": "ANOMALY characters: 4s each",
+          "section": "characters",
+          "match": "*",
+          "duration": 4
+        },
+        {
+          "name": "ANOMALY outro: 21s",
+          "section": "outro",
+          "match": "*",
+          "duration": 21
+        },
+        {
+          "name": "ANOMALY Intro_Outro music: intro + card, then outro",
+          "section": "music",
+          "match": "Intro_Outro*",
+          "volume": 0.5,
           "play": [
-            { "during": "intro+card", "start": "2:22", "duration": 15 },
-            { "during": "outro", "start": "2:21", "duration": 21 }
-          ] },
-        { "name": "ANOMALY character cards music", "section": "music", "match": "characters*", "during": "characters", "start": "0:00", "volume": 0.5 },
-        { "name": "ANOMALY content music: whole track", "section": "music", "match": "*", "during": "content", "start": "0:00", "duration": 0, "volume": 0.5 }
+            {
+              "during": "intro+card",
+              "start": "2:22",
+              "duration": 15
+            },
+            {
+              "during": "outro",
+              "start": "2:21",
+              "duration": 21
+            }
+          ]
+        },
+        {
+          "name": "ANOMALY character cards music",
+          "section": "music",
+          "match": "characters*",
+          "during": "characters",
+          "start": "0:00",
+          "volume": 0.5
+        },
+        {
+          "name": "ANOMALY content music: whole track",
+          "section": "music",
+          "match": "*",
+          "during": "content",
+          "start": "0:00",
+          "duration": 0,
+          "volume": 0.5
+        }
       ],
       "music": {
         "volume": 0.35,
@@ -268,7 +604,12 @@
         "loop": false,
         "fade_in": 2,
         "fade_out": 4,
-        "duck": { "threshold_db": -30, "ratio": 6, "attack_ms": 20, "release_ms": 600 },
+        "duck": {
+          "threshold_db": -30,
+          "ratio": 6,
+          "attack_ms": 20,
+          "release_ms": 600
+        },
         "loudness_lufs": -14
       }
     }
@@ -284,6 +625,9 @@
     }
   ],
   "fallback_rules": [
-    { "name": "Full clip", "match": "*" }
+    {
+      "name": "Full clip",
+      "match": "*"
+    }
   ]
 }

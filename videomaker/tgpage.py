@@ -1255,7 +1255,7 @@ class TemplatePage(SlotForm):
             if not (out.exists() and txt.exists()):
                 self.message = f"{what} saved: it goes in the card's description when you generate it."
                 return self.redraw()
-            cs.generator().yd.write(d.stem, d.profile, d.cfg, str(out))
+            cs.generator().yd.write(d.stem, d.profile, cs.described_cfg(d), str(out))
             self.message = (f"{what} saved, {txt.name} updated. Rewrite the video's description on the "
                             "Done page (or Render › Write description).")
         except Exception as e:

@@ -51,7 +51,7 @@ MODES = {   # results-screen title -> preset
 # Pts = 3 digits. Readings of another size are misreads (a dropped digit, Max Combo, the results' Score).
 CARD_DIGITS = {"MEMORIAL": 5, "SUPERSTRING": 3}
 CACHE = Path(__file__).resolve().parent.parent / "study" / "cache" / "identify.json"
-VERSION = 13
+VERSION = 15                          # 14: windowed recordings read inside the game picture; 15: Memory of Chaos named
 CYCLE_DIR = Path(__file__).resolve().parent.parent / "study" / "cycles"   # <digit>.npy: badge templates
 
 
@@ -90,13 +90,55 @@ class Identity:
 
 # ---------------------------------------------------------------- frames + OCR
 
-def grab(video: str, t: float) -> Image.Image | None:
+def _grab_raw(video: str, t: float, vf: str) -> Image.Image | None:
     r = subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-ss", f"{max(t, 0):.2f}", "-i", video,
-                        "-frames:v", "1", "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                        "-frames:v", "1", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                        capture_output=True, creationflags=NO_WINDOW)
     if len(r.stdout) != W * H * 3:
         return None
     return Image.fromarray(np.frombuffer(r.stdout, np.uint8).reshape(H, W, 3))
+
+
+_boxes: dict[str, tuple | None] = {}
+
+
+def picture_box(video: str) -> tuple | None:
+    """A windowed recording (the game smaller than the capture, in a black border): the game picture's
+    box as fractions of the frame (x0, y0, x1, y1), else None. Every HUD box is a fraction of the game
+    picture, so frames are cropped to it before they are read. Found once per video, from a few frames
+    (one dark frame alone could look like a border)."""
+    if video in _boxes:
+        return _boxes[video]
+    try:
+        dur = probe(video).duration or 0
+    except Exception:
+        dur = 0
+    lit = None
+    for f in (0.2, 0.4, 0.6, 0.8):
+        img = _grab_raw(video, dur * f, f"scale={W}:{H}") if dur else None
+        if img is not None:
+            m = np.asarray(img).max(axis=2) > 24
+            lit = m if lit is None else lit | m
+    box = None
+    if lit is not None and lit.any():
+        cols, rows = np.where(lit.any(axis=0))[0], np.where(lit.any(axis=1))[0]
+        x0, x1, y0, y1 = cols[0], cols[-1] + 1, rows[0], rows[-1] + 1
+        # a real border: at least 2 % on a side, the same on both sides (centred), the picture still 16:9
+        bx, by = x0 / W, y0 / H
+        if (bx > 0.02 or by > 0.02) and abs(x0 - (W - x1)) <= 8 and abs(y0 - (H - y1)) <= 8 \
+                and abs((x1 - x0) / max(y1 - y0, 1) - 16 / 9) < 0.08:
+            box = (x0 / W, y0 / H, x1 / W, y1 / H)
+    _boxes[video] = box
+    return box
+
+
+def grab(video: str, t: float) -> Image.Image | None:
+    """One frame at W x H: the game picture only (a windowed recording's black border cut off)."""
+    vf = f"scale={W}:{H}"
+    if (b := picture_box(video)):
+        vf = (f"crop=iw*{b[2] - b[0]:.4f}:ih*{b[3] - b[1]:.4f}:iw*{b[0]:.4f}:ih*{b[1]:.4f},"
+              f"scale={W}:{H}")
+    return _grab_raw(video, t, vf)
 
 
 @dataclass
@@ -226,15 +268,35 @@ def read_card(path: str | Path) -> Card:
     return Card(str(path), teams, fights, lines[0].strip() if lines else "")
 
 
-def find_card(folder: str | Path, score: int | None) -> Card | None:
-    """The card .txt whose fight lines hold this score (newest first)."""
+CARD_GAMES = {"HSR": ("star rail",), "HI3": ("honkai impact",)}       # words of a card's title line
+CARD_MODES = {"SUPERSTRING": ("superstring", "abyss"), "MEMORIAL": ("memorial",), "STARWARD": ("starward",),
+              "ANOMALY": ("anomaly",)}
+
+
+def card_fits(c: Card, game: str = "", preset: str = "") -> bool:
+    """False when the card's title names another game or another mode than the recording's (a 3-digit
+    SUPERSTRING score must not land on a Star Rail card whose name holds the same number)."""
+    t = c.title.lower()
+    for table, want in ((CARD_GAMES, game), (CARD_MODES, preset)):
+        named = [k for k, words in table.items() if any(w in t for w in words)]
+        if want and named and want not in named:
+            return False
+    return True
+
+
+def find_card(folder: str | Path, score: int | None, game: str = "", preset: str = "") -> Card | None:
+    """The card .txt whose fight lines hold this score (newest first), of the recording's game and mode."""
     folder = Path(folder)
     if not folder.is_dir() or score is None:
         return None
     for p in sorted(folder.glob("*.txt"), key=lambda p: p.stat().st_mtime, reverse=True):
         c = read_card(p)
-        # the score as a whole number in the name ("…_721"): 998 must not match "…_39986"
-        if any(s == score for _, s in c.fights) or re.search(rf"(?<!\d){score}(?!\d)", p.stem):
+        if not card_fits(c, game, preset):
+            continue
+        # the score as a whole number in the name ("…_721"): 998 must not match "…_39986"; a misread
+        # 1- or 2-digit score must not match a card's own number ("…_Starward_1")
+        if any(s == score for _, s in c.fights) or \
+                (score >= 100 and re.search(rf"(?<!\d){score}(?!\d)", p.stem)):
             return c
     return None
 
@@ -496,7 +558,10 @@ def identify(video: str | Path, card: Card | str | Path | None = None, card_fold
     elif hsr_hits >= 2 and hsr_hits >= len(times) // 3:
         ident.kind, ident.game = "fight", "HSR"
         ident.preset = "ANOMALY" if anomaly else "STARWARD"
-        ident.mode = "Anomaly Arbitration" if anomaly else ("Pure Fiction" if pure_fiction else "Starward")
+        # Starward's 3 modes: Pure Fiction (Grit Value + Points), Apocalyptic Shadow (Points), Memory of Chaos
+        # (neither: it counts cycles). Points seen without Grit Value: Apocalyptic Shadow or Pure Fiction.
+        ident.mode = "Anomaly Arbitration" if anomaly else "Pure Fiction" if pure_fiction else \
+            "Starward" if points else "Memory of Chaos"
         if sr_boss:
             b = max(sorted(set(sr_boss)), key=sr_boss.count)
             # 'Lord of Samvartasthayi. Asat Pramad: "Decay"' -> 'Asat Pramad: "Decay"' (title before the name)
@@ -558,10 +623,10 @@ def _link_card(ident: Identity, card, card_folder, descriptions_json) -> Identit
     if isinstance(card, (str, Path)):
         card = read_card(card)
     if card is None and card_folder and ident.kind == "fight":
-        card = find_card(card_folder, ident.score)
+        card = find_card(card_folder, ident.score, ident.game, ident.preset)
     if card is None and card_folder and ident.kind == "team":
         txts = sorted(Path(card_folder).glob("*.txt"), key=lambda p: p.stat().st_mtime, reverse=True)
-        card = next((c for c in map(read_card, txts) if c.teams), None)
+        card = next((c for c in map(read_card, txts) if c.teams and card_fits(c, ident.game, ident.preset)), None)
     if card:
         ident.card = card.path
     if ident.kind == "fight":

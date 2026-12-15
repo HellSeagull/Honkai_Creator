@@ -585,14 +585,29 @@
   {
    "id": "new5",
    "kind": "character",
-   "name": "New",
-   "short": "New",
+   "name": "Aha",
+   "short": "Aha",
    "pictures": {
     "default": [
      "character/default/Nihilux_Render13_Hoyo-transparents.png"
     ]
    },
-   "type": "Quantum"
+   "type": "Quantum",
+   "tags": "#aeonaha #aha #nihilux"
+  },
+  {
+   "id": "new6",
+   "kind": "character",
+   "name": "Acheron",
+   "short": "Acheron",
+   "pictures": {
+    "starward": [
+     "character/starward/Acheron_upscayl_2x_upscayl-standard-4x.png",
+     "character/starward/does-anyone-have-this-art-of-acheron-without-all-the-other-v0-u80dv42n8n9d1.png"
+    ]
+   },
+   "tags": "#raidenmei #acheron",
+   "type": "Lightning"
   }
  ]
 }

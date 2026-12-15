@@ -234,4 +234,6 @@ def run(mode: str = "", **opts):
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
+    from creator.watcher import SHELL_MUTEX, hold
+    hold(SHELL_MUTEX)                                     # the background watcher stays quiet while the window is open
     Shell(mode, **opts).mainloop()

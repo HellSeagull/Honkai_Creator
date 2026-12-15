@@ -224,7 +224,7 @@ class RuleSet:
 
 
 MUSIC_KEYS = {"volume": "music_volume", "clip_volume": "clip_volume", "fade_in": "music_fade_in",
-              "fade_out": "music_fade_out", "during": "music_during", "loop": "music_loop",
+              "fade_out": "music_fade_out", "during": "music_during", "loop": "music_loop", "per_clip": "music_per_clip",
               "loudness_lufs": "loudness_lufs"}
 
 

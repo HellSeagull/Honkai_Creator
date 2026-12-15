@@ -75,12 +75,16 @@ DEFAULT_SETTINGS = {
     "x265_preset": "medium",
     "fade": 0.3,            # fade from/to black at each clip boundary (s), 0 = hard cut
     "image_duration": 4.0,  # length of still images used as intro/outro
+    "fill": True,           # video clips of another shape: scaled up to cover the frame, the overflow cut off evenly
+                            # (False: fitted inside, black bars); still pictures are always fitted whole
     "music_volume": 0.8,
     "clip_volume": 1.0,     # volume of the clips' own sound
     "music_fade_in": 1.0,
     "music_fade_out": 3.0,
     "music_during": "all",  # all, or sections joined by "+": intro+card, card+content, content+outro...
     "music_loop": True,
+    "music_per_clip": False,   # content music: one track per content clip (in order, then from the first again),
+                               # fading in at the clip's start and out at its end; Loop = a shorter track starts again
     "duck": True,           # sidechain: music dips while the clips have sound
     "duck_threshold_db": -30,
     "duck_ratio": 6,
@@ -178,6 +182,12 @@ def music_groups(tracks: list[PlannedClip], default_during: str) -> dict[str, li
     return groups
 
 
+def loops_in(during: str, main: str) -> bool:
+    """Loop the music applies to the main music only (the part chosen in Plays during), not to a piece a rule
+    puts in another part (an intro / outro sting)."""
+    return during == main
+
+
 def music_range(clips: list[PlannedClip], during: str) -> tuple[float, float] | None:
     """(start, end) in the final video where the music plays; None if that part is empty."""
     try:
@@ -191,6 +201,23 @@ def music_range(clips: list[PlannedClip], during: str) -> tuple[float, float] | 
             end = t + c.out_len
         t += c.out_len
     return None if start is None else (start, end)
+
+
+def per_clip_slots(parts: list[tuple[str, float]], during: str, n_tracks: int) -> list[tuple[float, float, int]] | None:
+    """"One track per clip": (start, end, track index) for each content clip, tracks taken in order and again from
+    the first when there are more clips. parts = (section, length) of every clip of the video, in order.
+    None when it doesn't apply: music that plays over more than the content, or no track."""
+    try:
+        if during_sections(during) != {"content"} or not n_tracks:
+            return None
+    except ValueError:
+        return None
+    out, t = [], 0.0
+    for sec, k in parts:
+        if sec == "content":
+            out.append((t, t + k, len(out) % n_tracks))
+        t += k
+    return out
 
 
 CODECS = ["av1-gpu", "x264", "x265"]
@@ -324,21 +351,34 @@ class Renderer:
                 if has_music:
                     groups = music_groups(plan_music(self.project, self.rules), s.get("music_during", "all"))
                     for g, (during, tracks) in enumerate(groups.items()):
+                        slots = per_clip_slots([(c.section, c.out_len) for c in clips], during, len(tracks)) \
+                            if s.get("music_per_clip") else None
+                        if slots:
+                            for j, (m0, m1, k) in enumerate(slots):
+                                beds += self._clip_beds(args, len(beds) + 1, tracks[k], m0, m1,
+                                                        j == 0, j == len(slots) - 1)
+                            continue
                         rng = music_range(clips, during)
                         if rng is None:      # e.g. outro music but no outro clip
                             continue
                         m0, m1 = rng
-                        music, filled = self._music_playlist(tmp, tracks, f"music_{g}.wav", m1 - m0)
-                        if s.get("music_loop", True) and not filled:
+                        music, filled, length = self._music_playlist(tmp, tracks, f"music_{g}.wav", m1 - m0)
+                        # Loop is for the main music (Plays during): a piece a rule puts in another part (an
+                        # intro / outro sting) plays once
+                        loop = s.get("music_loop", True) and not filled and loops_in(during, s.get("music_during", "all"))
+                        if loop:
                             args += ["-stream_loop", "-1"]
                         args += ["-i", str(music)]
                         span = m1 - m0
-                        fi = min(float(s["music_fade_in"]), span / 3)
-                        fo = min(float(s["music_fade_out"]), span / 3)
+                        # the music ends at the span's end, or earlier when it is shorter and doesn't loop: it fades
+                        # out there (a fade over the silence after it would leave a hard cut)
+                        end = span if loop or not length else min(span, length)
+                        fi = min(float(s["music_fade_in"]), end / 3)
+                        fo = min(float(s["music_fade_out"]), end / 3)
                         # one bed per group: level, cut to the span it covers, fades, shifted to its start
                         beds.append(f"[{len(beds) + 1}:a]volume={float(s['music_volume'])},apad,atrim=0:{span:.3f},"
                                     f"asetpts=PTS-STARTPTS,afade=t=in:d={fi:.3f},"
-                                    f"afade=t=out:st={span - fo:.3f}:d={fo:.3f},"
+                                    f"afade=t=out:st={end - fo:.3f}:d={fo:.3f},"
                                     f"adelay={int(m0 * 1000)}:all=1,apad")
                     has_music = bool(beds)
                 if has_music:
@@ -383,9 +423,19 @@ class Renderer:
         if not use_audio:
             args += ["-f", "lavfi", "-t", f"{L:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
 
-        v = (f"[0:v]setpts=(PTS-STARTPTS)/{c.cut.speed},"
-             f"scale={W}:{H}:force_original_aspect_ratio=decrease,"
-             f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps},format=yuv420p")
+        crop = ""
+        if c.section == "content" and not c.info.is_image:
+            # a windowed recording (the game smaller than the capture, in a black border): the game picture only,
+            # so it fills the frame instead of keeping the recording's black bars
+            from .identify import picture_box
+            if (b := picture_box(c.path)):
+                crop = (f"crop=iw*{b[2] - b[0]:.4f}:ih*{b[3] - b[1]:.4f}:iw*{b[0]:.4f}:ih*{b[1]:.4f},")
+        if s.get("fill", True) and not c.info.is_image:     # cover the frame, the overflow cut off evenly
+            size = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
+        else:                                               # fitted whole, black bars where it doesn't fill
+            size = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black"
+        v = (f"[0:v]setpts=(PTS-STARTPTS)/{c.cut.speed},{crop}"
+             f"{size},setsar=1,fps={fps},format=yuv420p")
         if fade > 0:
             v += f",fade=t=in:st=0:d={fade:.3f},fade=t=out:st={L - fade:.3f}:d={fade:.3f}"
         a = "[0:a]asetpts=PTS-STARTPTS" if use_audio else "[1:a]anull"
@@ -401,11 +451,40 @@ class Renderer:
                  "-t", f"{L:.3f}", *video_codec_args(s), "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(out)]
         self._run(args, L, lo, hi, msg)
 
+    def _clip_beds(self, args: list, n: int, c: PlannedClip, m0: float, m1: float, first: bool, last: bool) -> list[str]:
+        """"One track per clip": track c over [m0, m1] of the video. Between two content clips the tracks crossfade
+        across the cut (this one fades out over the next clip's start while the next fades in), so the music never
+        drops to silence there; the first fades in, the last fades out. A track shorter than its clip starts again
+        when Loop is on, crossfaded with itself. Adds the inputs to args (from index n); returns the beds' filters."""
+        s = self.settings
+        x = max(0.5, float(s["music_fade_out"]))                 # crossfade length
+        a = m0 - (0 if first else x / 2)
+        b = m1 + (0 if last else x / 2)
+        pieces = []                                              # (start in the video, length)
+        t = a
+        while t < b - 0.05:
+            n_len = min(c.src_len, b - t)
+            pieces.append((t, n_len))
+            if not s.get("music_loop", True) or t + c.src_len >= b:
+                break
+            t += c.src_len - x                                   # the next round starts under this one's fade out
+        out = []
+        for i, (t, L) in enumerate(pieces):
+            args += ["-ss", f"{c.start:.3f}", "-t", f"{L:.3f}", "-i", c.path]
+            fi = min(float(s["music_fade_in"]) if (first and i == 0) else x, L / 3)
+            ends_clip = i == len(pieces) - 1
+            fo = min(float(s["music_fade_out"]) if (last and ends_clip) else x, L / 3)
+            out.append(f"[{n + i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                       f"volume={float(s['music_volume']) * c.cut.volume},atrim=0:{L:.3f},asetpts=PTS-STARTPTS,"
+                       f"afade=t=in:d={fi:.3f},afade=t=out:st={L - fo:.3f}:d={fo:.3f},"
+                       f"adelay={int(max(0.0, t) * 1000)}:all=1,apad")
+        return out
+
     def _music_playlist(self, tmp: Path, tracks: list[PlannedClip], name: str,
-                        span: float) -> tuple[Path, bool]:
+                        span: float) -> tuple[Path, bool, float]:
         """Cut each track by its music rule, set its volume, repeat it, and chain them into one WAV.
         Tracks with repeat "fill" share the time the other tracks leave in `span`.
-        Returns (wav, True if a fill track makes the playlist exactly `span` long)."""
+        Returns (wav, True if a fill track makes the playlist exactly `span` long, its length in s)."""
         out = tmp / name
         fixed = sum(c.src_len * (c.cut.repeat if isinstance(c.cut.repeat, int) else 1)
                     for c in tracks if c.cut.repeat != "fill")
@@ -433,10 +512,11 @@ class Renderer:
         if not labels:
             raise RuntimeError("No music left to play (check the repeat settings).")
         parts += "".join(labels) + f"concat=n={len(labels)}:v=0:a=1[m]"
+        length = expected
         expected = expected or None
         self._run([*args, "-filter_complex", parts, "-map", "[m]", "-vn", str(out)],
                   expected, 0.85, 0.89, "Preparing music")
-        return out, bool(fills)
+        return out, bool(fills), length
 
 
 VIDEO_EXT = {".mkv", ".mp4", ".mov", ".avi", ".webm", ".m4v", ".ts", ".flv"}
@@ -531,11 +611,14 @@ def output_for(preset: str, fallback: str = "video_maker_output") -> str:
 
 def output_default(project: Project) -> str:
     """The project's own output file if one was chosen, else the automatic one (which follows the render
-    folder). Older projects saved the automatic <Windows Videos>/<preset>.mp4: that counts as automatic."""
+    folder). Older projects saved an automatic one, <Windows Videos>/<preset>.mp4 or (older still)
+    <app>/<preset>/Output/<preset>.mp4: those count as automatic."""
     out = project.settings.get("output")
     if out:
-        auto = Path(videos_dir()) / f"{project.preset}.mp4"
-        if os.path.normcase(os.path.normpath(out)) != os.path.normcase(os.path.normpath(str(auto))):
+        norm = lambda p: os.path.normcase(os.path.normpath(str(p)))
+        name = f"{project.preset}.mp4"
+        app = Path(__file__).resolve().parent.parent
+        if norm(out) not in {norm(Path(videos_dir()) / name), norm(app / project.preset / "Output" / name)}:
             return out
     return output_for(project.preset)
 

@@ -11,6 +11,7 @@ pure-Python parts (template_engine, profiles, youtube_description) are imported 
 from __future__ import annotations
 
 import copy
+from collections import Counter
 import importlib
 import json
 import os
@@ -335,10 +336,15 @@ def _fill_starward(d: Draft):
     cfg = d.cfg
     bosses = cfg.get("boss", {})
     modes = d.model.fields["mode"]["options"] if "mode" in d.model.fields else []
-    if any(f.mode == "Pure Fiction" for f in d.fights) and "Pure Fiction" in modes:
+    # the mode the recordings read, as the template's Game mode option: its full name or its initials
+    # ("Memory of Chaos" -> "MoC"); plain "Starward" (Points seen, mode unsure) leaves the card's choice
+    read = [f.mode for f in d.fights if f.mode and f.mode != "Starward"]
+    mode = Counter(read).most_common(1)[0][0] if read else ""
+    pick = next((o for o in modes if o in (mode, "".join(w[0] for w in mode.split()))), "") if mode else ""
+    if pick and cfg["mode"].get("") != pick:
         old = cfg["mode"].get("", "(none)")
-        cfg["mode"][""] = "Pure Fiction"
-        _note(d, "Game mode", old, "Pure Fiction")
+        cfg["mode"][""] = pick
+        _note(d, "Game mode", old, pick)
     for i, side in enumerate(SIDES):
         f = d.fights[i] if i < len(d.fights) else None
         if not f:
@@ -753,6 +759,42 @@ def auto_placement(d: Draft, col: dict, zoom: float | None = None) -> dict | Non
 _placed: dict = {}
 
 
+def described_cfg(d: Draft) -> dict:
+    """The card's settings for its description: each uploaded picture (not a layer, so unknown to the
+    template's description) named on its side, cfg["_shown"][field][slot] (profiles._placed reads it). The
+    name is the spelling descriptions.json already knows (the picture's own name "Nikador_M", the Library
+    entry's name / short / id), so its label and tags are used; else the Library name."""
+    from Template_Generator.library.lib import GAMES
+    cfg = dict(d.cfg)
+    spec = spec_for(d.stem) or {}
+    groups = (d.profile or {}).get("description", {}).get("groups", {})
+    g = generator()
+    data = g.yd.load()
+    shown: dict = {}
+    for col in upload_columns(d.stem):
+        up = (d.cfg.get("_upload") or {}).get(col["id"])
+        if not isinstance(up, dict) or not up.get("pic") or not col.get("field") or not col.get("slot"):
+            continue
+        game = up.get("game") or spec.get("game", "")
+        try:
+            lib = json.loads((GAMES / game / "library.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            lib = {}
+        it = next((i for i in lib.get("items", []) for ps in i.get("pictures", {}).values() if up["pic"] in ps), {})
+        f = d.model.fields.get(col["field"], {}) if d.model is not None else {}
+        dgroup = next((k for k, v in groups.items() if f.get("group") in v), "Characters")
+        names = [g.yd.key_for(Path(up["pic"]).stem, dgroup)] + [it.get(k) for k in ("name", "short", "id")]
+        names = [n for n in names if n]
+        dgame = (d.profile or {}).get("description", {}).get("game", game)
+        name = next((n for n in names if g.yd.find(data, dgame, dgroup, g.yd.key_for(n, dgroup))),
+                    it.get("name") or (names[0] if names else ""))
+        if name:
+            shown.setdefault(col["field"], {})[col["slot"]] = name
+    if shown:
+        cfg["_shown"] = shown
+    return cfg
+
+
 def upload_actions(d: Draft) -> tuple[list, list]:
     """Characters uploaded in the Card page (cfg["_upload"][column id]: a library picture that is not a layer of the
     template): ("upload", group, picture, opts) actions that put them where the template's own go, with the look
@@ -945,7 +987,7 @@ def render(d: Draft, progress=lambda m: None) -> dict:
         return {"ok": False, "error": f"GIMP 3's Python was not found: {GIMP_PYTHON}"}
     job = {"dir": str(g.dir), "xcf": eng.template_path(d.stem), "actions": acts, "out": str(out),
            "size": size, "upscaler": upscaler, "also_jpg": bool(d.profile.get("also_jpg")),
-           "stem": d.stem, "cfg": d.cfg}
+           "stem": d.stem, "cfg": described_cfg(d)}
     job_file = g.dir / ".card_job.json"
     runner = g.dir / ".card_runner.py"
     job_file.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
@@ -993,7 +1035,7 @@ def _render_json(d: Draft, g, out: Path, size) -> dict:
         from Template_Generator import pilrender
         res["jpg"] = pilrender.save_jpg(Image.open(out), str(out.with_suffix(".jpg")))
     try:
-        res["txt"] = g.yd.write(d.stem, d.profile, d.cfg, res.get("output") or str(out))
+        res["txt"] = g.yd.write(d.stem, d.profile, described_cfg(d), res.get("output") or str(out))
     except Exception:
         import traceback
         res["warning"] = "description not written:\n" + traceback.format_exc()
@@ -1045,7 +1087,7 @@ def _render_pillow(d: Draft, g, acts, out: Path, size, upscaler, progress) -> di
         from PIL import Image
         res["jpg"] = pilrender.save_jpg(Image.open(out), str(out.with_suffix(".jpg")))
     try:
-        res["txt"] = g.yd.write(d.stem, d.profile, d.cfg, res.get("output") or str(out))
+        res["txt"] = g.yd.write(d.stem, d.profile, described_cfg(d), res.get("output") or str(out))
     except Exception:
         import traceback
         res["warning"] = "description not written:\n" + traceback.format_exc()

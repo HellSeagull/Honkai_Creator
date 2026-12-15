@@ -24,11 +24,15 @@ works with any game (captures the display, not the game), outputs 16:9 1440p fro
 If the NVIDIA overlay is installed it may own these keys; change them in `config.json`.
 
 ## Settings (`config.json`, created on first run)
-* `aspect_mode`: `window` (default: follows your 2560x1440 game window), `crop`, `fit` (black bars), `stretch`, `native`
+* `aspect_mode`: `window` (default: follows your game window; a window of another shape, e.g. fullscreen 2560x1600
+  on a 16:10 screen, keeps its 16:9 middle where the game draws, no black bars), `crop`, `fit` (black bars), `stretch`, `native`
 * `game_process`: list of game exe names to track, e.g. `["StarRail", "GenshinImpact"]`
 * `crop_offset_y`: `-1` centred; `0` keeps the top of the screen; `160` keeps the bottom
 * `codec`: `hevc` (default), `h264`, `av1`; `quality`: 16-23 (lower = better), `max_bitrate_mbps`
 * `replay_seconds`, `fps`, `record_microphone`, volumes, `audio_offset_ms`
+* Sound is kept in a 300 ms cushion so a busy PC (game + capture + encoder) doesn't put short silences in the
+  recording; the cushion's delay is taken back, so picture and sound stay in sync. `app.log` says how many times
+  the sound ran out ("audio: N dropout(s)"), once a minute while recording.
 * `capture_mode`: `auto` tries zero-copy first, then falls back to copying through RAM (needed when
   the laptop panel is driven by the Intel iGPU; set NVIDIA "dGPU only"/MUX mode for best performance).
 

@@ -27,6 +27,7 @@ def save(d: dict):
     tmp = FILE.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, FILE)
+    from creator.watch import touch_seen                  # our own write: not a change from outside
     touch_seen(FILE)
 
 
@@ -93,6 +94,23 @@ def round_of(c: dict, offset: float, now: dt.datetime) -> dict:
                 t = base + dt.timedelta(days=w)
                 (nxt if t > here else prev).append(t)
         out["start"], out["end"] = max(prev), min(nxt)
+        starts = c.get("starts") or []
+        if isinstance(starts, str):
+            starts = [starts]
+        if starts:                                 # it opens at a set time: closed between an end and the next start
+            occ = []
+            for s in starts:
+                wd, h, m = parse_end(s)
+                base = dt.datetime(here.year, here.month, here.day, h, m, tzinfo=tz) + dt.timedelta(
+                    days=wd - here.weekday())
+                occ += [base + dt.timedelta(days=w) for w in (-14, -7, 0, 7)]
+            s = max(t for t in occ if t < out["end"])
+            if here >= s:
+                out["start"] = s
+            else:                                  # closed: the round that just ended, and when the next opens
+                e0 = max(prev)
+                out["start"], out["end"] = max(t for t in occ if t < e0), e0
+                out["open"], out["next"] = False, s
     except (ValueError, TypeError) as e:
         out["error"] = str(e) or "can't be read"
     return out

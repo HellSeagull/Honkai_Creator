@@ -10,7 +10,7 @@ from tkinter import filedialog
 from PIL import Image
 
 from ..engine import AUDIO_EXT
-from ..engine import probe
+from ..engine import loops_in, per_clip_slots, probe
 from ..rules import MUSIC_DURING, SECTIONS, during_sections, parse_repeat
 from creator.look import YELLOW, YELLOW_HI, YELLOW_INK, WHITE, DIM, FAINT, UI, YELLOW_HEX, GOLD_HEX, Paint
 from .common import APP_DIR, fmt_len
@@ -24,6 +24,7 @@ class MusicPage:
     SOUND = [  # group, [(key, label, kind, hint)]
         ("VOLUME", [("music_volume", "Music volume", "num", "0 - 1"), ("clip_volume", "Clip sound", "num", "0 - 1")]),
         ("MUSIC", [("music_during", "Plays during", "during", ""), ("music_loop", "Loop the music", "bool", ""),
+                   ("music_per_clip", "One track per clip", "bool", ""),
                    ("music_fade_in", "Fade in", "num", "s"), ("music_fade_out", "Fade out", "num", "s")]),
         ("DUCKING  (music dips under the clips' sound)",
          [("duck", "Duck under clips", "bool", ""), ("duck_threshold_db", "Threshold", "num", "dB"),
@@ -55,7 +56,9 @@ class MusicPage:
         for t in tracks:
             lanes.setdefault(t["during"], []).append(t)
         out = []
+        main = self.cproj.settings.get("music_during", "all")
         for during, ts in lanes.items():
+            loop = bool(self.cproj.settings.get("music_loop", True)) and loops_in(during, main)
             lane = {"during": during, "range": None, "segs": [], "error": ""}
             out.append(lane)
             try:
@@ -72,6 +75,13 @@ class MusicPage:
             if m0 is None or any(t["len"] is None for t in ts):
                 continue
             lane["range"] = (m0, m1)
+            slots = per_clip_slots(seq, during, len(ts)) if self.cproj.settings.get("music_per_clip") else None
+            if slots:       # one track per content clip: cut (faded) at the clip's end, or looped to it
+                for a, b, k in slots:
+                    t = ts[k]
+                    end = b if loop or t["len"] >= b - a else a + t["len"]
+                    lane["segs"].append((a, end, t, True))
+                continue
             span = m1 - m0
             fixed = sum(t["len"] * (t["cut"].repeat if isinstance(t["cut"].repeat, int) else 1)
                         for t in ts if t["cut"].repeat != "fill")
@@ -158,8 +168,13 @@ class MusicPage:
                         p.text(X(a) + 5, y + 9, self.fit(Path(t["file"]).stem, 8, "", X(b) - X(a) - 10), 8,
                                fill="#1c1838", anchor="w")
                 covered = sum(b - a for a, b, *_ in lane["segs"])
-                if covered < (m1 - m0) - 0.5:
-                    p.text(X(m1), y + 9, f"silent {fmt_len((m1 - m0) - covered)}  ", 8, fill="#ffb27a", anchor="e")
+                if covered < (m1 - m0) - 0.5:           # in the silent gap if it fits, else just after the lane
+                    label = f"silent {fmt_len((m1 - m0) - covered)}"
+                    lw = p.tw(label, 8, "")
+                    if X(m1) - X(m0 + covered) >= lw + 10:
+                        p.text(X(m1) - 5, y + 9, label, 8, fill="#ffb27a", anchor="e")
+                    elif X(m1) + 8 + lw <= tx1:
+                        p.text(X(m1) + 8, y + 9, label, 8, fill="#ffb27a", anchor="w")
             else:
                 p.text(tx0, y + 9, "that part of the video is empty: this music doesn't play", 9, fill=FAINT,
                        anchor="w")
@@ -184,10 +199,20 @@ class MusicPage:
         p.text(x0, y + 16, "TRACKS", 11, "semi", fill=GOLD_HEX, anchor="w")
         p.text(x0 + 80, y + 16, f"{len(proj.music)} file{'s' if len(proj.music) != 1 else ''}", 10, fill=FAINT,
                anchor="w")
+        mixing = getattr(self, "_mixing", False)
         for j, (label, ic, fn, key) in enumerate((("Add", "add", self.add_music, "madd"),
-                                                  ("Pick…", "note", self.pick_music, "mpick"))):
+                                                  ("Pick…", "note", self.pick_music, "mpick"),
+                                                  ("Mixing…" if mixing else "Auto mix", "\ue9e9", self.auto_mix,
+                                                   "mauto"))):
             bx1 = x1 - j * 100
             box = (bx1 - 92, y + 3, bx1, y + 29)
+            if key == "mauto":                                  # one click: the music balanced with the game sound
+                p.pill(box, YELLOW + ((255 if self.hover_key == key else 215) if not mixing else 120,), False)
+                p.icon(box[0] + 18, y + 16, ic, 9, YELLOW_INK)
+                p.text(box[0] + 32, y + 16, self.fit(label, 10, "semi", box[2] - box[0] - 38), 10, "semi",
+                       fill=YELLOW_INK, anchor="w")
+                self.hits.append((box, fn, key))
+                continue
             p.glass(box, 13, tint=(255, 255, 255, 50 if self.hover_key == key else 22))
             p.icon(box[0] + 18, y + 16, ic, 9)
             p.text(box[0] + 32, y + 16, label, 10, "semi", anchor="w")
@@ -271,6 +296,9 @@ class MusicPage:
         # fields where the longest hint (and the ‹ during › box, 180 wide) still fit inside the panel
         hint_w = max((p.tw(it[3], 8) for _, items in self.SOUND for it in items if it[3]), default=0)
         fx = x1 - 20 - max(110, 72 + hint_w)
+        # rows closer together when the panel is short (every setting stays inside it)
+        n_rows, n_groups = sum(len(items) for _, items in self.SOUND), len(self.SOUND)
+        step = max(28, min(34, (y1 - y - 16 - n_groups * 32) / n_rows))
         for group, items in self.SOUND:
             p.text(x0 + 20, y + 8, group, 9, "semi", fill=GOLD_HEX, anchor="w")
             y += 24
@@ -300,7 +328,7 @@ class MusicPage:
                         hk = ("sdur", d)
                         p.icon(bx, y + 14, ic, 8, WHITE if self.hover_key == hk else DIM)
                         self.hits.append(((bx - 13, box[1], bx + 13, box[3]), lambda d=d: self.cycle_during(d), hk))
-                y += 34
+                y += step
             y += 8
             if y > y1 - 30:
                 break
@@ -562,7 +590,13 @@ class MusicPage:
         total = sum((self.pk_len(f) or 0) * int(pk["repeats"].get(f, "1")) for f in picks
                     if pk["repeats"].get(f, "1") != "fill")
         msg = f"Picked music {fmt_len(total)[:-2]}{' + fill' if fill else ''}   ·   content to cover {fmt_len(content)[:-2]}"
-        if fill:
+        n_clips = len(rows["content"])
+        if self.cproj.settings.get("music_per_clip") and picks:
+            msg += (f"   →  one track per clip: {len(picks)} track{'s' if len(picks) != 1 else ''} for {n_clips} "
+                    f"clip{'s' if n_clips != 1 else ''}" + ("  (then from the first again)" if len(picks) < n_clips
+                                                           else "  (the last ones unused)" if len(picks) > n_clips
+                                                           else ""))
+        elif fill:
             msg += "   →  covered" if total < content else "   →  already longer: the fill track won't play"
         elif picks and total < content:
             msg += ("   →  shorter: the playlist starts again (Loop is on)" if self.cproj.settings.get("music_loop", True)
@@ -582,6 +616,42 @@ class MusicPage:
                 p.text((box[0] + box[2]) / 2, by + 19, label, 11, "semi", anchor="center")
             self.hits.append((box, fn, key))
             rx1 -= bw + 12
+
+    def auto_mix(self):
+        """Auto mix: listens to the clips and the music, then sets Clip sound / Music volume / ducking / loudness
+        so the music sits just under the game sound (videomaker/automix.py). Runs in the background."""
+        if getattr(self, "_mixing", False) or not self.cproj:
+            return
+        self.commit_sound()
+        rules = self.clip_rules()
+        if rules is None:
+            self.message = "⚠ No rules for this preset: fix rules.json first."
+            return self.redraw()
+        proj = self.cproj
+        self._mixing = True
+        self.message = "Auto mix: listening to the clips and the music…"
+        self.redraw()
+
+        def say(text):
+            self.calls.put(lambda: (setattr(self, "message", "Auto mix: " + text[:1].lower() + text[1:]),
+                                    self.redraw_later()))
+
+        def work():
+            from ..automix import automix
+            try:
+                got, msg = automix(proj, rules, say)
+            except Exception as e:
+                got, msg = None, f"⚠ Auto mix failed: {e}"
+            self.calls.put(lambda: self._auto_mix_done(proj, got, msg))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _auto_mix_done(self, proj, got, msg):
+        self._mixing = False
+        if got and proj is self.cproj:
+            proj.settings.update(got)
+            self.save_clips()
+        self.message = msg
+        self.redraw()
 
     def add_music(self):
         types = [("Audio", " ".join(f"*{e}" for e in sorted(AUDIO_EXT))), ("All files", "*.*")]

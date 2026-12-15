@@ -166,9 +166,15 @@ def _anomaly_name(cfg):
 # "teams": [[(character layer, rank), ...], ...]}; "groups": the layer groups holding
 # the bosses / characters, added to descriptions.json when the template is read.
 def _placed(cfg, field, order="LMR"):
-    """Layers of a "place" field, by side."""
+    """Layers of a "place" field, by side. A side showing an uploaded picture instead (the Card page of
+    Honkai Creator: cfg["_shown"][field][side] = its name, set when the description is written) gives that name."""
     v = cfg.get(field) or {}
-    return [n for side in order for n, s in v.items() if s == side]
+    shown = (cfg.get("_shown") or {}).get(field) or {}
+    out = []
+    for side in order:
+        layers = [n for n, s in v.items() if s == side]
+        out += layers or ([shown[side]] if shown.get(side) else [])
+    return out
 
 
 def _picked(cfg, field, slots=None):

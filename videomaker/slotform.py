@@ -147,6 +147,31 @@ def _field(d, ref):
 
 PIC_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
 
+# words of downloaded file names that are not the character's name
+_FILE_NOISE = {"render", "renders", "hoyo", "transparent", "transparents", "upscayl", "upscaled", "standard",
+               "copy", "copie", "de", "final", "png", "jpg", "hd", "4k", "2x", "4x", "art", "official", "splash"}
+
+
+def _guess_name(stem: str) -> str:
+    """A name from a file name: 'Silverwolf_Render11_Hoyo-transparents (1)' -> 'Silverwolf'."""
+    words = [w for w in re.split(r"[\s_\-()\[\].,]+", str(stem or "")) if w]
+    keep = [w for w in words if not re.search(r"\d", w) and w.lower() not in _FILE_NOISE]
+    keep = keep[:4]
+    return " ".join(w if w != w.lower() else w[:1].upper() + w[1:] for w in keep)
+
+
+def _owner_matches(items: list, stem: str, guess: str) -> list:
+    """Library entries this picture is likely of (its file name holds their name / short / id), best first."""
+    fold = lambda t: re.sub(r"[^a-z]", "", str(t or "").lower())
+    hay = fold(stem) + " " + fold(guess)
+    out = []
+    for it in items:
+        keys = {fold(it.get(k)) for k in ("name", "short", "id")} - {""}
+        hit = max((len(k) for k in keys if len(k) >= 3 and (k in hay or (guess and k == fold(guess)))), default=0)
+        if hit or (guess and cs.same_boss(guess, it.get("name", ""))):
+            out.append((-hit, it.get("name", ""), it))
+    return [it for *_, it in sorted(out, key=lambda x: (x[0], x[1]))]
+
 
 def _piece_mark(stem: str, order) -> re.Match | None:
     """Where a piece of a set is named in a file name: "(T)", or "_T" / "-T" / " T" on its own (the last one)."""
@@ -436,19 +461,31 @@ class SlotForm:
         self.message = f"{Path(rel).name}: moved to the Recycle Bin."
         self.redraw_later()
 
+    def sf_upload_pics(self, d, spec, col, it) -> list[str]:
+        """The pictures of entry it that can be uploaded in this column, newest first (the first is the default)."""
+        if not col.get("upload") or it is None:
+            return []
+        pics = list(it.get("pictures", {}).get(spec.get("style", ""), []))
+        if spec.get("any_style") or col["upload"].get("auto") is not None:
+            # a template.json slot / placed by its face: any picture, a layer's too, of another style too
+            # (added as "default"…), its own style first
+            pics += [r for ps in it.get("pictures", {}).values() for r in ps if r not in pics]
+            return pics
+        if pics and Path(pics[0]).stem in self.sf_names(d):   # its newest is one of the template's layers
+            return []
+        return [r for r in pics if Path(r).stem not in self.sf_names(d)]
+
     def sf_upload_pic(self, d, spec, col, it) -> str | None:
         """The picture of entry it to upload in this column: its newest of the style, when that is not a layer."""
-        if not col.get("upload"):
-            return None
-        pics = it.get("pictures", {}).get(spec.get("style", ""), [])
-        if spec.get("any_style"):                             # a template.json slot: any picture of the entry
-            pics = pics or [r for ps in it.get("pictures", {}).values() for r in ps]
-            return pics[0] if pics else None
-        if col["upload"].get("auto") is not None:             # placed by its face: any picture, a layer's too,
-            if not pics:                                      # of another style too (added as "default"…)
-                pics = [r for ps in it.get("pictures", {}).values() for r in ps]
-            return pics[0] if pics else None
-        return pics[0] if pics and Path(pics[0]).stem not in self.sf_names(d) else None
+        pics = self.sf_upload_pics(d, spec, col, it)
+        return pics[0] if pics else None
+
+    def sf_pictures(self, d, spec, ref, it) -> list[tuple[str, str]]:
+        """Every picture of entry it the column can show: ("up", picture) to upload, or (layer, picture)."""
+        if it is None:
+            return []
+        ups = self.sf_upload_pics(d, spec, ref, it)
+        return [("up", r) for r in ups] if ups else list(self.sf_candidates(d, spec, ref, it))
 
     def sf_candidates(self, d, spec, ref, it) -> list:
         """(layer, picture) of entry it that this column can show, best first."""
@@ -498,7 +535,7 @@ class SlotForm:
         title = f"{col['label']}: " + (one if gear else ("add a " if col.get("multi") else "choose a") +
                                        ("n " if one[:1] in "aeiou" and not col.get("multi") else " ") + one)
         self.sf_pick = {"stem": d.stem, "col": col, "gear": gear, "kind": kind, "step": "item", "item": None,
-                        "scroll": 0, "title": title}
+                        "scroll": 0, "title": title, "q": "", "focus": True}
         self.slide(1)
         self.redraw_later()
 
@@ -513,7 +550,9 @@ class SlotForm:
         self.tg_changed(d)
         self.slide(-1)
 
-    def sf_choose(self, d, spec, it):
+    def sf_choose(self, d, spec, it, pick=None):
+        """Entry it chosen. With several pictures of it (outfits, crops), the next step shows them: pick = the
+        one clicked there, ("up", picture) or (layer, picture); "first" = its default one without asking."""
         pk = self.sf_pick
         lib = library(spec["game"])
         col, gear = pk["col"], pk["gear"]
@@ -524,16 +563,22 @@ class SlotForm:
             if not self.sf_layers(d, ref):
                 self.sf_put(d, ref, None)
             return self._sf_done(d)
-        up = self.sf_upload_pic(d, spec, ref, it)
+        pics = self.sf_pictures(d, spec, ref, it)
+        if pick is None and len(pics) > 1:
+            pk.update(step="pic", item=it, scroll=0)
+            self.slide(1)
+            return self.redraw_later()
+        if pick in (None, "first"):
+            pick = pics[0] if pics else None
+        if pick is None:
+            self.message = f"⚠ {it['name']}: no picture of it in this template."
+            return self.redraw_later()
+        up = pick[1] if pick[0] == "up" else None
         layer = None
         if up:                                                   # a new picture: put in by the render
             self.sf_put_upload(d, ref, up, spec["game"])
         else:
-            cands = self.sf_candidates(d, spec, ref, it)
-            if not cands:
-                self.message = f"⚠ {it['name']}: no picture of it in this template."
-                return self.redraw_later()
-            layer = cands[0][0]
+            layer = pick[0]
             self.sf_put(d, ref, layer)
         if not gear:
             if col.get("value"):
@@ -622,22 +667,48 @@ class SlotForm:
             if im is None:
                 self.message = "⚠ No picture in the clipboard (copy one: right-click → Copy image)."
                 return self.redraw_later()
-        im = clean_picture(im)
+        self._sf_ask_owner(d, spec, clean_picture(im), name, "", face=True)
+
+    # -- a new picture: whose is it? (an entry of the Library, or a new one under the name typed)
+    def _sf_ask_owner(self, d, spec, im, name, note, face):
+        pk = self.sf_pick
+        lib = library(spec["game"])
+        guess = _guess_name(name)
+        pk.update(step="owner", scroll=0, new={"im": im, "name": guess, "note": note, "face": face,
+                                               "matches": _owner_matches(lib.of_kind(pk["kind"]), name, guess)})
+        self.message = ""
+        self.slide(1)
+        self.redraw_later()
+
+    def sf_owner(self, d, spec, it):
+        """The new picture goes to entry it (None: a new entry under the name typed), then is placed as before."""
+        pk = self.sf_pick
+        new = pk.pop("new")
+        im, name = new["im"], (new["name"] or "").strip()
+        if it is None and not name:
+            pk["new"] = new
+            self.message = "⚠ Type its name first (or pick one of the Library)."
+            return self.redraw_later()
+        if it is None:
+            lib = library(spec["game"])
+            it = lib.new_item(pk["kind"], name)
+        name = it["name"]
+        col = pk["gear"] or pk["col"]
         u = col.get("upload") or {}
         aspect = _tile_aspect(u)
-        if u.get("face") and aspect:                           # cut around the face now, as the template's own
+        if new["face"] and u.get("face") and aspect:          # cut around the face now, as the template's own
             from Template_Generator import facecrop
             self.message = "Finding the face…"
             self.redraw()
             self.update_idletasks()
             box = facecrop.face_frame(im, aspect, **_framing(u))
             if box is None:                                    # not found: the user draws the area
-                pk.update(step="crop", crop={"im": im, "name": name, "aspect": aspect, "rel": None,
+                pk.update(step="crop", crop={"im": im, "name": name, "item": it, "aspect": aspect, "rel": None,
                                              "box": _default_area(im.size, aspect)})
                 self.message = "No face found: draw the area to keep on the picture, or click the face."
                 return self.redraw_later()
-            return self._sf_save_new(d, spec, im, name, box, " Face cropped (Re-crop to change it).")
-        return self._sf_save_new(d, spec, im, name, None, "")
+            return self._sf_save_new(d, spec, im, name, box, " Face cropped (Re-crop to change it).", it)
+        return self._sf_save_new(d, spec, im, name, None, new["note"], it)
 
     def _sf_new_set(self, d, spec, files, pieces) -> bool:
         """A set of pieces (stigmata) added from its files: True when handled (saved, or why not shown). A
@@ -649,17 +720,20 @@ class SlotForm:
             self.message = "⚠ " + err + "."
             self.redraw_later()
             return True
-        self._sf_save_new(d, spec, im, name, None, f" Made of its {' / '.join(pieces.get('order', []))} pieces.")
+        self._sf_ask_owner(d, spec, im, name, f" Made of its {' / '.join(pieces.get('order', []))} pieces.", face=False)
         return True
 
-    def _sf_save_new(self, d, spec, im, name, box, note):
+    def _sf_save_new(self, d, spec, im, name, box, note, it=None):
         """A new picture into the Library (cut to box, its uncut original kept in _full/ for Re-crop) and into
         the column."""
         from Template_Generator import facecrop
         pk = self.sf_pick
         lib = library(spec["game"])
         col = pk["gear"] or pk["col"]                          # (a gear can take uploads too)
-        it = next((i for i in lib.of_kind(pk["kind"]) if name and cs.same_boss(name, i["name"])), None)
+        if it is None:
+            it = next((i for i in lib.of_kind(pk["kind"]) if name and cs.same_boss(name, i["name"])), None)
+        elif it not in lib.items:                              # (the Library was read again meanwhile)
+            it = next((i for i in lib.items if i.get("id") == it.get("id")), None) or lib.new_item(pk["kind"], name)
         if it is None:
             it = lib.new_item(pk["kind"], name or lib.one(pk["kind"]))
         stem = name or lib.one(pk["kind"])
@@ -678,7 +752,7 @@ class SlotForm:
         except OSError as e:
             self.message = f"⚠ library.json could not be saved: {e}"
         pk["step"] = "item"
-        self.sf_choose(d, spec, it)
+        self.sf_choose(d, spec, it, "first")         # the new picture: no need to ask
         if box:
             _upload(d, col, True)["area"] = [round(v) for v in box]        # where Re-crop starts
         self.message = f"{it['name']}: new picture saved in the Library." + note
@@ -913,7 +987,7 @@ class SlotForm:
             return self.sf_face_done(d, box)
         im = cr["im"]
         if cr["rel"] is None:                                  # a new upload
-            return self._sf_save_new(d, spec, im, cr["name"], box, " Area cropped." if box else "")
+            return self._sf_save_new(d, spec, im, cr["name"], box, " Area cropped." if box else "", cr.get("item"))
         lib = library(cr["game"])
         path = lib.path(cr["rel"])
         full = path.parent / "_full" / path.name
@@ -948,7 +1022,16 @@ class SlotForm:
 
     def sf_cycle(self, d, spec, ref, it, layer, step):
         """The next picture of the same entry (another outfit / crop)."""
-        cands = [l for l, _ in self.sf_candidates(d, spec, ref, it)]
+        pics = self.sf_pictures(d, spec, ref, it)
+        if pics and pics[0][0] == "up":                     # uploaded pictures: the next one replaces it
+            rels = [r for _, r in pics]
+            cur = _upload(d, ref).get("pic")
+            if len(rels) > 1:
+                new = rels[(rels.index(cur) + step) % len(rels)] if cur in rels else rels[0]
+                self.sf_put_upload(d, ref, new, spec["game"])
+                self.tg_changed(d)
+            return
+        cands = [l for l, _ in pics]
         if layer in cands and len(cands) > 1:
             new = cands[(cands.index(layer) + step) % len(cands)]
             if _field(d, ref).get("kind") == "toggles":
@@ -1244,7 +1327,7 @@ class SlotForm:
             y += ph + 6
             if not dry:
                 name = (it.get("short") or it["name"]) if it else ("not in the library" if layer else "—")
-                more = it is not None and len(self.sf_candidates(d, spec, col, it)) > 1
+                more = it is not None and len(self.sf_pictures(d, spec, col, it)) > 1
                 self._t(p, (X + X1) / 2, y + 9, self.fit(name, 9, "semi", X1 - X - (44 if more else 0)), 9, "semi",
                         fill=WHITE if it else FAINT, anchor="center")
                 if more:
@@ -1395,6 +1478,105 @@ class SlotForm:
             y += h + gap
         return y - gap
 
+    def _sf_owner_view(self, p, box, d, spec, lib, pk):
+        """Step "owner": the new picture on the left; a new entry under a typed name, or one of the Library's
+        (likely ones first, gold) to add it to."""
+        x0, y0, x1, y1 = box
+        new = pk["new"]
+        one = lib.one(pk["kind"]).lower()
+        pw = 220
+        th = new.get("thumb")
+        if th is None or th.width > p.K(pw) or max(th.size) < p.K(pw) - 2:
+            th = new["im"].copy()
+            th.thumbnail((p.K(pw), p.K(pw)))
+            new["thumb"] = th = th.convert("RGBA")
+        p.composite(th, p.K(x0 + pw / 2) - th.width // 2, p.K(y0 + pw / 2) - th.height // 2)
+        X = x0 + pw + 30
+        p.text(X, y0 + 4, f"A new {one}: its name", 9, fill=DIM)
+        bw = 120
+        ew = min(360, x1 - X - bw - 12)
+        self.tg_entry(f"{d.stem}|sf-owner", (X, y0 + 24, X + ew, y0 + 54), new["name"],
+                      lambda text: new.update(name=text), live=True)
+        b = (X + ew + 12, y0 + 22, X + ew + 12 + bw, y0 + 56)
+        hot = self.hover_key == "sf-owner-new"
+        p.pill(b, (YELLOW + (255,)) if hot else (YELLOW + (225,)), False)
+        p.text((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, "Create", 10, "semi", fill=YELLOW_INK, anchor="center")
+        self.hits.append((b, lambda: self.sf_owner(d, spec, None), "sf-owner-new"))
+        p.text(X, y0 + 74, f"Or add it to a {one} of the Library" + (" (likely ones first)" if new["matches"] else ""),
+               9, fill=DIM, width=x1 - X, lines=1)
+        likely = new["matches"]
+        items = likely + sorted((i for i in lib.of_kind(pk["kind"]) if i not in likely),
+                                key=lambda i: i.get("name", "").lower())
+        TW, TH, GAP = 112, 140, 10
+        gy0 = y0 + 96
+        cols = max(1, int((x1 - X + GAP) // (TW + GAP)))
+        rows_vis = max(1, int((y1 - gy0 + GAP) // (TH + GAP)))
+        rows = (len(items) + cols - 1) // cols
+        pk["scroll"] = min(pk["scroll"], max(0, rows - rows_vis))
+        for i, it in enumerate(items[pk["scroll"] * cols:(pk["scroll"] + rows_vis) * cols]):
+            r, c = divmod(i, cols)
+            tx, ty = X + c * (TW + GAP), gy0 + r * (TH + GAP)
+            b = (tx, ty, tx + TW, ty + TH)
+            key = f"sf-owner:{it.get('id')}"
+            hot = self.hover_key == key
+            self._rr(p, b, 12, (255, 255, 255, 40 if hot else 16), clip=False)
+            if it in likely:
+                p.outline(b, 12, GOLD + (255,), 2)
+            pic = lib.first_picture(it)
+            if pic:
+                im = self.sf_thumb(lib, pic, p.K(TW - 16))
+                if im:
+                    p.composite(im, p.K(tx + TW / 2) - im.width // 2, p.K(ty + 4 + (TW - 16) / 2 + 4) - im.height // 2)
+            p.text(tx + TW / 2, ty + TH - 24, self.fit(it.get("short") or it["name"], 9, "semi", TW - 10), 9, "semi",
+                   anchor="center")
+            n = sum(len(v) for v in it.get("pictures", {}).values())
+            p.text(tx + TW / 2, ty + TH - 10, f"{n} picture{'s' if n != 1 else ''}", 7, fill=FAINT, anchor="center")
+            self.hits.append((b, lambda it=it: self.sf_owner(d, spec, it), key))
+        if rows > rows_vis:
+            th_ = max(30, (y1 - gy0) * rows_vis / rows)
+            t = gy0 + (y1 - gy0 - th_) * pk["scroll"] / max(1, rows - rows_vis)
+            p.rect((x1 + 12, t, x1 + 16, t + th_), (255, 255, 255, 70))
+
+    def _sf_pic_view(self, p, box, d, spec, lib, ref, pk):
+        """Step "pic": every picture of the entry clicked (outfits, crops); click one to use it."""
+        x0, y0, x1, y1 = box
+        it = pk["item"]
+        pics = self.sf_pictures(d, spec, ref, it)
+        cur = _upload(d, ref).get("pic") or next((l for l in self.sf_layers(d, ref)), None)
+        TW, TH, GAP = 180, 206, 12
+        items = ["back"] + pics
+        cols = max(1, int((x1 - x0 + GAP) // (TW + GAP)))
+        rows_vis = max(1, int((y1 - y0 + GAP) // (TH + GAP)))
+        rows = (len(items) + cols - 1) // cols
+        pk["scroll"] = min(pk["scroll"], max(0, rows - rows_vis))
+        for i, pic in enumerate(items[pk["scroll"] * cols:(pk["scroll"] + rows_vis) * cols]):
+            r, c = divmod(i, cols)
+            tx, ty = x0 + c * (TW + GAP), y0 + r * (TH + GAP)
+            b = (tx, ty, tx + TW, ty + TH)
+            if pic == "back":                                    # back to the whole list
+                hot = self.hover_key == "sf-pic-back"
+                self._rr(p, b, 12, (255, 255, 255, 40 if hot else 16), clip=False)
+                p.icon(tx + TW / 2, ty + TH / 2 - 14, "left", 18, WHITE if hot else DIM)
+                p.text(tx + TW / 2, ty + TH / 2 + 20, "Back to the list", 9, "semi", fill=WHITE if hot else DIM,
+                       anchor="center", width=TW - 16, lines=1)
+                self.hits.append((b, lambda: (pk.update(step="item", item=None, scroll=0), self.slide(-1),
+                                              self.redraw_later()), "sf-pic-back"))
+                continue
+            layer, rel = pic
+            key = f"sf-pic:{layer}:{rel}"
+            hot = self.hover_key == key
+            self._rr(p, b, 12, (255, 255, 255, 40 if hot else 16), clip=False)
+            if cur in (rel, layer):
+                p.outline(b, 12, GOLD + (255,), 2)
+            self._sf_pic(p, lib, rel, (tx + 8, ty + 8, tx + TW - 8, ty + TW - 8))
+            p.text(tx + TW / 2, ty + TH - 16, self.fit(Path(rel).stem if layer == "up" else layer, 8, "semi",
+                                                       TW - 12), 8, "semi", fill=WHITE, anchor="center")
+            self.hits.append((b, lambda pic=pic: self.sf_choose(d, spec, it, pic), key))
+        if rows > rows_vis:
+            th = max(30, (y1 - y0) * rows_vis / rows)
+            t = y0 + (y1 - y0 - th) * pk["scroll"] / max(1, rows - rows_vis)
+            p.rect((x1 + 12, t, x1 + 16, t + th), (255, 255, 255, 70))
+
     # -- the picker over the form
     def sf_picker(self, p, box, d, spec):
         lib = library(spec["game"])
@@ -1407,7 +1589,9 @@ class SlotForm:
         title = (pk["title"] if pk["step"] == "item" else f"{pk['col']['label']}: placement"
                  if pk["step"] == "adjust" else f"{pk['col']['label']}: the face"
                  if pk["step"] == "crop" and pk["crop"].get("mode") == "face" else f"{pk['col']['label']}: the area to keep"
-                 if pk["step"] == "crop" else f"{pk['item']['name']}: which type?")
+                 if pk["step"] == "crop" else f"{pk['item']['name']}: which picture?"
+                 if pk["step"] == "pic" else f"New picture: which {library(spec['game']).one(pk['kind']).lower()}?"
+                 if pk["step"] == "owner" else f"{pk['item']['name']}: which type?")
         p.text(X, Y, title, 13, "semi", width=x1 - X - 80, lines=1)
         p.rect((X + 1, Y + 30, X + 19, Y + 33), YELLOW + (255,))
         cx = x1 - 34
@@ -1427,10 +1611,23 @@ class SlotForm:
             p.text(fb[0] + 28, Y + 14, label, 9, "semi", fill="#1c1838" if on else WHITE, anchor="w")
             self.hits.append((fb, lambda: (setattr(self, "sf_all", not self.sf_all), pk.update(scroll=0),
                                            self.redraw_later()), "sf-only"))
+            # search: typed words filter the entries live (name, short name, id), in every mode's picker
+            sw = min(280, max(120, fb[0] - 12 - (X + p.tw(title, 13, "semi") + 24)))
+            sb = (fb[0] - 12 - sw, Y, fb[0] - 12, Y + 28)
+            p.icon(sb[0] - 14, Y + 14, "search", 9, DIM)
+            self.tg_entry("sf-search", sb, pk.get("q", ""), lambda text: pk.update(q=text, scroll=0), live=True)
+            if pk.pop("focus", False):
+                e = self.tg_entries.get("sf-search", (None,))[0]
+                if e is not None:
+                    self.after_idle(e.focus_set)
         if pk["step"] == "adjust":
             return self._sf_adjust_view(p, (X, Y + 50, x1 - 24, y1 - 18), d, spec, pk)
         if pk["step"] == "crop":
             return self._sf_crop_view(p, (X, Y + 50, x1 - 24, y1 - 18), d, spec, pk)
+        if pk["step"] == "owner":
+            return self._sf_owner_view(p, (X, Y + 50, x1 - 24, y1 - 16), d, spec, lib, pk)
+        if pk["step"] == "pic":
+            return self._sf_pic_view(p, (X, Y + 50, x1 - 24, y1 - 16), d, spec, lib, ref, pk)
         if pk["step"] == "type":
             it = pk["item"]
             cands = self.sf_candidates(d, spec, ref, it)
@@ -1457,8 +1654,17 @@ class SlotForm:
 
         def usable(it):
             return bool(self.sf_candidates(d, spec, ref, it)) or bool(self.sf_upload_pic(d, spec, upcol, it))
-        entries = [it for it in lib.of_kind(pk["kind"]) if self.sf_all or usable(it)]
-        items = new + ([] if pk["col"].get("multi") and not pk["gear"] else [None]) + entries
+        words = _fold(pk.get("q", "")).split()
+
+        def found(it):
+            hay = _fold(" ".join(str(it.get(k) or "") for k in ("name", "short", "id")))
+            return all(w in hay for w in words)
+        entries = [it for it in lib.of_kind(pk["kind"]) if (self.sf_all or usable(it)) and found(it)]
+        items = new + ([] if words or (pk["col"].get("multi") and not pk["gear"]) else [None]) + entries
+        if words and not entries:
+            p.text((X + x1 - 24) / 2, Y + 50 + (150 if new else 0) + 40, f"Nothing called “{pk['q'].strip()}”"
+                   + ("" if self.sf_all else " in this template (turn off “This template only” to see the rest)"),
+                   10, fill=DIM, anchor="center", width=x1 - 48 - X, lines=2)
         TW, TH, GAP = 112, 140, 10
         gy0 = Y + 50
         cols = max(1, int((x1 - 24 - X + GAP) // (TW + GAP)))
@@ -1537,6 +1743,12 @@ class SlotForm:
             th = max(30, (bot - top) * rows_vis / rows)
             t = top + (bot - top - th) * pk["scroll"] / max(1, rows - rows_vis)
             p.rect((x1 - 12, t, x1 - 8, t + th), (255, 255, 255, 70))
+
+
+def _fold(text: str) -> str:
+    """Lower case without accents, for the picker's search ("Mobius" finds "Möbius")."""
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c))
 
 
 class PicDrag:

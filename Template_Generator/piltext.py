@@ -153,7 +153,8 @@ def draw(style: Style, runs: list, box_width: float | None = None, justify: str 
     lines, w, h = layout(style, runs)
     just = justify or style.t.get("justify") or "left"
     bw = box_width if box_width else w
-    pad = 40
+    # a raised (Pango "rise") or lowered run goes out of the line: the margin holds it, else its letters are cut
+    pad = 40 + int(np.ceil(max((abs(it[1]) for ln in lines for it in ln["items"]), default=0)))
     W, H = int(np.ceil(max(bw, w))) + 2 * pad, int(np.ceil(h)) + 2 * pad
     alpha = np.zeros((H, W), np.float32)
     color = np.zeros((H, W, 3), np.float32)

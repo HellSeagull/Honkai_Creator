@@ -25,7 +25,7 @@ from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
 
-from audio import AudioCapture, AudioFeeder
+from audio import EXTRA_DELAY_MS, AudioCapture, AudioFeeder
 from config import APP_DIR
 
 log = logging.getLogger("recorder")
@@ -187,7 +187,18 @@ def plan_geometry(cfg: dict, sw: int, sh: int, window_crop: tuple | None = None)
     ow, oh = int(cfg["output_width"]), int(cfg["output_height"])
     if mode == "window":
         if window_crop:
-            cw, ch, _, _ = window_crop
+            cw, ch, wx, wy = window_crop
+            ar = ow / oh
+            if abs(cw / ch - ar) > 0.01:
+                # a window of another shape (fullscreen on a 16:10 screen: the game draws its 16:9 picture in the
+                # middle, black above and below): its middle at the output's shape, not the whole window fitted
+                # (that added black bars at the sides too)
+                nw, nh = (cw, _even(cw / ar)) if cw / ch < ar else (_even(ch * ar), ch)
+                oy = (ch - nh) // 2
+                if cfg.get("crop_offset_y", -1) >= 0 and (cw, ch) == (sw, sh):
+                    oy = max(0, min(cfg["crop_offset_y"], ch - nh))
+                cw, ch, wx, wy = nw, nh, wx + (window_crop[0] - nw) // 2, wy + oy
+                window_crop = (cw, ch, wx, wy)
             crop = None if (cw, ch) == (sw, sh) else window_crop
             scale = None if (cw, ch) == (ow, oh) else ("fit", ow, oh)
             return {"crop": crop, "scale": scale, "size": (ow, oh) if scale else (cw, ch)}
@@ -391,7 +402,7 @@ class CaptureEngine:
         cmd = [self.ffmpeg, "-hide_banner", "-loglevel", "warning", "-nostdin" if audio_rate is None else "-y",
                "-f", "lavfi", "-i", vf]
         if audio_rate:
-            off = int(self.cfg["audio_offset_ms"])
+            off = int(self.cfg["audio_offset_ms"]) - EXTRA_DELAY_MS   # (the audio cushion's extra delay)
             if off:
                 cmd += ["-itsoffset", f"{off / 1000:.3f}"]
             cmd += ["-f", "f32le", "-ar", str(audio_rate), "-ac", "2",

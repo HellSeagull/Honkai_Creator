@@ -476,6 +476,12 @@ def compose(clips, card_path: str | None, cfg: dict, values: dict, urls: list[st
         if c.section == "content" and cfg.get("phases") and preset and not c.info.is_image:
             from .phases import phases_for_video   # numpy: only loaded when a preset uses phases
             pl = phase_lines(c, t, phases_for_video(c.path, preset) or [])
+            if pl and cfg.get("lone_phase"):
+                # one phase only ("Phase 1", maybe with Mobs / Transition): the boss's name says more
+                from .phases import phase_number
+                if len({lab for _, lab in pl if phase_number(lab)}) == 1:
+                    lone = fill(cfg["lone_phase"], parts, values)
+                    pl = [(at, lone if phase_number(lab) else lab) for at, lab in pl]
             if pl:
                 lines.extend(pl)
                 phased = True

@@ -8,7 +8,8 @@
   python main.py project.vmproj          render a saved project without the window
   python main.py --study [VIDEO]         open it in Phase Study mode (on this recording)
   python main.py --phases VIDEO [-p SUPERSTRING]   print the detected phases of a recording
-  python main.py --inbox [FOLDER]        Recordings window: sorts the recorder's clips, makes the project
+  python main.py --reminders             new-round reminders without the window (started with Windows)
+  python main.py --inbox [FOLDER]      Recordings window: sorts the recorder's clips, makes the project
   python main.py --identify FILE...      what each recording is: team clip / fight, boss, score, team
   python main.py --cycle-template VIDEO SECONDS DIGIT   teach the Anomaly "Cycles Used" badge a digit
 """
@@ -125,6 +126,9 @@ if __name__ == "__main__":
         from creator.shell import run
         mode = {"--cutout": "cutout", "--cards": "cards", "--video": "video", "--musicvideo": "musicvideo"}.get(sys.argv[1] if len(sys.argv) > 1 else "", "")
         run(mode, **({"files": sys.argv[2:]} if mode == "cutout" and len(sys.argv) > 2 else {}))
+    elif sys.argv[1] == "--reminders":
+        from creator.watcher import run as watch
+        watch()
     elif len(sys.argv) > 1 and sys.argv[1] == "--inbox":
         from videomaker.launcher import main as inbox_main
         inbox_main(sys.argv[2] if len(sys.argv) > 2 else None)

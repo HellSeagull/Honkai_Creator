@@ -22,7 +22,7 @@ WHITE, DIM, FAINT = "#ffffff", "#cfc8f2", "#8f88b8"
 UI = "Segoe UI"
 UI_SEMI = "Segoe UI Semibold"
 ICONS = "Segoe Fluent Icons"          # Windows 11 (Segoe MDL2 Assets has the same code points)
-IC_MORE = {"cutout": "\ue8c6", "note": "\ue8d6", "left": "\ue76b", "up": "\ue70e", "down": "\ue70d", "close": "\ue711", "add": "\ue710", "right": "\ue76c", "delete": "\ue74d", "crop": "\ue7a8"}
+IC_MORE = {"cutout": "\ue8c6", "note": "\ue8d6", "left": "\ue76b", "up": "\ue70e", "down": "\ue70d", "close": "\ue711", "add": "\ue710", "right": "\ue76c", "delete": "\ue74d", "crop": "\ue7a8", "search": "\ue721"}
 IC = {"folder": "", "refresh": "", "video": "", "card": "", "clips": "",
       "music": "", "render": "", "check": "", "play": "", "watch": "",
       "app": "", "warn": "", "edit": "", "done": "", "back": ""}
@@ -126,7 +126,7 @@ def tile_picture(pic: Image.Image, size, R, dim=False) -> Image.Image:
     clear = Image.new("RGBA", size, (0, 0, 0, 0))
     grad = Image.new("L", (1, 64))
     for yy in range(64):
-        grad.putpixel((0, yy), int(205 * max(0.0, (yy / 63 - 0.35) / 0.65) ** 1.3))
+        grad.putpixel((0, yy), int(235 * max(0.0, (yy / 63 - 0.35) / 0.65) ** 1.1))
     shade = Image.new("RGBA", size, (8, 6, 24, 0))
     shade.putalpha(grad.resize(size))
     t.alpha_composite(Image.composite(shade, clear, mask))

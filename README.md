@@ -30,6 +30,8 @@ Builds **intro + content clips + outro** with music, cutting each clip by rules 
 Open it from the recorder's tray (**Open Recordings**, or double-click its icon), or `.venv\Scripts\pythonw main.py --video`. It shows the recorder's folder of a game (`Videos\BH3` / `Videos\StarRail`, from `Recorder\config.json`): switch with the **Honkai Impact 3rd / Star Rail** pills at the top. 📁 picks another folder, F5 reads it again. The takes are on the left; Notices (what was picked, files not used) on the right.
 - **+N more** (many takes of one fight) opens every take of that fight, best score first: click one to use it, double-click to
   watch it, Esc or a click outside closes it.
+- **Uncheck a take** (a wrong reading or pick): click the checked one (✓) again. The fight or team is then left out of the
+  project ("left out" on the ribbon) until you click one of its takes. A fight or team with no take at all still blocks Make project.
 - Runs of **several presets in one folder** (e.g. Memorial Arena and Superstring takes in `Videos\BH3`): one pill per preset under
   the game pills, the newest run first; each shows only its own takes (recordings without a preset, like team clips, go with any).
 - Starward: a boss fought twice (fight 1 and fight 3) gets two columns (takes are grouped in recording order).
@@ -42,6 +44,9 @@ Open it from the recorder's tray (**Open Recordings**, or double-click its icon)
 - Every recording is read with the Windows OCR (built into Windows, ~5 s per file the first time, then cached in `study/cache/identify.json`):
   - **Team clip** (Memorial Arena, ~20 s character screen): the names read at the top left are matched with the card's `Team N:` lines → Team 1/2/3.
   - **Fight**: the boss name above its life bar, and the final score from the results screen (`Memorial Arena / Max Combo / Time / Score`). Without a results screen it falls back to the HUD's `Score` counter and says "check".
+  - A **windowed recording** (the game smaller than the capture, inside a black border) is found from a few frames, and every frame is read inside the game picture only. The render cuts that border off too: the game fills the video.
+  - Starward's mode: `Grit Value` on screen = Pure Fiction, no `Points` at all = Memory of Chaos (the Card step then sets the Game mode, e.g. `MoC`); Points alone stay "Starward" (Pure Fiction or Apocalyptic Shadow, pick it on the card).
+  - Starward: a fight whose boss can't be read still gets its own column ("Boss not read"), it is never left out.
   - The **card** is found by score in the Template Generator's output folder (its fight lines `WoP ► Alien Guard: Supplement ► 47904`). A score that matches the card is confirmed.
 - Each team/fight gets its **best take**: highest score, then the newest. Other takes are the small pictures under it: click one to use it, double-click any picture to watch it.
 - **Make project** writes `<PRESET>\<card name>.vmproj` (intro, outro, music and settings from that preset's `<PRESET>.vmproj`, the card picture, the clips in order Team 1, fight 1, Team 2…) and opens it in Video Maker. You only pick the music there.
@@ -58,14 +63,16 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
   Memorial (one row per fight: boss, Astral Op, three valkyries), the two thumbnails, Starward (bosses and characters per
   side) and Anomaly (splash art per side). Click the picture (or +) and pick in the grid; for a character or boss you then
   click its type (pre-selected from the library; a type chosen for an entry that had none is remembered there). A Superstring
-  character brings its weapon and stigmata (its defaults in the Library, else the matching ones). ‹ › under a picture = another
+  character brings its weapon and stigmata (its defaults in the Library, else the matching ones). An entry with several pictures (outfits, crops) shows them next: click the one to use. ‹ › under a picture = another
   picture of the same one (outfit, crop). Then the typed fields under each column (ATK, weather, difficulty, score…);
   values for the whole card are in a row under the columns (Superstring's weapon tiles; Starward's **Game mode**, **Template logo** On / Off and **Title**, typed as `line 1 / line 2 / line 3`). **Generate** turns yellow when
   nothing required (*) is empty. Entries with no picture in this template are greyed. The columns scroll with the rest of the
   form. **Classic form** goes back to the old form for that template. What the columns hold:
   `Template_Generator\modes\<MODE>\mode.json`.
 - **New pictures without GIMP** (Anomaly's King, the Starward / Anomaly logo): their columns' grid starts with **New picture…**
-  (a file) and **Paste picture** (the clipboard). The picture is saved in the Library (empty margins cut off) and used at once;
+  (a file) and **Paste picture** (the clipboard). Then **whose is it?**: type a name and **Create** (a new entry, the name
+  guessed from the file name: `Silverwolf_Render11_Hoyo-transparents` → Silverwolf), or click one of the Library's to add it
+  to (the likely ones first, framed in gold). The picture is saved in the Library (empty margins cut off) and used at once;
   the newest picture of an entry is the one used. The render places it itself:
   - **King** (Anomaly): put under every layer, filling the middle triangle; Zoom, Across and Down move it inside, or
     **Adjust** places it by hand in the triangle (drag, size, turn, Flip, Keep this: kept per King picture in
@@ -157,6 +164,8 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
     the mode's `mode.json`).
   - The picker shows **This template only** by default: entries the template has no picture for are hidden. Click it to
     see the whole Library (those stay greyed: "not in this template").
+  - **Search** (the field next to it, ready to type as soon as the picker opens): the grid keeps the entries whose name,
+    short name or id holds every word typed (case and accents ignored), in every mode's picker.
   - Choose **None** in the grid to go back to the template's own logo / an empty middle.
 - **The whole form** of the template, as in the Template Generator (Superstring's own form, the others from `profiles.py`):
   long lists open a picker with a search box (type, Enter takes the first), Hue sliders (drag along the colour bar; the value and preview follow, double-click = 0), the side of each
@@ -216,12 +225,22 @@ is a loop, "silent" means the music ends before that part). **Pick…** opens th
 Enter adds the first match, **Choose folder…**; the playlist on the right: ▶ ▲ ▼ ✕ and the 1×/2×/3×/4×/fill chip, with a check of
 the picked music against the content's length; **Use this playlist** or **Cancel** / Esc), **Add** a file; per track
 **▲ ▼ ✕** and the chip that cycles *as the rule says → 2× → 3× → 4× → fill*. The playlist is remembered per preset.
+**Auto mix** (yellow, next to Pick…): one click, no sound knowledge needed. It listens to the fights' own sound and to the
+music (the parts the video uses), then sets Clip sound and Music volume so the music sits just under the game sound,
+turns ducking off (game sound never stops) and levels the whole video for YouTube (−14 LUFS). A few seconds the first
+time, cached after; the values stay editable.
 On the right, the sound settings (volume, plays during, loop, fades, ducking, loudness): type a value and press Enter, or click a
 switch / the ‹ › arrows. Everything is saved in the project at once. **Next: Render** goes to the Render page.
+**Loop** only repeats the main music (the part in **Plays during**): a piece a rule puts in another part (the intro / outro
+sting) plays once. A piece shorter than its part fades out where it ends (the rest of the part is silent).
+**One track per clip** (music that plays during content): the 1st track over the 1st content clip, the 2nd over the 2nd…
+(from the first again when there are more clips). At each cut the two tracks crossfade (Fade out seconds, centred on
+the cut), so the music never drops to silence between fights; a longer track is faded out there. A shorter track starts
+again when Loop is on (crossfaded with itself), else it ends there.
 
 ### ▶ Render step (in the same window)
 The YouTube thumbnail (the one made in the Card step; the card when there is none, e.g. Star Rail), the video's length and the output file (**Change…**, **Open folder**, **Write description**, **Copy tags**); on the right the
-video settings (resolution and codec with the ‹ › arrows, fps, quality, fade between clips, how long still pictures last). **Render
+video settings (resolution and codec with the ‹ › arrows, fps, quality, fade between clips, how long still pictures last, **Videos fill the frame**: a clip of another shape is scaled up to cover the whole video, its edges cut off evenly, instead of black bars; still pictures are always shown whole). **Render
 video** renders in the background (progress bar; the round ✕ cancels), writes the description (.txt) next to the video, then goes to
 **Done**.
 
@@ -319,6 +338,7 @@ audit of the project). About 6 uploads a day fit in the free allowance.
 - Update `"description_vars"` (`version`, `week`) at the top of rules.json when the patch or week changes.
 - With `"phases": true` in the description block (SUPERSTRING), the content line becomes one line per fight phase, already shifted to final-video time (intro + card + the content trim):
   `0:08 - Phase 1`, `1:11 - Transition`, `1:31 - Phase 2`. The phases come from the study library below; a clip that was never studied is detected from it (scanning takes ~15 s per 2–3 min of recording the first time).
+  A fight with one phase only gets the boss's name instead of `Phase 1`: `"lone_phase": "{2}"` (the card name's 2nd part).
 - MEMORIAL, STARWARD and ANOMALY have no phase lines: with `"each_content": true`, each timecode is the start of one content clip (labelled by its `{pair}` from the card name).
 
 ## 🔍 Phase Study (fight phases)
@@ -367,6 +387,7 @@ Rule fields: `match` / `regex`, `section`, `start`, `end` (negative = from the e
   - `volume`: music level
   - `during`: where it plays (all / content / intro+content / content+outro)
   - `loop`, `fade_in`, `fade_out`
+  - `per_clip`: one content track per content clip, faded out at the clip's end (the Music page's **One track per clip**)
   - `duck`: sidechain, so the music dips while the clips have sound
   - `loudness_lufs`: final loudness, −14 = YouTube; a limiter keeps peaks below −1 dB
 - See SUPERSTRING in rules.json for an example.
@@ -434,10 +455,12 @@ of every run (gold dot: the best), and the latest videos on the right. It follow
 ## 🗓 This week
 **This week** in the mode switcher. Per game (left bar), each recurring content with the time left until its round ends or
 resets, the end date in your local time, and whether a video of it is done for the current round (✓ + its title, read from
-`history.json`: a finished video of the content's preset dated after the round started) or not yet. The rounds come from
+`history.json`: a finished video of the content's preset dated after the round started) or not yet. Between two rounds (a content with **Opens** times) it says *Done last round* / *Last round: not done*, dimmed. The rounds come from
 `calendar.json` at the root: per game a server time zone (`utc_offset`) and contents that end on weekdays + times
-(`"every": "week"`, `"ends": ["Wed 22:00", "Sun 22:00"]`) or turn every N days from a known round start
-(`"every": "days"`, `"start"`, `"days"`, `"at"`). The shipped times are guesses, tagged **check the time** until you untick
+(`"every": "week"`, `"ends": ["Wed 22:00", "Sun 22:00"]`; add `"starts": ["Mon 15:00"]` when it opens at a set time
+and is closed in between: the page then shows *next opens in*) or turn every N days from a known round start
+(`"every": "days"`, `"start"`, `"days"` (6 weeks = 42), `"at"`). In **Edit calendar** a row shows only the columns of its kind:
+**Opens** / **Closes** for *week*, **A round started on** / **Lasts (days)** / **At** for *days*. The shipped times are guesses, tagged **check the time** until you untick
 **Check**. Edit everything with **Edit calendar** (a round with no start date has a link to it): nothing to type for the days and times (a weekday + time picker for when a round ends, a month grid for a round start, ‹ › for the hour); the page follows the file and
 counts down once a minute.
 
@@ -448,6 +471,12 @@ the app (each round and until when it's open; **Got it** or Enter, **Remind me i
 counts as got it. Never while the Recorder is recording (it would be in the video): it waits for the end. Set it in **Edit
 calendar → Reminders of a new round** (on/off, minutes after the start, minutes between reminders); a content's `"remind_after"`
 in `calendar.json` overrides the minutes for it. What was reminded / confirmed is kept in `reminders.json` (yours, not shared).
+
+**Start with Windows** (same Reminders form): reminds you even when Honkai Creator and the Recorder are closed. It adds a small
+background watcher (`pythonw main.py --reminders`, no window, nearly no CPU) to your Windows sign-in (the user's Run key, so no
+admin rights; Task Manager → Startup apps lists it as *Honkai Creator reminders*) and starts it right away. It shows the same
+**New round** panel, centred on the screen, and stays quiet while the Honkai Creator window is open. Turn the switch off to remove it
+(an already running watcher stops at the next sign-in, or end `pythonw.exe` in Task Manager).
 
 ## Checking a change
 There is no test suite. `.venv\Scripts\python tools\check.py` compiles every `.py`, then reads your test files again and lists what

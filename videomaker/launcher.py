@@ -334,8 +334,8 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
                                   [r for r in read if r.ident.kind == "fight" and boss_name(r.ident) == b])])
         for col in cols:
             for s in col:
-                s.chosen = self.choices.get(s.key) if self.choices.get(s.key) in {t.path for t in s.takes} \
-                    else default_take(s)
+                want = self.choices.get(s.key)      # "" = unchecked by the user: the slot is left out
+                s.chosen = "" if want == "" else want if want in {t.path for t in s.takes} else default_take(s)
                 used.update(t.path for t in s.takes)
         loose = [r for r in run if r.ident and r.path not in used]
         return cols, loose
@@ -345,12 +345,13 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         """Starward: one column per fight, in recording order. The same boss can be fought twice (fight 1 and
         fight 3), so takes are grouped in runs: a boss seen again after another boss starts a new fight.
         More than 3 runs (a misread in the middle) -> back to one column per boss."""
-        fights = sorted((r for r in read if r.ident.kind == "fight" and boss_name(r.ident)),
+        fights = sorted((r for r in read if r.ident.kind == "fight" and r.ident.game == "HSR"),
                         key=lambda r: r.mtime)
         runs: list[tuple[str, list]] = []
         for r in fights:
-            b = boss_name(r.ident)
-            if runs and runs[-1][0] == b:
+            # a take whose boss wasn't read still gets a column of its own (not left out as "Not used")
+            b = boss_name(r.ident) or "Boss not read"
+            if runs and runs[-1][0] == b and b != "Boss not read":
                 runs[-1][1].append(r)
             else:
                 runs.append((b, [r]))
@@ -385,6 +386,8 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
             return "Nothing recognised yet. Is this the recorder's folder?"
         if missing:
             return "Missing: " + ", ".join(missing)
+        if not any(s.chosen for c in cols for s in c):
+            return "Nothing checked: click a take to use it."
         return "Everything is here. Check the picks, then make the project." + \
             (f"  ({len(loose)} other files ignored)" if loose else "")
 

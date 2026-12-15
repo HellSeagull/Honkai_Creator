@@ -3,7 +3,8 @@
     "The This week mode: per game, each recurring content, when its round ends or resets, and whether a video of it is done.",
     "Edit it in the app (This week > Edit calendar); the page follows the file, no reload needed.",
     "utc_offset : the game server's time zone, hours from UTC (Europe server = 1). Times below are server times.",
-    "every      : \"week\"  -> ends = the weekdays + times a round ends, e.g. [\"Wed 22:00\", \"Sun 22:00\"]",
+    "every      : \"week\"  -> ends = the weekdays + times a round ends, e.g. [\"Wed 22:00\", \"Sun 22:00\"];",
+    "                        starts = when it opens (optional, e.g. [\"Mon 15:00\"]): closed in between",
     "             \"days\"  -> a rotation: start = the ISO date (2026-12-01) a round started, days = its length,",
     "                        at = the server time it starts (default 04:00), open = days it stays open (default: all)",
     "preset     : the Video Maker preset (rules.json) whose finished videos (history.json) count for this content",
@@ -28,11 +29,25 @@
           "preset": "SUPERSTRING",
           "every": "week",
           "ends": [
-            "Wed 22:00",
-            "Sun 22:00"
+            "Wed 22:00"
           ],
           "check": true,
-          "note": "Sunday 22:00 seen by the user (13 Dec); Wednesday 22:00 assumed to match"
+          "starts": [
+            "Mon 15:00"
+          ]
+        },
+        {
+          "label": "Superstring Dimension",
+          "preset": "SUPERSTRING",
+          "every": "week",
+          "check": true,
+          "id": "SUPERSTRING",
+          "ends": [
+            "Sun 22:00"
+          ],
+          "starts": [
+            "Fri 15:00"
+          ]
         },
         {
           "id": "MEMORIAL",
@@ -42,7 +57,10 @@
           "ends": [
             "Mon 04:00"
           ],
-          "check": true
+          "check": true,
+          "starts": [
+            "Tue 04:00"
+          ]
         }
       ]
     },
@@ -52,14 +70,33 @@
       "contents": [
         {
           "id": "STARWARD",
-          "label": "Starward (MoC / PF / AS)",
+          "label": "Starward (MoC)",
           "preset": "STARWARD",
           "every": "days",
           "check": true,
-          "days": 14,
-          "start": "2026-12-14",
+          "days": 42,
           "at": "04:00",
-          "note": "Every 2 weeks (confirmed); the 04:00 start time is still a guess"
+          "start": "2026-12-14"
+        },
+        {
+          "label": "Starward (AS)",
+          "preset": "STARWARD",
+          "every": "days",
+          "check": true,
+          "id": "STARWARD",
+          "days": 42,
+          "at": "04:00",
+          "start": "2026-12-28"
+        },
+        {
+          "label": "Starward (PF)",
+          "preset": "STARWARD",
+          "every": "days",
+          "check": true,
+          "id": "STARWARD",
+          "days": 42,
+          "at": "04:00",
+          "start": "2027-01-11"
         },
         {
           "id": "ANOMALY",
@@ -69,8 +106,7 @@
           "days": 42,
           "start": "2026-12-23",
           "at": "04:00",
-          "check": true,
-          "note": "New round with each version, every 6 weeks (confirmed): new King, upload its picture on the Card step"
+          "check": true
         }
       ]
     }

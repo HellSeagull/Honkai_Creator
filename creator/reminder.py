@@ -32,9 +32,12 @@ class RoundReminder(tk.Toplevel):
         shown = items[:4]
         self.h_units = 112 + len(shown) * ROW + (22 if len(items) > 4 else 0) + 86
         self.w, self.h = self.K(W), self.K(self.h_units)
-        sx, sy = shell.winfo_rootx(), shell.winfo_rooty()
-        x = sx + (shell.winfo_width() - self.w) // 2
-        y = sy + (shell.winfo_height() - self.h) // 2
+        if shell.winfo_viewable():
+            sx, sy, sw, sh = shell.winfo_rootx(), shell.winfo_rooty(), shell.winfo_width(), shell.winfo_height()
+        else:                                     # the background watcher (creator/watcher.py): centre on the screen
+            sx, sy, sw, sh = 0, 0, shell.winfo_screenwidth(), shell.winfo_screenheight()
+        x = sx + (sw - self.w) // 2
+        y = sy + (sh - self.h) // 2
         self.geometry(f"{self.w}x{self.h}+{x}+{y}")
         self.hover = None
         self.hits: list = []

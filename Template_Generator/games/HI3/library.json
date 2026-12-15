@@ -816,7 +816,8 @@
      "character/thumbnail/HoRB.png"
     ]
    },
-   "tags": "#seele #seelevollerei #herrscherofrebirth"
+   "tags": "#seele #seelevollerei #herrscherofrebirth",
+   "type": "PSY"
   },
   {
    "id": "wop",
@@ -1190,7 +1191,8 @@
      "character/thumbnail/LP3.png"
     ]
    },
-   "tags": "#vita #loneplanetfarer"
+   "tags": "#vita #loneplanetfarer",
+   "type": "MECH"
   },
   {
    "id": "vita",
@@ -2328,7 +2330,8 @@
      "boss/thumbnail_ma/SK.png"
     ]
    },
-   "tags": "#fuhua #sk #shadowknight"
+   "tags": "#fuhua #sk #shadowknight",
+   "type": "MECH"
   },
   {
    "id": "sproutofwishing",

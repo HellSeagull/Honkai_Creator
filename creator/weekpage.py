@@ -135,14 +135,24 @@ class WeekPage(CanvasPage, tk.Frame):
         cal = copy.deepcopy(self.cal)
         games = cal.setdefault("games", {})
         groups, tables = [], []
+
+        def weekly(r):
+            return r.get("every", "week") != "days"
+
+        def rotation(r):
+            return r.get("every") == "days"
         opts = presets()
         rem = cal.setdefault("reminders", {})
         rem.setdefault("on", True)
         rem.setdefault("after_minutes", 30)
         rem.setdefault("every_minutes", 60)
+        from creator import watcher
+        rem["_startup"] = watcher.with_windows()          # not saved in calendar.json: the user's Run key
         groups.append(sh.Form("Reminders of a new round", rem, [
             sh.Field("on", "Remind me", "bool", 46,
                      hint="a Windows notification (Recorder tray) and a question in Honkai Creator"),
+            sh.Field("_startup", "Start with Windows", "bool", 46,
+                     hint="remind me even when Honkai Creator is closed (a small background watcher, this PC only)"),
             sh.Field("after_minutes", "Minutes after it starts", "num", 60,
                      hint="30 = Superstring resetting at 18:00 reminds at 18:30 (or when the PC wakes up after)"),
             sh.Field("every_minutes", "Again every (minutes)", "num", 60,
@@ -153,6 +163,8 @@ class WeekPage(CanvasPage, tk.Frame):
                 r = copy.deepcopy(c)
                 ends = r.get("ends") or []
                 r["_ends"] = ", ".join([ends] if isinstance(ends, str) else ends)
+                starts = r.get("starts") or []
+                r["_starts"] = ", ".join([starts] if isinstance(starts, str) else starts)
                 r.setdefault("every", "week")
                 r.setdefault("preset", "")
                 if r["preset"] not in opts:
@@ -166,12 +178,16 @@ class WeekPage(CanvasPage, tk.Frame):
             groups.append(sh.Rows(f"{key}: contents", rows, [
                 sh.Field("label", "Content", "text", 180), sh.Field("preset", "Preset", "choice", 120, opts),
                 sh.Field("every", "Every", "choice", 76, ("week", "days")),
-                sh.Field("_ends", "Ends (week)", "weektimes", 170), sh.Field("start", "Round start (days)", "date", 136),
-                sh.Field("days", "Days", "num", 44), sh.Field("at", "At", "clock", 116),
-                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 190)],
+                sh.Field("_starts", "Opens", "weektimes", 150, when=weekly),
+                sh.Field("_ends", "Closes", "weektimes", 150, when=weekly),
+                sh.Field("start", "A round started on", "date", 150, when=rotation),
+                sh.Field("days", "Lasts (days)", "num", 74, when=rotation),
+                sh.Field("at", "At", "clock", 116, when=rotation),
+                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 130)],
                 new={"label": "New content", "preset": "", "every": "week", "_ends": "Sun 22:00", "check": True},
-                note="Week: click Ends to pick the weekdays + times it ends.  Days: the date a round started (click it), "
-                     "its length and start time.  Check on = a guessed time."))
+                note="Every week: the weekdays + times it opens (empty = right when it closed) and closes.  "
+                     "Every N days (a rotation): the date one round started, its length (6 weeks = 42) and the time.  "
+                     "Check on = a guessed time."))
 
         def save_cal():
             try:
@@ -180,6 +196,7 @@ class WeekPage(CanvasPage, tk.Frame):
             except (TypeError, ValueError):
                 raise ValueError("Reminders: minutes must be numbers") from None
             rem["on"] = bool(rem.get("on"))
+            startup = bool(rem.get("_startup"))
             for key, (g, rows) in zip(list(games), tables):
                 out = []
                 for r in rows:
@@ -188,6 +205,7 @@ class WeekPage(CanvasPage, tk.Frame):
                     c.setdefault("id", (c.get("preset") or name).upper().replace(" ", "_"))
                     if c.get("every") == "days":
                         c.pop("ends", None)
+                        c.pop("starts", None)
                         c.setdefault("start", "")
                         if not c.get("days"):
                             raise ValueError(f"{key} · {name}: how many days is a round?")
@@ -212,6 +230,16 @@ class WeekPage(CanvasPage, tk.Frame):
                             except ValueError as err:
                                 raise ValueError(f"{key} · {name}: {err}") from None
                         c["ends"] = ends
+                        starts = [e.strip() for e in str(r.get("_starts") or "").split(",") if e.strip()]
+                        for e in starts:
+                            try:
+                                parse_end(e)
+                            except ValueError as err:
+                                raise ValueError(f"{key} · {name}: {err}") from None
+                        if starts:
+                            c["starts"] = starts
+                        else:
+                            c.pop("starts", None)
                         for k in ("start", "days", "at", "open"):
                             c.pop(k, None)
                     c["check"] = bool(c.get("check"))
@@ -219,7 +247,18 @@ class WeekPage(CanvasPage, tk.Frame):
                         c.pop("preset", None)
                     out.append(c)
                 g["contents"] = out
-            save(cal)
+            if startup != watcher.with_windows():
+                try:
+                    watcher.set_with_windows(startup)
+                except Exception as e:
+                    raise ValueError(f"Start with Windows: {type(e).__name__}: {e}") from None
+            self.startup_note = ("  Starts with Windows: the reminder watcher is running." if startup else "")
+            rem.pop("_startup", None)                     # the user's Run key, not calendar.json
+            try:
+                save(cal)
+            finally:
+                rem["_startup"] = startup
+            cal["reminders"].pop("_startup", None)
             self.cal, self.error = cal, ""
 
         self.sheet = sh.Sheet("Edit calendar", "When each content's round ends or resets, per game. Saved in "
@@ -233,7 +272,7 @@ class WeekPage(CanvasPage, tk.Frame):
             return self.sheet.close_popup()
         self.sheet = None
         if saved:
-            self.message = "Calendar saved."
+            self.message = "Calendar saved." + getattr(self, "startup_note", "")
         self.redraw_later()
 
     # ------------------------------------------------------------ drawing
@@ -369,15 +408,18 @@ class WeekPage(CanvasPage, tk.Frame):
                 p.text(xb, y + 1, "ended  ·  next opens in", 9, fill=FAINT)
                 p.text(xb, y + 16, self.fit(left(rnd["next"] - now), 17, "semi", cb), 17, "semi", fill=DIM)
                 p.text(xb, y + 50, self.fit(local(rnd["next"]), 9, "", cb), 9, fill=DIM)
-            # column C: posted this round?
+            # column C: posted this round? (closed between rounds: the round that just ended, dimmed)
+            closed = not rnd["open"] and not rnd["unknown"] and not rnd["error"]
             if run:
-                p.text(xc, y + 1, self.fit("✓  Done this round", 12, "semi", cc), 12, "semi", fill=GOLD_HEX)
+                head = "✓  Done last round" if closed else "✓  Done this round"
+                p.text(xc, y + 1, self.fit(head, 12, "semi", cc), 12, "semi", fill=DIM if closed else GOLD_HEX)
                 title = run.get("title") or "(no title)"
-                p.text(xc, y + 26, title, 9, fill=WHITE, width=cc, lines=2)
+                p.text(xc, y + 26, title, 9, fill=DIM if closed else WHITE, width=cc, lines=2)
                 extra = run.get("date", "") + ("  ·  on YouTube" if run.get("youtube") else "  ·  not uploaded")
                 p.text(xc, y + 30 + p.text_h(title, 9, "", cc, lines=2), self.fit(extra, 8, "", cc), 8, fill=FAINT)
             elif rnd["start"]:
-                p.text(xc, y + 1, self.fit("Not yet", 12, "semi", cc), 12, "semi", fill=DIM)
+                p.text(xc, y + 1, self.fit("Last round: not done" if closed else "Not yet", 12, "semi", cc), 12,
+                       "semi", fill=DIM)
                 since = rnd["start"].astimezone()
                 p.text(xc, y + 26, f"No {c.get('preset') or 'video'} finished since {since:%a} {since.day} "
                                    f"{since:%b}, {since:%H:%M} (Done step).", 9, fill=FAINT, width=cc, lines=2)

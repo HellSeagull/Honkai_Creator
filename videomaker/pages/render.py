@@ -116,7 +116,8 @@ class RenderPage:
         rows_v = (("Resolution", "res", "cycle", ""), ("Frames per second", "fps", "num", "fps"),
                   ("Codec", "codec", "cycle", ""), ("Quality", "crf", "num", "lower = better, bigger (23 = good)"),
                   ("Fade between clips", "fade", "num", "s, 0 = hard cut"),
-                  ("Still pictures last", "image_duration", "num", "s (when the rule doesn't say)"))
+                  ("Still pictures last", "image_duration", "num", "s (when the rule doesn't say)"),
+                  ("Videos fill the frame", "fill", "bool", "scaled up, edges cut: no black bars"))
         # the fields' column starts where the longest hint still fits inside the panel
         fx = ix1 - 20 - max(230, 80 + max(p.tw(r[3], 8) for r in rows_v))
         fx = max(fx, rx0 + 28 + max(p.tw(r[0], 10) for r in rows_v) + 16)
@@ -129,6 +130,14 @@ class RenderPage:
                 e = self.sound_entry(key, s.get(key, ""))
                 self.widgets.append((e.frame, (fx, y, fx + 70, y + 28)))
                 p.text(fx + 80, y + 14, self.fit(hint, 8, "", ix1 - 12 - fx - 80), 8, fill=FAINT, anchor="w")
+            elif kind == "bool":
+                on = bool(s.get(key, True))
+                box = (fx, y + 3, fx + 46, y + 25)
+                p.pill(box, (YELLOW if on else (90, 84, 130)) + (255,))
+                p.circle(box[2] - 11 if on else box[0] + 11, y + 14, 16, (28, 26, 18, 255) if on else (220, 215, 240, 255))
+                p.text(fx + 80, y + 14, self.fit(hint if on else "fitted whole, black bars", 8, "", ix1 - 12 - fx - 80), 8,
+                       fill=FAINT, anchor="w")
+                self.hits.append((box, lambda k=key: self.toggle_video(k), ("rbool", key)))
             else:
                 cur = res if key == "res" else str(s.get(key))
                 box = (fx, y + 1, fx + 230, y + 27)
@@ -159,6 +168,12 @@ class RenderPage:
         else:
             bx, by, bw, bh = self.big_button(p, w, h, "Render video", self.start_render, True, "render")
             self.round_button(p, w - 36 - 37, by + bh / 2, "folder", lambda: self.open_output(out), "rfolder")
+
+    def toggle_video(self, key):
+        self.commit_sound()
+        self.cproj.settings[key] = not bool(self.cproj.settings.get(key, True))
+        self.save_clips()
+        self.redraw()
 
     def cycle_video(self, key, d):
         self.commit_sound()

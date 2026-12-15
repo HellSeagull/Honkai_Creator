@@ -18,6 +18,14 @@ except ImportError:  # pragma: no cover
 
 log = logging.getLogger("audio")
 
+# The jitter buffer's cushion. 60 ms was too small: on a loaded PC (game + capture + encoder) the loopback sound
+# sometimes arrives late in one batch, the buffer ran dry and ~0.2 s of silence went into the recording, again and
+# again (choppy sound). The extra delay over the old 60 ms is taken off the audio's timestamps (recorder.py), so the
+# sync stays as it was.
+CUSHION_S = 0.30
+MAX_BUFFER_S = 1.0
+EXTRA_DELAY_MS = int((CUSHION_S - 0.06) * 1000)
+
 
 def _resample(a: np.ndarray, src: int, dst: int) -> np.ndarray:
     if src == dst or len(a) == 0:
@@ -37,8 +45,10 @@ class _Source:
         self.rate = int(info["defaultSampleRate"])
         self.channels = max(1, int(info["maxInputChannels"]))
         self.out_rate = out_rate
-        self.prebuffer = int(out_rate * 0.06)   # 60 ms cushion against callback jitter
-        self.max_buffer = int(out_rate * 0.30)  # beyond this, drop to stay in sync
+        self.prebuffer = int(out_rate * CUSHION_S)    # cushion against late batches of sound
+        self.max_buffer = int(out_rate * MAX_BUFFER_S)  # beyond this, drop to stay in sync
+        self.underruns = 0                              # times the buffer ran dry while sound was playing
+        self.drops = 0
         self._chunks: list[np.ndarray] = []
         self._avail = 0
         self._priming = True
@@ -87,6 +97,7 @@ class _Source:
                 self._priming = False
             if self._avail > self.max_buffer:
                 self._drop(self._avail - self.prebuffer)
+                self.drops += 1
             pos = 0
             while pos < n and self._chunks:
                 c = self._chunks[0]
@@ -100,6 +111,7 @@ class _Source:
                     self._chunks[0] = c[take:]
             if pos < n:  # underrun: sound stopped -> wait for a fresh cushion before resuming
                 self._priming = True
+                self.underruns += 1  # (also counts the game going quiet: compare with a recording's real holes)
         return out * self.gain
 
     def close(self):
@@ -208,7 +220,14 @@ class AudioFeeder(threading.Thread):
         rate = self.capture.rate
         t0 = time.perf_counter()
         written = 0
+        told, last = 0.0, (0, 0)
         while not self._stop.is_set():
+            if time.perf_counter() - told > 60:          # dropouts in app.log, once a minute when there are new ones
+                told = time.perf_counter()
+                now = (sum(s.underruns for s in self.capture.sources), sum(s.drops for s in self.capture.sources))
+                if now != last:
+                    log.warning("audio: %d dropout(s), %d catch-up drop(s) so far", *now)
+                    last = now
             due = int((time.perf_counter() - t0) * rate) - written
             if due > 0:
                 try:

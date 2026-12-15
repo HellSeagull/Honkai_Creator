@@ -394,9 +394,25 @@
   "by": "none"
  },
  "boss/starward/_full/Nikador_M.png": {
-  "face": null,
+  "face": [
+   549,
+   178,
+   791,
+   429
+  ],
   "opens": "M",
-  "by": "none"
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/boss/M": {
+    "scale": 0.85418,
+    "pos": [
+     707,
+     802
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
  },
  "boss/starward/_full/Pollux_M.png": {
   "face": null,
@@ -411,7 +427,18 @@
    337
   ],
   "opens": "M",
-  "by": "face"
+  "by": "face",
+  "placed": {
+   "Template_HSR_Starward/boss/R": {
+    "scale": 0.93468,
+    "pos": [
+     1287,
+     813
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
  },
  "boss/starward/_full/SAM_M.png": {
   "face": [
@@ -500,9 +527,25 @@
   "by": "none"
  },
  "character/default/Silverwolf_Render11_Hoyo-transparents (1).png": {
-  "face": null,
-  "opens": null,
-  "by": "none"
+  "face": [
+   237,
+   1953,
+   1774,
+   3299
+  ],
+  "opens": "L",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/chars/R": {
+    "scale": 0.29955,
+    "pos": [
+     608,
+     -292
+    ],
+    "flip": true,
+    "rotate": 0.0
+   }
+  }
  },
  "character/default/Castorice_Render4_Hoyo-Transparents (1).png": {
   "face": [
@@ -655,5 +698,67 @@
   ],
   "opens": "M",
   "by": "user"
+ },
+ "character/default/Himeko_Render10_Hoyo-transparents.png": {
+  "face": [
+   3699,
+   1793,
+   4826,
+   2921
+  ],
+  "opens": "R",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/chars/L": {
+    "scale": 0.35745,
+    "pos": [
+     -1578,
+     -267
+    ],
+    "flip": true,
+    "rotate": 0.0
+   }
+  }
+ },
+ "character/starward/does-anyone-have-this-art-of-acheron-without-all-the-other-v0-u80dv42n8n9d1 (new).png": {
+  "face": [
+   1234,
+   514,
+   2139,
+   1356
+  ],
+  "opens": "L",
+  "by": "user"
+ },
+ "character/starward/Acheron_upscayl_2x_upscayl-standard-4x.png": {
+  "face": [
+   1324,
+   397,
+   1891,
+   874
+  ],
+  "opens": "M",
+  "by": "user"
+ },
+ "character/starward/does-anyone-have-this-art-of-acheron-without-all-the-other-v0-u80dv42n8n9d1.png": {
+  "face": [
+   1264,
+   561,
+   2011,
+   1343
+  ],
+  "opens": "L",
+  "by": "user",
+  "placed": {
+   "Template_HSR_Starward/chars/M": {
+    "scale": 0.50237,
+    "pos": [
+     448,
+     -210
+    ],
+    "flip": false,
+    "rotate": 0.0
+   }
+  }
  }
 }
