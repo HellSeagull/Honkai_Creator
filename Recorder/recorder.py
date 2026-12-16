@@ -25,12 +25,16 @@ from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
 
-from audio import EXTRA_DELAY_MS, AudioCapture, AudioFeeder
+from audio import CUSHION_S, AudioCapture, AudioFeeder, clock_anchor
 from config import APP_DIR
 
 log = logging.getLogger("recorder")
 CREATE_NO_WINDOW = 0x08000000
 SEG_RE = re.compile(r"seg_(\d{8})\.ts$")
+# How late the sound sits in the buffer segments (stamped when fed, not when heard: see _build_cmd). _export takes
+# it back. Segments never outlive the process, so a change here can't mix old and new ones.
+AUDIO_LATE_S = CUSHION_S
+BELOW_NORMAL_PRIORITY_CLASS = 0x00004000
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -222,6 +226,49 @@ def plan_geometry(cfg: dict, sw: int, sh: int, window_crop: tuple | None = None)
     return {"crop": None, "scale": (mode, ow, oh), "size": (ow, oh)}
 
 
+def _repeat_runs(new) -> tuple[int, int]:
+    """(new frames, repeated frames) from a list of 'this frame differs from the previous one' flags. Only short
+    runs of repeats (up to 3) count: those are a lower frame rate. Longer ones are a still picture (menu, pause)."""
+    n_new = repeated = run = 0
+    for v in list(new) + [True]:
+        if v:
+            n_new += 1
+            repeated += run if run <= 3 else 0
+            run = 0
+        else:
+            run += 1
+    return n_new - 1, repeated
+
+
+def frame_health(ffmpeg: str, path, fps: int, seconds: float, window: float = 4.0) -> dict | None:
+    """Different frames per second of a saved clip, from three short samples (middle, two-thirds, end): each frame
+    is shrunk to 160x90 grey and compared with the previous one; a repeat differs by at most a few levels (the
+    encoder's noise), a new picture by much more. ~2-5 s at low priority for a 1440p clip.
+    Returns {'unique_fps', 'frames', 'repeated'}, or None when the samples hold too little movement to judge."""
+    import numpy as np
+    w, h = 160, 90
+    if seconds <= 3 * window + 2:
+        spans = [(0.0, None)]
+    else:
+        spans = [(seconds * 0.5, window), (seconds * 0.67, window), (max(0.0, seconds - window - 1), window)]
+    n_new = repeated = frames = 0
+    for ss, dur in spans:
+        cmd = [ffmpeg, "-hide_banner", "-v", "error", "-threads", "2", "-ss", f"{ss:.3f}"]
+        cmd += (["-t", f"{dur:.3f}"] if dur else []) + ["-i", str(path), "-an", "-sn", "-vf",
+                f"scale={w}:{h}:flags=area,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-"]
+        raw = subprocess.run(cmd, capture_output=True, timeout=120,
+                             creationflags=CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS).stdout
+        f = np.frombuffer(raw, np.uint8)[: len(raw) // (w * h) * w * h].reshape(-1, h, w)
+        if len(f) < 3:
+            continue
+        diff = np.abs(np.diff(f.astype(np.int16), axis=0)).max(axis=(1, 2))
+        a, b = _repeat_runs(diff > 6)
+        n_new, repeated, frames = n_new + a, repeated + b, frames + len(f)
+    if n_new + repeated < fps * 2:          # under 2 s of moving picture in the samples
+        return None
+    return {"unique_fps": round(fps * n_new / (n_new + repeated), 1), "frames": frames, "repeated": repeated}
+
+
 def _pid_alive(pid: int) -> bool:
     kernel32 = ctypes.windll.kernel32
     h = kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
@@ -283,6 +330,7 @@ class CaptureEngine:
         self.window_crop: tuple | None = None
         self._saves: list[threading.Thread] = []   # recordings still being written to disk
         self.window_app = ""
+        self._fps_warned = 0.0                      # last "couldn't keep the frame rate" warning
 
         enc = list_encoders(ffmpeg)
         self.encoder = self._pick_encoder(enc)
@@ -398,24 +446,43 @@ class CaptureEngine:
         return args
 
     def _build_cmd(self, download: bool, start_number: int, audio_rate: int | None) -> list[str]:
+        """Picture and sound are both stamped with real (wall-clock) time since self._t0, and FFmpeg keeps those
+        stamps (-copyts), so they line up whatever the start-up delay of each input:
+          * picture: ddagrab's own timestamps are capture times relative to its first frame; setpts moves them to
+            the wall clock using the first frame's clock time (RTCTIME, µs). FFmpeg used to start the picture at 0
+            from its first frame, which comes 0.15-0.55 s after the sound started (screen capture start-up, slower
+            with a heavy game): the sound was late by that much.
+          * sound: sample k is fed at anchor + k/rate (AudioFeeder) and holds sound heard CUSHION_S earlier (the
+            jitter buffer is held at that level). It is stamped with the time it is fed (anchor - t0 + k/rate), NOT
+            the time it was heard: FFmpeg pauses an input that runs more than 0.1 s ahead of the others (its
+            scheduler), and with the sound stamped CUSHION_S back the screen grab was paused all the time; ddagrab
+            then repeated its last frame for the frames it missed (28-43 % duplicate frames, ~42 real fps out of
+            60, even with a 90 fps game). The segments therefore hold the sound CUSHION_S late, and _export moves it
+            back by AUDIO_LATE_S (-itsoffset) when it writes the clip.
+        The same clock also keeps timestamps increasing across capture restarts (window moved, crash recovery),
+        so segments from different runs concatenate into one playable clip."""
         vf, size = self._video_filter(download)
+        if self._t0 is None:
+            self._t0 = time.time() - 1.0   # (a second of room: the sound starts slightly before "now")
+        t0_us = int(self._t0 * 1_000_000)
+        stamp = (f"setpts='if(eq(N,0),st(0,RTCTIME-PTS*TB*1000000));"
+                 f"PTS+(ld(0)-{t0_us})/(TB*1000000)'")
+        src, _, rest = vf.partition(",")   # right after ddagrab, before any copy/scale delay
+        vf = ",".join(p for p in (src, stamp, rest) if p)
         cmd = [self.ffmpeg, "-hide_banner", "-loglevel", "warning", "-nostdin" if audio_rate is None else "-y",
-               "-f", "lavfi", "-i", vf]
+               "-copyts", "-f", "lavfi", "-i", vf]
+        self._anchor = None
         if audio_rate:
-            off = int(self.cfg["audio_offset_ms"]) - EXTRA_DELAY_MS   # (the audio cushion's extra delay)
-            if off:
-                cmd += ["-itsoffset", f"{off / 1000:.3f}"]
             cmd += ["-f", "f32le", "-ar", str(audio_rate), "-ac", "2",
                     "-i", "pipe:0", "-map", "0:v", "-map", "1:a"]
         cmd += self._video_args()
         if audio_rate:
+            # stamped by sample count (the feeder never skips a sample). Not -itsoffset + aresample=async: with
+            # -copyts that filled the stream with silence from 0 (14 s of it after a restart 14 s in).
+            self._anchor = clock_anchor()
+            off = self._anchor[0] - self._t0 + int(self.cfg["audio_offset_ms"]) / 1000   # (+AUDIO_LATE_S)
             cmd += ["-c:a", "aac", "-b:a", f"{int(self.cfg['audio_bitrate_kbps'])}k",
-                    "-af", "aresample=async=1"]
-        # Keep timestamps increasing across capture restarts (window moved, crash recovery) so
-        # segments from different runs concatenate into one playable clip.
-        if self._t0 is None:
-            self._t0 = time.time()
-        cmd += ["-output_ts_offset", f"{time.time() - self._t0:.3f}"]
+                    "-af", f"asetpts=N/SR/TB+{off:.6f}/TB"]
         cmd += ["-f", "segment", "-segment_time", str(self.cfg["segment_seconds"]),
                 "-segment_format", "mpegts", "-reset_timestamps", "0",
                 "-segment_start_number", str(start_number),
@@ -499,7 +566,7 @@ class CaptureEngine:
                     stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, creationflags=CREATE_NO_WINDOW)
                 threading.Thread(target=self._read_stderr, args=(self._proc,), daemon=True).start()
                 if rate:
-                    self._feeder = AudioFeeder(self._audio, self._proc.stdin)
+                    self._feeder = AudioFeeder(self._audio, self._proc.stdin, self._anchor)
                     self._feeder.start()
                 if self._wait_first_segment(start_number):
                     self._mode_ok = "download" if download else "zerocopy"
@@ -659,7 +726,8 @@ class CaptureEngine:
         app = foreground_app_name()
         self._beep()
         last = self._wait_segment_closed()
-        n = math.ceil(self.cfg["replay_seconds"] / self.cfg["segment_seconds"]) + 1
+        # whole pieces (no -sseof cut: with stream copy it started the sound up to a piece before the first picture)
+        n = math.ceil(self.cfg["replay_seconds"] / self.cfg["segment_seconds"])
         with self._lock:
             segs = [(i, p) for i, p in self._segments() if i <= last][-n:]
             self._pinned.update(i for i, _ in segs)
@@ -716,16 +784,30 @@ class CaptureEngine:
                 self._pinned.difference_update(i for i, _ in segs)
 
         cmd = [self.ffmpeg, "-hide_banner", "-loglevel", "error", "-y"]
-        if tail_seconds:
-            cmd += ["-sseof", f"-{tail_seconds}"]
-        cmd += ["-i", str(tmp), "-map", "0", "-c", "copy", "-avoid_negative_ts", "make_zero",
+        codecs = ["-c", "copy"]
+        starts = self._stream_starts(tmp)
+        inputs, maps = ["-i", str(tmp)], ["-map", "0"]
+        if "audio" in starts:
+            # the buffer holds the sound AUDIO_LATE_S late (_build_cmd): the same file read twice, sound moved back
+            starts["audio"] -= AUDIO_LATE_S
+            inputs = ["-i", str(tmp), "-itsoffset", f"{-AUDIO_LATE_S:.6f}", "-i", str(tmp)]
+            maps = ["-map", "0:v", "-map", "1:a"]
+        if "audio" in starts and "video" in starts and starts["video"] - starts["audio"] > 0.1:
+            # The sound starts before the first picture (moved back by AUDIO_LATE_S, or a clip from a capture's first
+            # seconds: the screen grab starts up later). Cut that sound so both start together: tools that line each
+            # stream up from its own start (Video Maker) would otherwise play the sound early.
+            cmd += ["-copyts"]
+            codecs = ["-c:v", "copy", "-c:a", "aac", "-b:a", f"{int(self.cfg['audio_bitrate_kbps'])}k",
+                      "-af", f"atrim=start={starts['video']:.6f}"]
+        cmd += [*inputs, *maps, *codecs, "-avoid_negative_ts", "make_zero",
                 "-movflags", "+faststart", str(out)]
         res = subprocess.run(cmd, capture_output=True, text=True, creationflags=CREATE_NO_WINDOW)
         if res.returncode == 0 and out.exists():
             tmp.unlink(missing_ok=True)
             log.info("Saved %s (%d segments %d..%d, %s)", out, len(segs), segs[0][0], segs[-1][0],
                      self._describe(out))
-            self._write_sidecar(out, kind, app, len(segs), tail_seconds, started)
+            seconds = self._write_sidecar(out, kind, app, len(segs), tail_seconds, started)
+            threading.Thread(target=self._frame_check, args=(out, seconds), daemon=True, name="frame-check").start()
             self.last_folder = out_dir
             self.notify(f"{kind} saved", str(out))
             self.on_saved()
@@ -736,9 +818,9 @@ class CaptureEngine:
             self.notify(f"{kind} saved as .ts", f"MP4 conversion failed; raw file kept: {keep}", error=True)
 
     def _write_sidecar(self, out: Path, kind: str, app: str, n_segs: int, tail_seconds: int | None,
-                       started: float | None):
+                       started: float | None) -> float:
         """<video>.json next to the video, written once the video is complete: Video Maker's Recordings
-        window reads a take only when its .json is there (so never a half-written file)."""
+        window reads a take only when its .json is there (so never a half-written file). Returns its length."""
         seconds = tail_seconds or n_segs * self.cfg["segment_seconds"]
         info = {
             "recorder": "Honkai Recorder", "version": 1,
@@ -753,14 +835,65 @@ class CaptureEngine:
             tmp.replace(out.with_suffix(".json"))
         except OSError as e:
             log.warning("Could not write %s: %s", out.with_suffix(".json"), e)
+        return seconds
+
+    def _frame_check(self, out: Path, seconds: float):
+        """In the background after a save: how many different pictures per second the clip really has (a game that
+        can't keep the frame rate, or a capture that misses frames, gives repeated frames: judder). Written into the
+        clip's .json as "unique_fps", logged, and a warning when it is below frame_check_ratio x fps."""
+        ratio = float(self.cfg.get("frame_check_ratio") or 0)
+        if ratio <= 0:
+            return
+        fps = int(self.cfg["fps"])
+        t = time.time()
+        try:
+            res = frame_health(self.ffmpeg, out, fps, seconds)
+        except Exception as e:
+            log.warning("Frame check of %s failed: %s", out.name, e)
+            return
+        if res is None:
+            log.info("Frame check %s: too little movement to judge (%.1f s)", out.name, time.time() - t)
+            return
+        log.info("Frame check %s: %.1f different frames/s of %d (%d repeated of %d sampled, %.1f s)", out.name,
+                 res["unique_fps"], fps, res["repeated"], res["frames"], time.time() - t)
+        side = out.with_suffix(".json")
+        try:
+            info = json.loads(side.read_text(encoding="utf-8"))
+            info["fps"], info["unique_fps"] = fps, res["unique_fps"]
+            part = side.with_suffix(".json.part")
+            part.write_text(json.dumps(info, indent=1), encoding="utf-8")
+            part.replace(side)
+        except (OSError, ValueError) as e:
+            log.warning("Could not add the frame check to %s: %s", side, e)
+        if res["unique_fps"] < ratio * fps and time.time() - self._fps_warned > 600:   # (once per 10 min at most)
+            self._fps_warned = time.time()
+            self.notify(f"Only {res['unique_fps']:.0f} of {fps} fps",
+                        f"{out.name}: the game or the capture couldn't keep {fps} fps (judder). Check the game's "
+                        f"FPS limit, lower its graphics, or switch a laptop to dGPU-only / MUX mode.", error=True)
+
+    def _ffprobe(self) -> str:
+        probe = Path(self.ffmpeg).with_name("ffprobe.exe")
+        return str(probe if probe.exists() else Path(shutil.which("ffprobe") or "ffprobe"))
+
+    def _stream_starts(self, path: Path) -> dict[str, float]:
+        """{'video': first timestamp, 'audio': ...} of a file, in seconds; {} if it can't be read."""
+        try:
+            r = subprocess.run([self._ffprobe(), "-v", "error", "-show_entries", "stream=codec_type,start_time",
+                                "-of", "csv=p=0", str(path)],
+                               capture_output=True, text=True, timeout=20, creationflags=CREATE_NO_WINDOW)
+            out = {}
+            for line in r.stdout.split():
+                kind, _, t = line.partition(",")
+                if t and t != "N/A" and kind not in out:
+                    out[kind] = float(t)
+            return out
+        except Exception:
+            return {}
 
     def _describe(self, path: Path) -> str:
         """Real length of a saved file, for the log (helps diagnose short or broken clips)."""
-        probe = Path(self.ffmpeg).with_name("ffprobe.exe")
-        if not probe.exists():
-            probe = Path(shutil.which("ffprobe") or "")
         try:
-            r = subprocess.run([str(probe), "-v", "error", "-show_entries",
+            r = subprocess.run([self._ffprobe(), "-v", "error", "-show_entries",
                                 "stream=codec_type,duration,nb_frames", "-of", "compact", str(path)],
                                capture_output=True, text=True, timeout=20, creationflags=CREATE_NO_WINDOW)
             return " | ".join(l.replace("stream|", "") for l in r.stdout.split())

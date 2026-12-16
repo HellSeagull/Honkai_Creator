@@ -18,13 +18,16 @@ except ImportError:  # pragma: no cover
 
 log = logging.getLogger("audio")
 
-# The jitter buffer's cushion. 60 ms was too small: on a loaded PC (game + capture + encoder) the loopback sound
-# sometimes arrives late in one batch, the buffer ran dry and ~0.2 s of silence went into the recording, again and
-# again (choppy sound). The extra delay over the old 60 ms is taken off the audio's timestamps (recorder.py), so the
-# sync stays as it was.
+# The jitter buffer's cushion = the sound's delay. 60 ms was too small: on a loaded PC (game + capture + encoder)
+# the loopback sound sometimes arrives late in one batch, the buffer ran dry and ~0.2 s of silence went into the
+# recording, again and again (choppy sound).
+# The buffer is HELD at this level (see _Source.read): the sound card's clock and the PC's clock never run at quite
+# the same speed, so a free-running buffer slowly fills up (the sound lagging more and more, up to MAX_BUFFER_S) or
+# drains. The delay is therefore always CUSHION_S, and recorder.py takes exactly that off the audio's timestamps.
 CUSHION_S = 0.30
-MAX_BUFFER_S = 1.0
-EXTRA_DELAY_MS = int((CUSHION_S - 0.06) * 1000)
+MAX_BUFFER_S = 1.0          # safety net only: beyond this, jump back to the cushion at once
+DEADBAND_S = 0.02           # level error tolerated before the speed is nudged
+MAX_NUDGE = 0.005           # at most 0.5 % faster / slower (inaudible), i.e. up to 5 ms corrected per second
 
 
 def _resample(a: np.ndarray, src: int, dst: int) -> np.ndarray:
@@ -49,6 +52,9 @@ class _Source:
         self.max_buffer = int(out_rate * MAX_BUFFER_S)  # beyond this, drop to stay in sync
         self.underruns = 0                              # times the buffer ran dry while sound was playing
         self.drops = 0
+        self.level = 0.0                                # smoothed buffer level (samples)
+        self._frac = 0.0
+        self.nudged = 0                                 # samples added (+) / skipped (-) to hold the level
         self._chunks: list[np.ndarray] = []
         self._avail = 0
         self._priming = True
@@ -88,31 +94,70 @@ class _Source:
                 self._avail -= n
                 n = 0
 
+    def _pop(self, m: int) -> np.ndarray:
+        parts, got = [], 0
+        while got < m and self._chunks:
+            c = self._chunks[0]
+            take = min(len(c), m - got)
+            parts.append(c[:take])
+            got += take
+            self._avail -= take
+            if take == len(c):
+                self._chunks.pop(0)
+            else:
+                self._chunks[0] = c[take:]
+        return np.concatenate(parts) if parts else np.zeros((0, 2), np.float32)
+
     def read(self, n: int) -> np.ndarray:
         out = np.zeros((n, 2), dtype=np.float32)
         with self._lock:
             if self._priming:
-                if self._avail < self.prebuffer:
+                extra = self._avail - self.prebuffer
+                if extra <= 0:
                     return out
+                # Sound (re)starts: play only what lies beyond the cushion, at the end of this window (its start is
+                # from before the sound came), so exactly the cushion stays buffered. (A big first read, e.g. after
+                # FFmpeg's start-up, used to empty the buffer here and leave the sound early until it was nudged back.)
+                if extra > n:
+                    self._drop(extra - n)
+                    extra = n
+                out[n - extra:] = self._pop(extra)
                 self._priming = False
+                self.level = float(self._avail)
+                self._frac = 0.0
+                return out * self.gain
             if self._avail > self.max_buffer:
-                self._drop(self._avail - self.prebuffer)
+                self._drop(self._avail - self.prebuffer - n)
                 self.drops += 1
-            pos = 0
-            while pos < n and self._chunks:
-                c = self._chunks[0]
-                take = min(len(c), n - pos)
-                out[pos:pos + take] = c[:take]
-                pos += take
-                self._avail -= take
-                if take == len(c):
-                    self._chunks.pop(0)
-                else:
-                    self._chunks[0] = c[take:]
-            if pos < n:  # underrun: sound stopped -> wait for a fresh cushion before resuming
+                self.level = float(self._avail - n)
+            # Hold the buffer (= the sound's delay) at the cushion: a smoothed level (about 1 s) so the 10 ms
+            # callback jitter is ignored, then play up to 0.5 % faster or slower until it is back. (The level is
+            # measured as it will be after this read.)
+            self.level += (self._avail - n - self.level) * min(1.0, n / self.out_rate)
+            err = self.level - self.prebuffer
+            k = 0
+            if abs(err) > DEADBAND_S * self.out_rate:
+                self._frac += n * MAX_NUDGE
+                k = min(int(self._frac), int(abs(err)))
+                self._frac -= k
+                if err < 0:
+                    k = -k
+            got = self._pop(n + k)
+            if len(got) < n + k:   # underrun: sound stopped -> wait for a fresh cushion before resuming
+                out[:min(n, len(got))] = got[:n]
                 self._priming = True
                 self.underruns += 1  # (also counts the game going quiet: compare with a recording's real holes)
+            elif k:
+                out[:] = _resample(got, n + k, n)[:n]
+                self.nudged -= k
+            else:
+                out[:] = got
         return out * self.gain
+
+    @property
+    def delay_s(self) -> float:
+        """Current buffer level in seconds (for app.log)."""
+        return self._avail / self.out_rate
 
     def close(self):
         try:
@@ -207,26 +252,37 @@ class AudioCapture:
             self.pa = None
 
 
-class AudioFeeder(threading.Thread):
-    """Writes a continuous, wall-clock-paced PCM stream into `sink` (FFmpeg's stdin)."""
+def clock_anchor() -> tuple[float, float]:
+    """(wall-clock time, perf_counter) read together: the moment the audio stream's sample 0 stands for."""
+    return time.time(), time.perf_counter()
 
-    def __init__(self, capture: AudioCapture, sink):
+
+class AudioFeeder(threading.Thread):
+    """Writes a continuous, wall-clock-paced PCM stream into `sink` (FFmpeg's stdin).
+
+    Sample k is written at anchor + k / rate (perf_counter), whenever the thread actually starts, so the stream's
+    timeline is known in advance and recorder.py can put it on the same clock as the picture."""
+
+    def __init__(self, capture: AudioCapture, sink, anchor: tuple[float, float] | None = None):
         super().__init__(daemon=True, name="audio-feeder")
         self.capture = capture
         self.sink = sink
+        self.anchor = anchor or clock_anchor()
         self._stop = threading.Event()
 
     def run(self):
         rate = self.capture.rate
-        t0 = time.perf_counter()
+        t0 = self.anchor[1]
         written = 0
-        told, last = 0.0, (0, 0)
+        told, last = time.perf_counter(), (0, 0, 0)
         while not self._stop.is_set():
             if time.perf_counter() - told > 60:          # dropouts in app.log, once a minute when there are new ones
                 told = time.perf_counter()
-                now = (sum(s.underruns for s in self.capture.sources), sum(s.drops for s in self.capture.sources))
+                src = self.capture.sources
+                now = (sum(s.underruns for s in src), sum(s.drops for s in src), sum(s.nudged for s in src))
                 if now != last:
-                    log.warning("audio: %d dropout(s), %d catch-up drop(s) so far", *now)
+                    log.info("audio: %d dropout(s), %d catch-up drop(s), %+d sample(s) nudged to hold the delay;"
+                             " buffer %s", *now, ", ".join(f"{s.name} {s.delay_s * 1000:.0f} ms" for s in src))
                     last = now
             due = int((time.perf_counter() - t0) * rate) - written
             if due > 0:

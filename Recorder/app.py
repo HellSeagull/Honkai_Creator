@@ -31,6 +31,7 @@ log = logging.getLogger("app")
 
 
 APP_NAME = "Honkai Recorder"
+RECORDING_MUTEX = "HonkaiRecorder.Recording"      # same name as creator/rounds.py
 ICON_PNG = APP_DIR / "assets" / "icon_rounded.png"
 
 
@@ -130,15 +131,30 @@ class App:
             try:
                 self.icon.notify(message or " ", title)
             except Exception:
-                pass
+                log.exception("Windows notification failed (%s)", title)
 
     def flash_saved(self):
         """Silent confirmation: the tray dot turns blue for 2 seconds."""
         self.icon.icon = ICONS["saved"]
         threading.Timer(2.0, self.refresh).start()
 
+    def _hold_recording_mutex(self, on: bool):
+        """While recording, a named mutex tells Honkai Creator (window and background watcher) not to show its
+        New round panel: it would be in the video (creator/rounds.py RECORDING_MUTEX)."""
+        k = ctypes.windll.kernel32
+        h = getattr(self, "_rec_mutex", None)
+        if on and not h:
+            self._rec_mutex = k.CreateMutexW(None, False, RECORDING_MUTEX)
+        elif not on and h:
+            k.CloseHandle(h)
+            self._rec_mutex = None
+
     def refresh(self):
         e = self.engine
+        try:
+            self._hold_recording_mutex(e.recording)
+        except Exception:
+            log.exception("recording mutex")
         state = "rec" if e.recording else "replay" if e.replay_on else "idle"
         self.icon.icon = ICONS[state]
         self.icon.title = {"rec": f"{APP_NAME} - recording", "replay": f"{APP_NAME} - instant replay on",
@@ -154,14 +170,16 @@ class App:
 
     def round_watch(self):
         """Every minute (and right after the PC wakes up): a new round (Honkai Creator's calendar.json) whose reminder
-        time has come (30 min after it starts) pops up a Windows notification, again every hour until it is
-        confirmed (tray "Got it", or in Honkai Creator). Not while recording: it would be in the video."""
+        time has come (30 min after it starts) is listed in the tray menu ("Got it") until it is confirmed.
+        The reminder itself is Honkai Creator's New round panel (its window or its background watcher,
+        creator/watcher.py); only when neither runs does the Recorder fall back to a Windows notification, again
+        every hour. Not while recording: it would be in the video."""
         import time
         try:
             sys.path.insert(0, str(APP_DIR.parent))
             from creator import rounds
-        except Exception as e:
-            log.warning("round reminders off: %s", e)
+        except Exception:
+            log.exception("round reminders off")
             return
         self._rounds = rounds
         while True:
@@ -171,13 +189,18 @@ class App:
                     self.rounds_pending = items
                     self.icon.update_menu()
                 due = [i for i in items if i["due"]]
-                if due and not self.engine.recording:
-                    log.info("new round reminder: %s", rounds.describe(due))
-                    self.icon.notify("Time to record! Right-click the tray icon → Got it to stop these reminders.",
-                                     "New round: " + rounds.describe(due))
+                if due and not self.engine.recording and not rounds.panel_running():
+                    # fallback: no Honkai Creator window / watcher to show the New round panel
+                    log.info("new round reminder (Windows notification, Honkai Creator not running): %s",
+                             rounds.describe(due))
+                    try:
+                        self.icon.notify("Time to record! Right-click the tray icon → Got it to stop these "
+                                         "reminders.", "New round: " + rounds.describe(due))
+                    except Exception:
+                        log.exception("round reminder: Windows notification failed")
                     rounds.said([i["key"] for i in due])
-            except Exception as e:
-                log.warning("round check: %s", e)
+            except Exception:
+                log.exception("round check")
             time.sleep(60)
 
     def confirm_rounds(self):

@@ -48,6 +48,9 @@ DEFAULTS = {
     # auto: try GPU zero-copy, fall back to copying frames through system RAM
     # (needed on some hybrid Intel+NVIDIA laptops). Or force "zerocopy" / "download".
     "capture_mode": "auto",
+    # After each save, count the clip's different frames per second ("unique_fps" in its .json) and warn when it is
+    # below this share of fps (0.92 x 60 = 55): the game or the capture couldn't keep the frame rate. 0 = no check.
+    "frame_check_ratio": 0.92,
 
     # --- Instant replay ---
     "replay_enabled_on_start": True,
