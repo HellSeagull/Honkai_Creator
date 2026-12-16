@@ -247,7 +247,7 @@
       "short": {
         "per_fight": true,
         "seconds": 45,
-        "title": "[MA EX] {boss} {score} | Honkai Impact 3rd {version} Week {week}"
+        "title": "[MA EX] {boss} {score} | Honkai Impact 3rd {version}"
       },
       "settings": {},
       "card_image": "",
