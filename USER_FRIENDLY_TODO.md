@@ -1,0 +1,63 @@
+# User-friendly TODO
+
+What a new user (a Honkai player and small content creator) needs before Honkai Studio works for someone other
+than its author. From a customer-side review on 2026-12-15. Most important first.
+
+## 1. Cards out of the box
+- [ ] Ship a **starter template pack with no game art** (frames, layout, picture slots, texts) as `template.json`
+      templates, rendered with Pillow: one per preset (Superstring, Memorial, Starward, Anomaly) and one thumbnail.
+- [ ] Make the Card step say clearly what to do when a preset has no template yet (point to the starter pack or to
+      the Template Editor) instead of showing an empty page.
+- [ ] Explain how to fill the Library from your own pictures when you have no `.xcf` to extract from.
+
+## 2. Requirements said clearly
+- [ ] One "What you need" list at the top of the README: Windows 10/11, Python 3.12, ffmpeg (Recorder), GIMP 3
+      (optional: what it adds), NVIDIA RTX 40+ for AV1 (otherwise x264), game language for the OCR.
+- [ ] Check for GIMP in the app and say "GIMP not found: Fast renderer only" instead of failing later.
+- [ ] Check that the OCR works with the game / Windows in other languages (French, German, Chinese…), and say which
+      ones are supported.
+- [ ] Say which servers (EU / NA / Asia…) and screen sizes are supported.
+
+## 3. README for newcomers
+- [ ] A **Getting started in 10 minutes** section: install → first recording → first card → first video.
+- [ ] Screenshots of each step, and a short GIF or video of the full Recordings → Publish flow.
+- [ ] Move the very detailed parts (pixel sizes, shadow values, face ratios) to `docs/` and keep the README about
+      what to click.
+- [ ] Mark YouTube upload as **optional** early on (the `.txt` + Copy tags work for uploading by hand).
+
+## 4. First-run setup in the app
+- [ ] A first-run panel: which games, Recorder folders, channel link, intro / outro links, music folder, render
+      folder: written to `user_settings.json`, nothing to edit by hand.
+- [ ] Recorder: detect the screen size and the GPU and choose the crop / encoder, rather than assuming 2560×1600 and
+      NVIDIA.
+- [ ] Recorder hotkeys editable in the app (and warn when the NVIDIA overlay already uses Alt+F10 / Alt+F9).
+
+## 5. No personal habits in the defaults
+- [ ] Server tag (`[EU]` in the Superstring title) as a setting, not in the title template.
+- [ ] Rename the French look names to English (or translatable) names: "Courbe Honkai", "Ombre Score", "Ombre Hi3",
+      "Ombre Logo".
+- [ ] The presets' titles, tags and descriptions as editable defaults in the app, not only in `rules.json`.
+
+## 6. Game data that keeps up with patches
+- [ ] Version / week (`description_vars`) found or suggested by itself (from the calendar or the recordings), not typed
+      every patch.
+- [ ] Anomaly Knights, `tag_names` for new characters: one shared data file per game that can be updated (pulled from
+      the repo) without touching your own settings.
+- [ ] A "new character" flow from the app: name, other names, tags, picture, all in one place.
+
+## 7. Simple and Advanced
+- [ ] A **Simple** mode list: Recordings → Card → Clips / Music → Render → Done / Publish, This week.
+- [ ] **Advanced** (folded): Phase Study, Looks, Template Editor, Library, Card Maker, BG Remover, Music Video,
+      Score History.
+
+## 8. More games (later)
+- [ ] Use the per-game JSON design to add Genshin Impact and Zenless Zone Zero presets (the Recorder already records
+      any game).
+- [ ] A **docs/adding-a-game.md** guide: game folder, presets, mode.json, calendar, OCR words.
+
+## 9. Public GitHub release
+- [ ] `LICENSE` file (and credit nagadomi's MIT animeface cascade in a notices file).
+- [ ] `requirements.txt` for the root `.venv` (the libraries are only listed in `Honkai Studio.bat` now).
+- [ ] Screenshots / banner in the README, a short project description and topics on GitHub.
+- [ ] `CONTRIBUTING.md`: how to run `tools\check.py`, how to add a preset or a game, what never to commit.
+- [ ] A release zip (or an installer) for people who don't use git.

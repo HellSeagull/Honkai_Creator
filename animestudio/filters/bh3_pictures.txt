@@ -1,0 +1,5 @@
+^assets/asbres/spriteoutput/astracardfigures/
+^assets/asbres/spriteoutput/avatarcardfigures/
+^assets/asbres/spriteoutput/stigmataicons/
+^assets/asbres/spriteoutput/weaponicons/
+^assets/asbres/spriteoutput/openworld/questbossicon/

@@ -91,6 +91,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         self.done_opts = {"move": True, "used": True, "others": True, "loose": False}
         self.cleaning = False
         self.uploading = ""                          # "Uploading… 42 %" while a YouTube upload runs
+        self.up_queue = []                           # (Post, playlist title) waiting for that upload to end
         self.up_prog = (0.0, "")                      # (fraction, "120 MB of 451 MB · …")
         self.up_cancel: threading.Event | None = None
         # Clips page: the project file, its media facts (length, picture) read in the background
@@ -242,11 +243,17 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
             self.queue.put((gen, rec))
 
     def poll(self):
-        while True:
-            try:
-                self.calls.get_nowait()()
+        while True:                                 # one failing callback must not stop the loop: every later
+            try:                                    # result (Publish's sign-in, upload end, Shorts) comes this way
+                call = self.calls.get_nowait()
             except queue.Empty:
                 break
+            try:
+                call()
+            except Exception as e:
+                import traceback
+                traceback.print_exc()
+                self.message = f"⚠ {type(e).__name__}: {e}"
         changed = False
         while True:
             try:

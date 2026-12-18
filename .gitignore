@@ -92,3 +92,6 @@ checks.json
 history.json
 
 reminders.json
+
+# AnimeStudio staging (extracted game pictures, names, staging library: game data)
+animestudio/work/

@@ -296,6 +296,7 @@ left, and **Cancel** stops it within a few seconds, closes the upload on YouTube
 made for it (only that one: same title, created after the upload started); if it can't be found, Notices says so and you delete it
 in Studio → Content. Each upload is logged in `youtube/upload.log` (what YouTube confirmed, when). Afterwards the button
 opens the video in YouTube Studio. A video is never uploaded twice (`<video>.youtube.json` keeps the link, and moves with the video on Clean up).
+The video and each Short are published on their own (each file has its own `.youtube.json`): a Short can go up before the video, after it or without it. One upload runs at a time: **Publish** pressed during an upload (the Shorts stay on a row under its bar) queues that file, shown with a clock; it starts when the current upload ends (a cancelled one too), and a click on it takes it out of the queue.
 Videos uploaded from a personal Google project **stay private** until you switch them in YouTube Studio (Google lifts this only after an
 audit of the project). About 6 uploads a day fit in the free allowance.
 
@@ -534,6 +535,39 @@ for good: pictures go to the Recycle Bin. Small copies for the grid are cached i
 The library was first filled from the GIMP templates with
 `.venv\Scripts\python -m Template_Generator.library.extract` (what to take from each template: `library\extract.json`).
 Running it again only adds pictures it hasn't seen and keeps your edits.
+
+### Pictures from the game (Hi3rd)
+
+Game pictures (battlesuit cards, stigmata, weapons, Astral Ops, quest boss icons) can be taken from your own game install
+with the AnimeStudio CLI (downloaded on first use). It reads two folders, shown in **Settings › Folders**: **Honkai Impact 3rd
+folder** (found from HoYoPlay; its `BH3_Data\StreamingAssets\Asb\pc` bundles are read) and **Honkai Impact 3rd data cache**
+(`%USERPROFILE%\AppData\LocalLow\miHoYo\Honkai Impact 3rd\Data\data`, where the picture names come from; start the game once
+so it exists). Both are detected; **Change…** picks another one (kept in `user_settings.json`), **Default** goes back to the
+detected one. Nothing in the game folders is changed.
+
+In the Library mode, **From game** (next to *Entries*, by the title) shows them:
+- **Update from game** (yellow button the first time, then *Update* on the right) extracts, names and sorts the pictures
+  (a few minutes). Its progress shows in the panel; **Cancel** stops it and keeps the pictures from before. If a folder
+  isn't found, the message says so and **Settings › Folders** opens the right page. The line next to the button says when
+  the pictures were last updated and how many there are.
+- One tab per category (Battlesuits, Stigmata, Weapons, Astral Ops, Boss icons, Unsorted: the folders of the staging
+  library, named in `animestudio\games.json` › `staging`), a search box (Ctrl+F) and the grid; each tile shows the
+  picture's name from the game (and its character or set).
+- **NEW** marks the pictures that weren't there at the update before, and the **New** tab lists only them.
+- Choose an entry in *Entries* first: back in From game, the **★ tab** (gold, named after the entry) lists the pictures
+  that fit its name or short name (character, set or picture name; case, spaces and close spellings don't matter).
+- Click a picture: the bar under the grid offers **Add to <entry>** (into the style shown next to it, ‹ › to change it;
+  pre-filled with the entry's own style), **Add to…** (the grid lists the entries of the matching kind: click one) and
+  **New entry** (named after the character / set / picture, of the kind `games.json` gives the category, e.g.
+  battlesuits → Characters; if an entry of that name is already there the picture goes to it).
+
+Pictures are **copied** into `Template_Generator\games\<GAME>\pictures\` like any added picture; the staging files are never
+moved or deleted. Recycle picture undoes an add. Small copies for the grid are cached in `animestudio\work\.thumbs`.
+
+From the command line: `.\.venv\Scripts\python -m animestudio update HI3` (`--game-folder DIR` / `--cache DIR` to override).
+It extracts into `animestudio\work\` and builds a sorted, named staging library in `animestudio\work\library\` (with
+`index.json`; the previous one is kept as `index.prev.json`, for NEW). That folder is rebuilt on each run, is separate
+from `library.json` and is re-read by the Library mode by itself. Star Rail isn't supported yet.
 
 ## 🧩 Templates without GIMP
 

@@ -2,7 +2,8 @@
   Look     the backdrop picture (any picture, enlarged to cover the screen) and how bright it shows
            (studio.appearance, shared by every mode)
   Folders  where cards and thumbnails are saved (user_settings.json card_folder, also read by the
-           Template Generator) and where the Recorder saves clips (Recorder\\config.json output_dir)"""
+           Template Generator), where the Recorder saves clips (Recorder\\config.json output_dir), and the game
+           folders the picture extraction reads (studio.folders, animestudio.gamelib)"""
 from __future__ import annotations
 
 import os
@@ -139,9 +140,13 @@ class Settings(CanvasPage, tk.Frame):
         self.message = ""
         self.redraw_later()
 
-    def open_folder(self, folder: str):
+    def open_folder(self, folder: str, create: bool = True):
+        if not create and not Path(folder).is_dir():
+            self.message = f"⚠ {folder} doesn't exist: Change… to pick the right folder."
+            return self.redraw()
         try:
-            Path(folder).mkdir(parents=True, exist_ok=True)
+            if create:
+                Path(folder).mkdir(parents=True, exist_ok=True)
             os.startfile(folder)
         except OSError as e:
             self.message = f"⚠ Can't open {folder}: {e}"
@@ -160,7 +165,7 @@ class Settings(CanvasPage, tk.Frame):
 
     def pick_folder(self, f):
         cur = f.get(self.shell)
-        d = filedialog.askdirectory(parent=self, title=f"{f.title}: save in…",
+        d = filedialog.askdirectory(parent=self, title=f"{f.title}: {'read from' if f.reads else 'save in'}…",
                                     initialdir=cur if Path(cur).is_dir() else None)
         if d:
             self.set_folder(f, str(Path(d)))
@@ -374,37 +379,43 @@ class Settings(CanvasPage, tk.Frame):
         px0, py0, px1, py1 = 120, 160, w - 36, h - 140
         p.glass((px0, py0, px1, py1), 20, tint=PANEL_TINT)
         X, Y = px0 + 28, py0 + 22
-        p.text(X, Y, "WHERE THINGS ARE SAVED", 10, "semi", fill=GOLD_HEX)
+        p.text(X, Y, "WHERE THINGS ARE SAVED, AND THE GAME FOLDERS READ", 10, "semi", fill=GOLD_HEX)
         X1 = px1 - 28
         LW = min(380, (X1 - X) * 0.3)                  # title + what it is
         BW = (110, 84, 96)                             # Change…, Open, Default
         gap = 8
         bx = X1 - sum(BW) - gap * 2
         y = Y + 34
-        rh = max(64, min(84, (py1 - 16 - y) / len(FOLDERS)))
+        rh = max(58, min(84, (py1 - 16 - y) / len(FOLDERS)))
         for i, f in enumerate(FOLDERS):
-            folder = str(Path(f.get(self.shell)))
-            default = same(folder, f.default())
+            got = f.get(self.shell)
+            folder = str(Path(got)) if got else ""
+            default = bool(folder) and same(folder, f.default())
             if i:
                 p.rect((X, y - 8, X1, y - 7), (255, 255, 255, 22))
             p.text(X, y + 4, f.title, 11, "semi")
-            p.text(X, y + 26, f.what, 8, fill=DIM, width=LW - 16)
+            p.text(X, y + 26, f.what, 8, fill=DIM, width=LW - 16, lines=2)
             box = (X + LW, y, bx - 14, y + 38)
             p.glass(box, 10, tint=(10, 8, 30, 110))
             tag_w = 56 if default else 0
             p.icon(box[0] + 18, y + 19, "folder", 11, GOLD_HEX)
-            p.text(box[0] + 36, y + 19, self.short(folder, 10, "semi", box[2] - box[0] - 50 - tag_w), 10, "semi",
-                   anchor="w")
+            if folder:
+                p.text(box[0] + 36, y + 19, self.short(folder, 10, "semi", box[2] - box[0] - 50 - tag_w), 10,
+                       "semi", anchor="w")
+            else:
+                p.text(box[0] + 36, y + 19, self.fit("Not found: Change… to pick it", 10, "", box[2] - box[0] - 50),
+                       10, fill=FAINT, anchor="w")
             if default:
                 p.text(box[2] - 12, y + 19, "default", 8, fill=FAINT, anchor="e")
             b = bx
             self.pill_button(p, (b, y + 2, b + BW[0], y + 36), "Change…", lambda f=f: self.pick_folder(f),
                              f"{f.key}:pick", size=9)
             b += BW[0] + gap
-            self.pill_button(p, (b, y + 2, b + BW[1], y + 36), "Open", lambda d=folder: self.open_folder(d),
-                             f"{f.key}:open", size=9)
+            if folder:
+                self.pill_button(p, (b, y + 2, b + BW[1], y + 36), "Open",
+                                 lambda d=folder, c=not f.reads: self.open_folder(d, c), f"{f.key}:open", size=9)
             b += BW[1] + gap
-            if not default:
+            if folder and not default:
                 self.pill_button(p, (b, y + 2, b + BW[2], y + 36), "Default", lambda f=f: self.set_folder(f, ""),
                                  f"{f.key}:default", size=9)
             y += rh

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from animestudio import gamelib
 from videomaker.engine import videos_dir
 from videomaker.pages.common import GAMES, recorder_base, recorder_folder, set_recorder_base
 from videomaker.musicpicker import DEFAULT_CARD_FOLDER, UserConfig
@@ -29,6 +30,10 @@ class Folder:
     get: Callable[[object], str]              # (shell) -> folder
     set: Callable[[object, str], str]         # (shell, folder or "" for the default) -> message
     default: Callable[[], str]
+    reads: bool = False                       # a folder Honkai Studio only reads (a game's): never created
+
+
+GAME_FOLDER_KINDS = {"game": "folder", "cache": "data cache"}
 
 
 def same(a: str, b: str) -> bool:
@@ -171,6 +176,33 @@ def _set_cardmaker(shell, folder: str) -> str:
     return err or f"Card Maker's PNGs now go to {folder or _cardmaker_default()}."
 
 
+# ------------------------------------------------------------------ game folders (user_settings.json)
+def _game_folder(game: str, kind: str) -> Folder:
+    """A game folder the picture extraction reads (animestudio.gamelib): "" = the detected one."""
+    key = gamelib.settings_key(game, kind)
+    title = gamelib.game_info(game)["title"]
+    detect = (lambda: gamelib.detect_install(game)) if kind == "game" else (lambda: gamelib.detect_cache(game))
+
+    def set_(shell, folder: str) -> str:
+        cfg = UserConfig()
+        if folder:
+            cfg.data[key] = str(Path(folder))
+        else:
+            cfg.data.pop(key, None)
+        cfg.save()
+        now = gamelib.folder(game, kind)
+        return f"{title} {GAME_FOLDER_KINDS[kind]}: {now}." if now else \
+            f"{title} {GAME_FOLDER_KINDS[kind]}: not found. Change… to pick it."
+
+    if kind == "game":
+        what = (f"Where {title} is installed (found from the launcher). Its pictures are extracted from it; "
+                "nothing in it is changed.")
+    else:
+        what = f"{title}'s data cache, filled when the game starts. The picture names are read from it."
+    return Folder(f"{key}", f"{title} {GAME_FOLDER_KINDS[kind]}", what,
+                  lambda shell: gamelib.folder(game, kind), set_, detect, reads=True)
+
+
 FOLDERS = [
     Folder("recs", "Recordings", "The Recorder's clips, one sub-folder per game (BH3, StarRail). "
            "Video Maker's Recordings step opens it.",
@@ -191,4 +223,6 @@ FOLDERS = [
            _get_cutout, _set_cutout, _cutout_default),
     Folder("cardmaker", "Star Rail cards", "Card Maker saves its character card PNGs here.",
            _get_cardmaker, _set_cardmaker, _cardmaker_default),
+    _game_folder("HI3", "game"),
+    _game_folder("HI3", "cache"),
 ]

@@ -133,7 +133,9 @@ class DonePage:
         # left: the finished video
         vx0, vy0 = px0 + 26, py0 + 24
         fight_shorts = rendered and shorts.per_fight(self.short_cfg())     # a row of Shorts under Publish
-        vw = min((px1 - px0) * 0.5, (py1 - py0 - (160 if fight_shorts else 110)) * 16 / 9)
+        main_up = rendered and self.uploading_of(video)    # the video's upload bar: the Shorts go on a row under it
+        gap = 66 if main_up else 48                         # Publish row → Shorts row (the bar is 58 high)
+        vw = min((px1 - px0) * 0.5, (py1 - py0 - (110 + gap + 2 if fight_shorts or main_up else 110)) * 16 / 9)
         vh = vw * 9 / 16
         if rendered:
             pic = self.picture(self.final_thumb(video))
@@ -162,25 +164,32 @@ class DonePage:
             done = youtube.published(video)
             outs = [shorts.short_path(video)] + [shorts.short_path(video, n) for n in range(1, 10)]
             up_short = any(self.uploading_of(o) for o in outs)
-            if done:
-                label = f"On YouTube ({done.get('privacy', '')}) · open in Studio"
-                fn = lambda u=done.get("studio") or done.get("url"): os.startfile(u)
-            elif self.uploading and not up_short:
+            # The video and its Shorts are published independently (each has its own <file>.youtube.json):
+            # a Short's Publish stays usable before, after or while the video uploads (then it waits its turn).
+            if main_up:
                 self.draw_upload(p, vx0, py, vw)
                 label = None
+            elif done:
+                label = f"On YouTube ({done.get('privacy', '')}) · open in Studio"
+                fn = lambda u=done.get("studio") or done.get("url"): os.startfile(u)
+            elif self.queued_of(video):
+                label, fn = "Publish queued · click to unqueue", (lambda v=video: self.unqueue(v))
             else:
                 label, fn = "Publish on YouTube", (lambda v=video, pj=pp: self.open_publish(v, pj))
             if label:
+                label = self.fit(label, 10, "semi", vw - 56)
                 box = (vx0, py, vx0 + 56 + p.tw(label, 10, "semi"), py + 38)
                 p.glass(box, 19, tint=(255, 60, 60, 90 if self.hover_key == "yt" else 60) if not done
                         else (255, 255, 255, 50 if self.hover_key == "yt" else 26))
-                p.icon(vx0 + 20, py + 19, "check" if done else "play", 10)
+                p.icon(vx0 + 20, py + 19, "check" if done else "clock" if self.queued_of(video) else "play", 10)
                 p.text(vx0 + 38, py + 19, label, 10, "semi", anchor="w")
                 self.hits.append((box, fn, "yt"))
                 self.draw_short(p, box[2] + 12, py, vx0 + vw, video, pp, cols)
+            else:                                           # the video uploads: its Short on the row under the bar
+                self.draw_short(p, vx0, py + gap, vx0 + vw, video, pp, cols)
             by = py
-            if fight_shorts and (label or up_short):
-                by = self.draw_fight_shorts(p, vx0, py + 48, vw, video, pp, cols) - 38
+            if fight_shorts:
+                by = self.draw_fight_shorts(p, vx0, py + gap, vw, video, pp, cols) - 38
             if up_short:                                    # the Short's upload: its bar under the buttons
                 self.draw_upload(p, vx0, by + 52, vw, "Uploading the Short")
         else:
@@ -281,15 +290,36 @@ class DonePage:
         up = getattr(self, "up_video", "")
         return bool(self.uploading and up and os.path.normcase(str(up)) == os.path.normcase(str(video)))
 
+    def queued_of(self, video) -> bool:
+        """True while this file waits for the upload in progress to finish (Publish pressed during it)."""
+        key = os.path.normcase(str(video))
+        return any(os.path.normcase(str(post.video)) == key for post, _ in getattr(self, "up_queue", []))
+
+    def unqueue(self, video):
+        key = os.path.normcase(str(video))
+        self.up_queue = [q for q in getattr(self, "up_queue", []) if os.path.normcase(str(q[0].video)) != key]
+        self.message = f"{Path(video).name} won't be uploaded (taken out of the queue)."
+        self.redraw()
+
     def open_publish(self, video: str, project: str):
+        """The Publish window of the video or of one of its Shorts. Each file is published on its own (its own
+        <file>.youtube.json): a Short needs neither the video's upload nor its end. During an upload, Upload
+        queues it (one upload at a time, the next starts when it ends)."""
         if youtube.published(video):
             return
-        if self.uploading:
-            self.message = "One upload at a time: wait for this one to finish (or Cancel it)."
+        if self.uploading_of(video) or self.queued_of(video):
+            self.message = f"{Path(video).name} is already {'uploading' if self.uploading_of(video) else 'queued'}."
             return self.redraw()
         PublishDialog(self, video, project)
 
     def start_upload(self, post: "youtube.Post", playlist_title: str):
+        if youtube.published(post.video) or self.uploading_of(post.video) or self.queued_of(post.video):
+            return                                      # never twice
+        if self.uploading:                              # one at a time: it starts when this one ends
+            self.up_queue = getattr(self, "up_queue", []) + [(post, playlist_title)]
+            self.message = (f"Queued “{post.title}” ({post.privacy}): it uploads when the current upload ends "
+                            "(click it again to take it out).")
+            return self.redraw()
         self.uploading = "Uploading… 0 %"
         self.up_video = str(post.video)
         self.up_prog = (0.0, "Signing in…")
@@ -317,9 +347,21 @@ class DonePage:
                            "→ Content and delete it there.")
             except Exception as e:
                 msg = f"⚠ Upload failed: {youtube._reason(e) if hasattr(e, 'content') else e}"
-            self.calls.put(lambda: (setattr(self, "uploading", ""), setattr(self, "up_cancel", None),
-                                    setattr(self, "up_prog", (0.0, "")), setattr(self, "message", msg), self.redraw()))
+            self.calls.put(lambda: self.upload_ended(msg))
         threading.Thread(target=work, daemon=True).start()
+
+    def upload_ended(self, msg: str):
+        """Back on the Tk thread: the upload's result, then the next queued one (if any)."""
+        self.uploading, self.up_cancel, self.up_prog = "", None, (0.0, "")
+        while getattr(self, "up_queue", []):
+            post, playlist_title = self.up_queue.pop(0)
+            if youtube.published(post.video) or not Path(post.video).exists():
+                continue                                # uploaded meanwhile, or gone: never twice
+            self.start_upload(post, playlist_title)
+            self.message = f"{msg}  ·  Next: “{post.title}”"
+            return self.redraw()
+        self.message = msg
+        self.redraw()
 
     def draw_upload(self, p, x0, y, w, what: str = "Uploading to YouTube"):
         """The upload's bar under the video: percentage, MB sent, speed, time left, and Cancel."""
@@ -526,9 +568,13 @@ class DonePage:
         elif out.exists():
             done = youtube.published(out)
             items = [("Short ✓ · open", lambda: os.startfile(out), "play", "short")]
-            items.append(("Short on YouTube" if done else "Publish Short",
-                          (lambda u=done.get("studio") or done.get("url"): os.startfile(u)) if done
-                          else (lambda: self.open_publish(str(out), project)), "check" if done else "play", "short_yt"))
+            if done:
+                items.append(("Short on YouTube", lambda u=done.get("studio") or done.get("url"): os.startfile(u),
+                              "check", "short_yt"))
+            elif self.queued_of(out):
+                items.append(("Short queued · unqueue", lambda: self.unqueue(out), "clock", "short_yt"))
+            else:
+                items.append(("Publish Short", lambda: self.open_publish(str(out), project), "play", "short_yt"))
         else:
             items = [("Make a Short", lambda: self.make_short(video, cols), "add", "short")]
         for label, fn, icon, key in items:
@@ -611,10 +657,13 @@ class DonePage:
                     self.hits.append(((ex - 19, y, ex + 19, y + 38),
                                       lambda n=n: self.edit_short(video, project, cols, n), key))
                 cx, key = x + share - 19, f"shyt{n}"
+                queued = not done and self.queued_of(o)          # Publish pressed during another upload
                 p.circle(cx, y + 19, 19, (255, 255, 255, 50) if done else
+                         (255, 255, 255, 56 if self.hover_key == key else 30) if queued else
                          (255, 60, 60, 120 if self.hover_key == key else 80))
-                p.icon(cx + (0 if done else 1), y + 19, "check" if done else "play", 9)
+                p.icon(cx + (0 if done or queued else 1), y + 19, "check" if done else "clock" if queued else "play", 9)
                 fn = ((lambda u=done.get("studio") or done.get("url"): os.startfile(u)) if done
+                      else (lambda o=o: self.unqueue(o)) if queued
                       else (lambda o=o: self.open_publish(str(o), project)))
                 self.hits.append(((cx - 19, y, cx + 19, y + 38), fn, key))
                 x += share + 10
@@ -803,7 +852,7 @@ class PublishDialog(tk.Toplevel):
             e.pack(fill="x", padx=int(18 * k), pady=(int(4 * k), 0), ipady=int(4 * k))
             return e
 
-        self.account = tk.Label(self, bg=self.BG, fg=DIM, font=f, anchor="w")
+        self.account = tk.Label(self, bg=self.BG, fg=DIM, font=f, anchor="w", justify="left", wraplength=int(720 * k))
         self.account.pack(fill="x", padx=int(18 * k), pady=(int(14 * k), 0))
         label("TITLE")
         self.e_title = entry(self.post.title)
@@ -882,9 +931,14 @@ class PublishDialog(tk.Toplevel):
                 yt = youtube.service(interactive=True)
                 name, lists = youtube.channel(yt), youtube.playlists(yt)
                 q.put(lambda: self.connected(name, lists))
-            except Exception as e:
-                q.put(lambda: self.account.configure(text=f"⚠ Sign-in failed: {e}", fg="#ff9f9f"))
+            except Exception as e:                  # e is cleared after the except block: bind it now
+                q.put(lambda e=e: self.signin_failed(e))
         threading.Thread(target=work, daemon=True).start()
+
+    def signin_failed(self, e):
+        if self.winfo_exists():
+            self.account.configure(text=f"⚠ Sign-in failed: {youtube._reason(e) if hasattr(e, 'content') else e}",
+                                   fg="#ff9f9f")
 
     def connected(self, name, lists):
         if not self.winfo_exists():

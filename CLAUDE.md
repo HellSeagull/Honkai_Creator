@@ -63,6 +63,9 @@ main.py                 # entry: shell (no args) + Video Maker CLI (--study, --p
 Honkai Studio.bat      # launcher: creates .venv, installs libs, starts pythonw main.py
 studio/                # shell.py (window + modes), switcher.py, settings.py, appearance.py (backdrop), folders.py,
                         # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py,
+                        # (librarypage.py "From game" view: animestudio/staging.py reads work/library read-only, Update runs gamelib
+                        #  in a studio/jobs.py Job; pictures enter library.json only by lib.add_picture copies)
+                        # jobs.py (Job: background thread + after() polling, coalesced status/progress, cancel flag),
                         # look.py (the shared look: colours, fonts, icons, glass/pill/backdrop helpers, Paint)
                         # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
                         # weekpage.py (This week mode: rounds/resets from calendar.json, posted-this-round from history.json)
@@ -94,7 +97,8 @@ musicvideo/             # Music Video mode: audio.py (librosa beats/energy/spect
 BG_Remover/bgremover/   # cut-out mode (rembg / onnxruntime-directml, upscale)
 Card_Maker/cardmaker/   # HSR card mode (HoYoLAB data, Pillow renderer)
 Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip
-animestudio/            # AnimeStudio CLI fork: version.py (pin), install.py, cli.py (wrapper), filters/, tools/ (names + library scripts)
+animestudio/            # AnimeStudio CLI fork: version.py (pin), install.py, cli.py (wrapper), filters/, tools/ (names + library scripts),
+                        # gamelib.py + games.json (game folders detection, update_from_game pipeline), work/ (staging, gitignored)
 rules.json              # presets SUPERSTRING / MEMORIAL / STARWARD / ANOMALY: cuts, music, description, tags
 study/                  # phase library, cycles digits, cache (cache is safe to delete)
 calendar.json           # tracked: per game, each recurring content's round end / rotation (This week mode, edited in-app)
@@ -125,6 +129,14 @@ documents the CLI flags and the `--containers` filters). This package never buil
   `python -I` (isolated mode: they read game files). Their library format is not `Template_Generator/library/`'s;
   don't merge the two. `build_library.py` deletes and rebuilds its output folder: never point it at a user folder.
   Their outputs (names JSON, decrypted data) hold game data: never commit them.
+- `gamelib.py`: `update_from_game(game, install, cache, status=, progress=, stop=)` = ensure_installed → CLI export
+  (no AssetMap for BH3) → names script → `build_library.py`, all under `animestudio/work/` (app-owned, gitignored:
+  `extract/<bh3|sr>_target`, `names/`, `library/` + `index.json`, `index.prev.json` = the index before the last rebuild).
+  Only `work/` folders are ever cleared (guarded). Per-game data (CLI game, bundle sub-folder, cache, HoYoPlay registry
+  keys) is in `games.json`. Game folders: Settings › Folders (`studio/folders.py`, `reads=True`), saved in
+  `user_settings.json` as `<game>_game_folder` / `<game>_cache_folder` (absent = detected). CLI:
+  `python -m animestudio update HI3 [--game-folder DIR] [--cache DIR]`. Only HI3 so far; the Library "From game" panel
+  is the next step.
 
 ## Commands
 

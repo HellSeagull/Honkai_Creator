@@ -22,7 +22,7 @@ WHITE, DIM, FAINT = "#ffffff", "#cfc8f2", "#8f88b8"
 UI = "Segoe UI"
 UI_SEMI = "Segoe UI Semibold"
 ICONS = "Segoe Fluent Icons"          # Windows 11 (Segoe MDL2 Assets has the same code points)
-IC_MORE = {"cutout": "\ue8c6", "note": "\ue8d6", "left": "\ue76b", "up": "\ue70e", "down": "\ue70d", "close": "\ue711", "add": "\ue710", "right": "\ue76c", "delete": "\ue74d", "crop": "\ue7a8", "search": "\ue721"}
+IC_MORE = {"cutout": "\ue8c6", "note": "\ue8d6", "left": "\ue76b", "up": "\ue70e", "down": "\ue70d", "close": "\ue711", "add": "\ue710", "right": "\ue76c", "delete": "\ue74d", "crop": "\ue7a8", "search": "\ue721", "clock": "\ue823"}
 IC = {"folder": "", "refresh": "", "video": "", "card": "", "clips": "",
       "music": "", "render": "", "check": "", "play": "", "watch": "",
       "app": "", "warn": "", "edit": "", "done": "", "back": ""}

@@ -7,9 +7,17 @@ it has, per style (how it looks in each template). What it can do:
   Add picture… (Ctrl+V pastes one) / Merge into… / Recycle entry    on the entry
 Every change is saved to Template_Generator/games/<GAME>/library.json at once; edits made to that file outside
 the app are read again by themselves. Nothing is deleted for good: pictures go to the Recycle Bin.
+
+Entries | From game (toggle next to the title): From game browses the pictures taken from the game's own files
+(animestudio/work/library, see animestudio/staging.py): Update from game (runs animestudio.gamelib in a Job, with
+Cancel), one tab per category (games.json "staging"), a ★ tab with the pictures that fit the chosen entry, a New
+tab (not there at the previous update), search (Ctrl+F). A picture is copied into an entry (Add to <entry> /
+Add to… / New entry); the staging files are never moved or deleted.
 """
 from __future__ import annotations
 
+import hashlib
+import os
 import queue
 import threading
 import tkinter as tk
@@ -22,7 +30,11 @@ from PIL import Image, ImageDraw, ImageGrab
 from studio import appearance as ap
 from studio.canvaspage import CanvasPage, ScrollDrag
 from studio.switcher import draw_switch
+from studio.jobs import Job
 from studio.watch import watch
+from animestudio import gamelib
+from animestudio.cli import Cancelled
+from animestudio.staging import Staging, norm
 from Template_Generator.library.lib import Library, games
 from studio.look import SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band
 from videomaker.launcher import Recordings
@@ -74,7 +86,19 @@ class LibraryPage(CanvasPage, tk.Frame):
         self.wanted: set = set()
         self.calls: queue.Queue = queue.Queue()
         self.pool = ThreadPoolExecutor(max_workers=4)
-        self.keys = [("<Control-v>", lambda e: self.paste()), ("<Escape>", lambda e: self.escape())]
+        # From game: the staging library (animestudio/work/library)
+        self.view = "entries"                  # or "game"
+        self.stg: Staging | None = None
+        self.gcat = ""                         # category key, "match" (fits the chosen entry) or "new"
+        self.gsearch = ""
+        self.gscroll = 0
+        self.gpic = None                       # staging Pic chosen
+        self.upd: dict | None = None           # Update from game running: job, status, done, total
+        self.need_settings = False             # a game folder is missing: offer Settings › Folders
+        self.stg_visible: set = set()          # staging thumbnails on screen (others aren't loaded)
+        self._matches = (None, [])
+        self.keys = [("<Control-v>", lambda e: self.paste()), ("<Escape>", lambda e: self.escape()),
+                     ("<Control-f>", lambda e: self.focus_search())]
         self.cv = tk.Canvas(self, highlightthickness=0, bd=0, bg="#120e30")
         self.cv.pack(fill="both", expand=True)
         self.cv.bind("<Configure>", lambda e: self.redraw_later())
@@ -83,6 +107,7 @@ class LibraryPage(CanvasPage, tk.Frame):
         self.cv.bind("<MouseWheel>", self.on_wheel)
         self.init_canvas_page()
         self.open_game(self.game)
+        watch(self, gamelib.LIBRARY / "index.json", self.reload_staging)
         self.after(60, self.poll)
 
     # ------------------------------------------------------------ data
@@ -93,6 +118,7 @@ class LibraryPage(CanvasPage, tk.Frame):
             self.lib = None
             return
         self.lib = Library.load(game)
+        self.load_staging()
         kinds = self.lib.kinds_used()
         self.kind = self.kind if self.kind in kinds else (kinds[0] if kinds else "")
         watch(self, self.lib.file, lambda g=game: self.reload(g))
@@ -136,16 +162,196 @@ class LibraryPage(CanvasPage, tk.Frame):
             self.kind, self.scroll, self.picker = kind, 0, None
             self.redraw_later()
 
+    # ------------------------------------------------------------ From game: the staging library
+    def load_staging(self):
+        try:
+            self.stg = Staging.load(self.game)
+        except Exception as e:                  # a broken staging folder must not take the Library down
+            self.stg, self.message = None, f"⚠ The pictures from the game can't be read: {e}"
+        self.gpic, self.gscroll, self._matches = None, 0, (None, [])
+        self.thumbs = {k: v for k, v in self.thumbs.items() if k[0] != "stg"}
+        self.sized = {k: v for k, v in self.sized.items() if k[0][0] != "stg"}
+        cats = [c for c, _, _ in self.stg.categories] if self.stg else []
+        if self.gcat not in cats + ["match", "new"]:
+            self.gcat = cats[0] if cats else ""
+
+    def reload_staging(self):
+        """index.json changed (an update from the command line): read again, unless our own update runs."""
+        if self.upd is None and self.lib:
+            self.load_staging()
+            self.redraw_later()
+
+    def show_view(self, view: str):
+        if view == self.view:
+            return
+        self.slide(1 if view == "game" else -1)
+        self.view, self.picker = view, None
+        if view == "game" and self.sel and self.matches():
+            self.gcat, self.gscroll = "match", 0
+        self.redraw_later()
+
+    def focus_search(self):
+        e = self.entries.get("gsearch" if self.view == "game" and not self.picker else "search")
+        if e:
+            e[0].focus_set()
+            e[0].select_range(0, "end")
+
+    def matches(self) -> list:
+        """Staging pictures that fit the chosen entry (its name / short name), best first."""
+        it = self.sel
+        if not self.stg or not it:
+            return []
+        key = (id(self.stg), id(it), it.get("name"), it.get("short"))
+        if self._matches[0] != key:
+            self._matches = (key, self.stg.matches(it.get("name", ""), it.get("short", "")))
+        return self._matches[1]
+
+    def gpictures(self) -> list:
+        if self.gcat == "match":
+            q = self.gsearch.casefold().split()
+            return [p for p in self.matches() if all(w in p.key for w in q)]
+        return self.stg.pictures(self.gcat, self.gsearch)
+
+    def show_gcat(self, cat: str):
+        if cat != self.gcat:
+            self.gcat, self.gscroll = cat, 0
+            self.redraw_later()
+
+    def set_gsearch(self, text, final):
+        if text != self.gsearch:
+            self.gsearch, self.gscroll = text, 0
+            self.redraw_later()
+
+    def choose_gpic(self, pic):
+        self.gpic = None if pic is self.gpic else pic
+        self.redraw_later()
+
+    def default_style(self, it: dict) -> str:
+        pics = it.get("pictures", {})
+        return next((s for s in pics if pics[s]), None) or (self.lib.styles(it["kind"]) or ["default"])[0]
+
+    def add_staging(self, it: dict, pic, style: str | None = None, msg: str = ""):
+        """Copy a staging picture into an entry (lib.add_picture: Template_Generator/games/<GAME>/pictures)."""
+        style = style or self.default_style(it)
+        try:
+            with Image.open(pic.path) as im:
+                im.load()
+                rel = self.lib.add_picture(it, style, im, pic.name)
+        except (OSError, ValueError) as e:
+            self.message = f"⚠ {Path(pic.rel).name} can't be read ({e}): run Update from game again."
+            return self.redraw_later()
+        if it is not self.sel:
+            self.select(it)
+        self.pic, self.add_style = (style, rel), style
+        self.changed(msg or f"{pic.name} added to {it['name']} ({style}).")
+
+    def add_staging_to(self, pic):
+        """Add to…: the grid lists the entries of the picture's kind; the one clicked gets it."""
+        kind = self.stg.kind_of(pic.category)
+        kind = kind if kind in self.lib.kinds else (self.sel["kind"] if self.sel else self.kind)
+
+        def done(target):
+            self.picker = None
+            self.slide(-1)
+            self.add_staging(target, pic)
+        self.pick_for(f"Add {pic.name} to…", kind, done)
+
+    def new_from_staging(self, pic):
+        """New entry named after the picture (games.json says which field and kind); if an entry of that name is
+        already there, the picture goes to it instead."""
+        kind = self.stg.kind_of(pic.category)
+        kind = kind if kind in self.lib.kinds else self.kind
+        name = self.stg.entry_name(pic)
+        same = next((it for it in self.lib.of_kind(kind) if norm(it.get("name", "")) == norm(name)
+                     or norm(it.get("short", "")) == norm(name)), None)
+        if same:
+            return self.add_staging(same, pic, msg=f"{same['name']} was already there: {pic.name} added to it.")
+        it = self.lib.new_item(kind, name)
+        self.kind = kind
+        self.add_staging(it, pic, (self.lib.styles(kind) or ["default"])[0],
+                         msg=f"New {self.lib.one(kind).lower()} {name}: check its short name and type.")
+
+    # -- Update from game (a Job: the extraction runs in a thread, its news comes back here)
+    def start_update(self):
+        if self.upd or not self.stg:
+            return
+        game, title = self.game, self.stg.info.get("title", self.game)
+        install, cache = gamelib.folder(game, "game"), gamelib.folder(game, "cache")
+        missing = [w for w, f in ((f"{title} folder", install), ("its data cache", cache)) if not f]
+        if missing:
+            self.need_settings = True
+            self.message = f"⚠ {' and '.join(missing).capitalize()} not found: set {'them' if len(missing) > 1 else 'it'}" \
+                           f" in Settings › Folders."
+            return self.redraw_later()
+        self.need_settings, self.message = False, ""
+        self.upd = {"status": "Starting…", "done": 0, "total": 0}
+
+        def work(job):
+            return gamelib.update_from_game(game, install, cache, status=job.status, progress=job.progress,
+                                            stop=job.stop)
+        self.upd["job"] = Job(self, work, on_status=self._upd_status, on_progress=self._upd_progress,
+                              on_done=self._upd_done, on_error=self._upd_error)
+        self.redraw_later()
+
+    def cancel_update(self):
+        if self.upd:
+            self.upd["job"].cancel()
+            self.upd["status"] = "Stopping…"
+            self.redraw_later()
+
+    def _upd_status(self, text):
+        if self.upd and self.upd["status"] != "Stopping…":
+            self.upd["status"] = text
+            self.redraw_later()
+
+    def _upd_progress(self, done, total):
+        if self.upd:
+            self.upd["done"], self.upd["total"] = done, total
+            self.redraw_later()
+
+    def _upd_done(self, summary):
+        self.upd = None
+        self.load_staging()
+        new = self.stg.new_count() if self.stg else 0
+        self.message = (f"Updated: {summary.get('game_files', 0)} pictures"
+                        + (f", {new} new" if self.stg and self.stg.has_prev else "") + ".")
+        self.redraw_later()
+
+    def _upd_error(self, e):
+        self.upd = None
+        self.load_staging()
+        if isinstance(e, Cancelled):
+            self.message = "Update stopped." + ("" if self.stg and self.stg.ready else " Update from game again to get the pictures.")
+        else:
+            first = str(e).strip().splitlines()[0] if str(e).strip() else type(e).__name__
+            self.need_settings = "Settings" in first or "not found" in first
+            self.message = f"⚠ Update failed: {first}"
+        self.redraw_later()
+
+    def open_settings(self):
+        self.shell.switch("settings")
+        view = getattr(self.shell, "views", {}).get("settings")
+        if view is not None and hasattr(view, "show_page"):
+            view.show_page("folders")
+
+    def can_close(self) -> bool:
+        if self.upd:                            # the CLI / scripts are killed at their next line
+            self.upd["job"].cancel()
+        return True
+
     # ------------------------------------------------------------ thumbnails (loaded in the background)
-    def thumb(self, rel: str, px: int, size: int = 256) -> Image.Image | None:
-        """The picture fitted in px × px (pixels), or None while it loads."""
-        key = (self.game, rel, size)
+    def thumb(self, rel: str, px: int, size: int = 256, stg: bool = False) -> Image.Image | None:
+        """The picture fitted in px × px (pixels), or None while it loads. stg: a staging picture."""
+        key = ("stg" if stg else self.game, rel, size)
         base = self.thumbs.get(key)
         if base is None:
             if key not in self.thumbs and key not in self.wanted:
                 self.wanted.add(key)
-                lib = self.lib
-                self.pool.submit(self._load, lib, key)
+                if stg:
+                    self.pool.submit(self._load_stg, key)
+                else:
+                    lib = self.lib
+                    self.pool.submit(self._load, lib, key)
             return None
         if base is False:                                   # unreadable picture
             return False
@@ -162,6 +368,37 @@ class LibraryPage(CanvasPage, tk.Frame):
 
     def _load(self, lib, key):
         im = lib.thumb(key[1], key[2])
+        self.calls.put(lambda: self._loaded(key, im))
+
+    def _load_stg(self, key):
+        """A staging thumbnail, cached in work/.thumbs. Skipped if it scrolled out of sight meanwhile (asked again
+        when it comes back)."""
+        rel, size = key[1], key[2]
+        if rel not in self.stg_visible:
+            self.calls.put(lambda: self.wanted.discard(key))
+            return
+        src = gamelib.LIBRARY / rel
+        im = None
+        try:
+            st = src.stat()
+            h = hashlib.md5(f"{rel}|{st.st_mtime_ns}|{st.st_size}|{size}".encode()).hexdigest()[:16]
+            cache = gamelib.WORK / ".thumbs" / f"{h}.png"
+            try:
+                with Image.open(cache) as c:
+                    im = c.convert("RGBA")
+            except (OSError, ValueError):
+                with Image.open(src) as o:
+                    im = o.convert("RGBA")
+                im.thumbnail((size, size), Image.LANCZOS)
+                try:
+                    cache.parent.mkdir(exist_ok=True)
+                    tmp = cache.with_name(f"{cache.stem}.{os.getpid()}.tmp.png")
+                    im.save(tmp)
+                    os.replace(tmp, cache)
+                except OSError:
+                    pass
+        except (OSError, ValueError):
+            im = None
         self.calls.put(lambda: self._loaded(key, im))
 
     def _loaded(self, key, im):
@@ -256,6 +493,9 @@ class LibraryPage(CanvasPage, tk.Frame):
         if self.picker:
             self.picker = None
             self.slide(-1)
+            self.redraw_later()
+        elif self.view == "game" and self.gpic:
+            self.gpic = None
             self.redraw_later()
         else:
             self.cv.focus_set()
@@ -376,6 +616,8 @@ class LibraryPage(CanvasPage, tk.Frame):
         v = max(0, min(self.max_scroll, round(v)))
         if self.picker:
             self.picker["scroll"] = v
+        elif self.view == "game":
+            self.gscroll = v
         else:
             self.scroll = v
 
@@ -383,6 +625,8 @@ class LibraryPage(CanvasPage, tk.Frame):
         step = -1 if e.delta > 0 else 1
         if self.picker:
             self.picker["scroll"] = max(0, min(self.max_scroll, self.picker["scroll"] + step))
+        elif self.view == "game":
+            self.gscroll = max(0, min(self.max_scroll, self.gscroll + step))
         else:
             self.scroll = max(0, min(self.max_scroll, self.scroll + step))
         self.redraw_later()
@@ -442,6 +686,16 @@ class LibraryPage(CanvasPage, tk.Frame):
         x0 = 128
         p.text(x0 + 2, 34, "Library", 30, "semi", fill="#2a1f66")
         p.text(x0, 32, "Library", 30, "semi")
+        vx = x0 + p.tw("Library", 30, "semi") + 28                       # Entries | From game
+        for v, label in (("entries", "Entries"), ("game", "From game")):
+            bw = p.tw(label, 10, "semi") + 36
+            box = (vx, 34, vx + bw, 68)
+            on = v == self.view
+            p.pill(box, (255, 255, 255, 235) if on else (255, 255, 255, 26))
+            p.text((box[0] + box[2]) / 2, 51, label, 10, "semi", fill="#1c1838" if on else WHITE, anchor="center")
+            if not on:
+                self.hits.append((box, lambda v=v: self.show_view(v), f"vw:{v}"))
+            vx = box[2] + 6
         # game pills, top right
         gx = w - 36
         for g in reversed(self.games):
@@ -462,6 +716,12 @@ class LibraryPage(CanvasPage, tk.Frame):
         band_w, band_h, by = 600, 36, 104
         p.paste(ribbon_band(p.K(band_w), p.K(band_h), p.K(90)), x0 - 10, by)
         parts = [GAME_NAMES.get(self.game, self.game), f"{len(self.lib.items)} entries", f"{n_pics} pictures"]
+        if self.view == "game":
+            parts = [GAME_NAMES.get(self.game, self.game), "From game"]
+            if self.stg and self.stg.ready:
+                parts.append(f"{len(self.stg.pics)} pictures")
+                if self.stg.has_prev:
+                    parts.append(f"{self.stg.new_count()} new")
         p.text(x0 - 10 + band_w / 2, by + band_h / 2, "    ✦    ".join(parts), 11, "semi", anchor="center")
         if self.message:
             mx = x0 - 10 + band_w + 24
@@ -471,7 +731,11 @@ class LibraryPage(CanvasPage, tk.Frame):
         dx0 = w - 36 - DETAIL_W
         main = (120, 160, dx0 - 20, h - 24)
         p.glass(main, 20, tint=PANEL_TINT)
-        self.layout_grid(p, main)
+        if self.view == "game" and not self.picker:
+            self.layout_game(p, main)
+        else:
+            self.stg_visible = set()
+            self.layout_grid(p, main)
         detail = (dx0, 160, w - 36, h - 24)
         p.glass(detail, 20, tint=PANEL_TINT)
         self.layout_detail(p, detail)
@@ -580,6 +844,12 @@ class LibraryPage(CanvasPage, tk.Frame):
         X, X1 = px0 + 24, px1 - 24
         it = self.sel
         if it is None or it not in self.lib.items:
+            if self.view == "game":
+                p.text(X, py0 + 24, "No entry chosen.", 11, "semi")
+                p.text(X, py0 + 52, "Choose one in Entries: back here, the ★ tab lists the game's pictures that fit "
+                                    "it, and Add to puts the one you click into it. New entry makes an entry from "
+                                    "the picture itself.", 9, fill=DIM, width=X1 - X, lines=6)
+                return
             p.text(X, py0 + 24, "Choose an entry on the left.", 11, "semi")
             p.text(X, py0 + 52, "Here you name it, set its type and default gear, sort its pictures, merge two "
                                 "spellings of one character (Merge into…) and add pictures (Add picture… or "
@@ -715,3 +985,205 @@ class LibraryPage(CanvasPage, tk.Frame):
         self.pic = (style, rel)
         self.add_style = style
         self.redraw_later()
+
+    # -- From game: the staging library
+    def layout_game(self, p, box):
+        px0, py0, px1, py1 = box
+        X, X1 = px0 + 24, px1 - 24
+        y = py0 + 20
+        st = self.stg
+        self.stg_visible = set()
+        if st is None:
+            p.text(X, y, f"Pictures from the game: not supported for {GAME_NAMES.get(self.game, self.game)} yet.",
+                   12, "semi", width=X1 - X, lines=2)
+            p.text(X, y + 48, "Only the games listed in animestudio/games.json (with a \"staging\" part) can be read "
+                              "for now.", 9, fill=DIM, width=X1 - X, lines=3)
+            return
+        if not st.ready:
+            return self.layout_game_empty(p, X, y, X1)
+        # categories (wrap to a second row when they don't fit)
+        tabs = []
+        m = self.matches()
+        if m:
+            tabs.append(("match", f"★ {self.sel.get('short') or self.sel['name']}", len(m)))
+        elif self.gcat == "match":
+            self.gcat = st.categories[0][0]
+        tabs += st.categories
+        n_new = st.new_count()
+        if st.has_prev:
+            tabs.append(("new", "New", n_new))
+        tx = X
+        for cat, label, n in tabs:
+            text = f"{label}  {n}"
+            tw = min(p.tw(text, 10, "semi") + 28, X1 - X)
+            if tx + tw > X1 and tx > X:
+                tx, y = X, y + 36
+            tb = (tx, y, tx + tw, y + 30)
+            on = cat == self.gcat
+            gold = cat == "match"
+            p.pill(tb, (255, 255, 255, 235) if on else (GOLD + (70,) if gold else (255, 255, 255, 22)))
+            p.text(tx + tw / 2, y + 15, self.fit(text, 10, "semi", tw - 16), 10, "semi",
+                   fill="#1c1838" if on else WHITE, anchor="center")
+            if not on:
+                self.hits.append((tb, lambda c=cat: self.show_gcat(c), f"gc:{cat}"))
+            tx += tw + 6
+        y += 40
+        # search · status · Update / Cancel
+        p.icon(X + 8, y + 15, "\ue721", 11, DIM)
+        sw = min(220, (X1 - X) * 0.35)
+        self.entry("gsearch", (X + 22, y, X + 22 + sw, y + 30), self.gsearch, self.set_gsearch)
+        self.update_row(p, X + 22 + sw + 14, y, X1)
+        y += 42
+        # the grid
+        bar_h = 64 if self.gpic else 0
+        bottom = py1 - 16 - (bar_h + 10 if bar_h else 0)
+        pics = self.gpictures()
+        cols = max(1, int((X1 - X + GAP) // (TILE_W + GAP)))
+        rows_vis = max(1, int((bottom - y + GAP) // (TILE_H + GAP)))
+        rows = (len(pics) + cols - 1) // cols
+        self.max_scroll = max(0, rows - rows_vis)
+        self.gscroll = min(self.gscroll, self.max_scroll)
+        if not pics:
+            p.text(X, y + 4, "Nothing matches the search." if self.gsearch.strip() else "Nothing here.", 10,
+                   fill=FAINT)
+        shown = pics[self.gscroll * cols:(self.gscroll + rows_vis) * cols]
+        self.stg_visible = {pic.rel for pic in shown}
+        gx0 = X + (X1 - X - (cols * (TILE_W + GAP) - GAP)) / 2
+        for i, pic in enumerate(shown):
+            r, c = divmod(i, cols)
+            self.stile(p, gx0 + c * (TILE_W + GAP), y + r * (TILE_H + GAP), pic)
+        if self.max_scroll:
+            top, bot = y, bottom
+            th = max(30, (bot - top) * rows_vis / rows)
+            t = top + (bot - top - th) * self.gscroll / self.max_scroll
+            p.rect((px1 - 12, t, px1 - 8, t + th), (255, 255, 255, 70))
+            ScrollDrag((px1 - 12, top, px1 - 8, bot), (t, t + th), self.max_scroll, self.set_scroll).add(self)
+        if self.gpic:
+            self.action_bar(p, (X, py1 - 16 - bar_h, X1, py1 - 16), self.gpic)
+
+    def layout_game_empty(self, p, X, y, X1):
+        """No staging library yet: what Update from game does, the folders it reads, the button."""
+        st = self.stg
+        title = st.info.get("title", self.game)
+        p.text(X, y, "Pictures from the game", 14, "semi")
+        y += 34
+        p.text(X, y, f"Update from game reads {title}'s own files (with AnimeStudio, downloaded once), names each "
+                     "picture from the game's data and sorts them: battlesuits, stigmata, weapons, boss icons… It "
+                     "takes a few minutes. Nothing goes into your library until you add a picture to an entry.",
+               10, fill=DIM, width=X1 - X, lines=5)
+        y += 5 * 20 + 6
+        missing = False
+        for kind, label in (("game", f"{title} folder"), ("cache", "Data cache")):
+            try:
+                path = gamelib.folder(self.game, kind)
+            except Exception:
+                path = ""
+            missing = missing or not path
+            lw = p.tw(label, 9, "semi") + 12
+            p.text(X, y, label, 9, "semi", fill=GOLD_HEX)
+            p.text(X + lw, y, self.fit(path, 9, "", X1 - X - lw) if path else "not found: set it in Settings › Folders",
+                   9, fill=DIM if path else "#ff9f9f")
+            y += 22
+        y += 14
+        if self.upd:
+            self.update_row(p, X, y, X1)
+            return
+        label = "Update from game"
+        bw = self.bw(p, label, 10, icon=True)
+        self.button(p, (X, y, X + bw, y + 36), label, self.start_update, "upd", main=True, size=10, icon="refresh")
+        if missing or self.need_settings:
+            sw = self.bw(p, "Settings › Folders")
+            self.button(p, (X + bw + 10, y + 2, X + bw + 10 + sw, y + 34), "Settings › Folders", self.open_settings,
+                        "settings")
+
+    def update_row(self, p, x0, y, x1):
+        """One 30-high row: while an update runs its latest line, a progress bar and Cancel; otherwise when the
+        pictures were last updated and the Update button."""
+        u = self.upd
+        if u:
+            label = "Cancel" if u["status"] != "Stopping…" else "Stopping…"
+            bw = self.bw(p, label)
+            self.button(p, (x1 - bw, y, x1, y + 30), label, self.cancel_update, "upd-cancel")
+            tx1 = x1 - bw - 12
+            done, total = u["done"], u["total"]
+            pct = f"{done * 100 // total} %  " if total else ""
+            p.text(x0, y + 10, self.fit(pct + u["status"], 9, "semi", tx1 - x0), 9, "semi", anchor="w")
+            p.rect((x0, y + 23, tx1, y + 27), (255, 255, 255, 30))
+            if total:
+                p.rect((x0, y + 23, x0 + (tx1 - x0) * min(1.0, done / total), y + 27), YELLOW + (255,))
+            return
+        if self.need_settings:
+            sw = self.bw(p, "Settings › Folders")
+            self.button(p, (x1 - sw, y, x1, y + 30), "Settings › Folders", self.open_settings, "settings")
+            x1 -= sw + 8
+        bw = self.bw(p, "Update", icon=True)
+        self.button(p, (x1 - bw, y, x1, y + 30), "Update", self.start_update, "upd", icon="refresh")
+        st = self.stg
+        info = f"Updated {st.when()}  ·  {len(st.pics)} pictures" if st and st.updated else ""
+        if st and st.has_prev:
+            info += f"  ·  {st.new_count()} new since the update before"
+        p.text(x0, y + 15, self.fit(info, 8, "", x1 - bw - 12 - x0), 8, fill=FAINT, anchor="w")
+
+    def stile(self, p, tx, ty, pic):
+        """A staging picture's tile: picture, name, second line, NEW badge."""
+        key = f"s:{pic.rel}"
+        TW, TH = p.K(TILE_W), p.K(TILE_H)
+        bg = self._tiles.get((TW, TH, False))
+        if bg is None:
+            bg = self._tiles[(TW, TH, False)] = _rr(TW, TH, p.K(12), (255, 255, 255, 16))
+        p.composite(bg, p.K(tx), p.K(ty))
+        if pic is self.gpic:
+            p.outline((tx, ty, tx + TILE_W, ty + TILE_H), 12, GOLD + (255,), 2)
+        im = self.thumb(pic.rel, p.K(TILE_PIC - 8), 256, stg=True)
+        if im:
+            p.composite(im, p.K(tx + TILE_W / 2) - im.width // 2, p.K(ty + 4 + TILE_PIC / 2) - im.height // 2)
+        elif im is None:
+            p.text(tx + TILE_W / 2, ty + TILE_PIC / 2, "…", 12, fill=FAINT, anchor="center")
+        else:
+            p.text(tx + TILE_W / 2, ty + TILE_PIC / 2, "can't read", 8, fill=FAINT, anchor="center")
+        p.text(tx + TILE_W / 2, ty + TILE_PIC + 18, self.fit(pic.name, 9, "semi", TILE_W - 12), 9, "semi",
+               anchor="center")
+        if pic.sub:
+            p.text(tx + TILE_W / 2, ty + TILE_PIC + 32, self.fit(pic.sub, 7, "", TILE_W - 12), 7, fill=FAINT,
+                   anchor="center")
+        if pic.new:
+            bw = p.tw("NEW", 7, "semi") + 12
+            p.pill((tx + 6, ty + 6, tx + 6 + bw, ty + 22), YELLOW + (255,))
+            p.text(tx + 6 + bw / 2, ty + 14, "NEW", 7, "semi", fill="#1c1a12", anchor="center")
+        self.hits.append(((tx, ty, tx + TILE_W, ty + TILE_H), lambda pic=pic: self.choose_gpic(pic), key))
+
+    def action_bar(self, p, box, pic):
+        """The chosen staging picture: what it is, and Add to <entry> (as <style>) / Add to… / New entry."""
+        x0, y0, x1, y1 = box
+        p.pill(box, (255, 255, 255, 20))
+        cy = (y0 + y1) / 2
+        im = self.thumb(pic.rel, p.K(y1 - y0 - 10), 256, stg=True)
+        self.stg_visible.add(pic.rel)
+        if im:
+            p.composite(im, p.K(x0 + 14 + (y1 - y0 - 10) / 2) - im.width // 2, p.K(cy) - im.height // 2)
+        bx = x1 - 14
+        it = self.sel if self.sel in self.lib.items else None
+        acts = [("New entry", lambda: self.new_from_staging(pic), "ga:new", False),
+                ("Add to…", lambda: self.add_staging_to(pic), "ga:to", it is None)]
+        if it:
+            acts.append((f"Add to {self.fit(it.get('short') or it['name'], 9, 'semi', 110)}",
+                         lambda: self.add_staging(it, pic, self.add_style), "ga:add", True))
+        for label, fn, key, main in acts:
+            bw = self.bw(p, label)
+            self.button(p, (bx - bw, cy - 16, bx, cy + 16), label, fn, key, main=main)
+            bx -= bw + 8
+        if it:                                   # the style it goes to (same choice as Add / paste as)
+            sb = (bx - 150, cy - 13, bx, cy + 13)
+            p.pill(sb, (255, 255, 255, 30))
+            p.text((sb[0] + sb[2]) / 2, cy, self.fit(f"as {self.add_style}", 8, "semi", 104), 8, "semi",
+                   anchor="center")
+            for d, ic, ax in ((-1, "left", sb[0] + 12), (1, "right", sb[2] - 12)):
+                p.icon(ax, cy, ic, 7, DIM)
+                self.hits.append(((ax - 12, sb[1], ax + 12, sb[3]), lambda d=d: self.cycle_style(d), f"gst:{d}"))
+            bx = sb[0] - 8
+        tx0 = x0 + 14 + (y1 - y0 - 10) + 12
+        tw = bx - 8 - tx0
+        if tw > 40:
+            p.text(tx0, cy - 9, self.fit(pic.name, 10, "semi", tw), 10, "semi", anchor="w")
+            where = " · ".join(x for x in (pic.sub, self.stg.label(pic.category), Path(pic.rel).name) if x)
+            p.text(tx0, cy + 10, self.fit(where, 8, "", tw), 8, fill=FAINT, anchor="w")

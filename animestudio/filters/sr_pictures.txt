@@ -1,0 +1,5 @@
+^assets/asbres/spriteoutput/avatardrawcard/
+^assets/asbres/spriteoutput/lightconemaxfigures/
+^assets/asbres/spriteoutput/relicfigures/
+^assets/asbres/spriteoutput/challengepeak/medallionicon/
+^assets/asbres/spriteoutput/pictalkcg/
