@@ -1,6 +1,6 @@
-"""What every page of Honkai Creator that paints itself (Paint, one canvas) shares.
+"""What every page of Honkai Studio that paints itself (Paint, one canvas) shares.
 
-A page draws its whole look into one picture (creator.look.Paint) and puts text, icons and entry
+A page draws its whole look into one picture (studio.look.Paint) and puts text, icons and entry
 fields over it. Doing that again for every mouse move was what made the app feel slow, so here:
 
   present(p)        shows a finished Paint: the picture is refilled in place, text is replaced, entry fields

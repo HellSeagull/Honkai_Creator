@@ -14,7 +14,7 @@ from .. import description
 from ..engine import CODECS, Cancelled, Renderer, plan
 from ..engine import Project, output_default
 from ..rules import SECTIONS
-from creator.look import YELLOW, WHITE, DIM, FAINT, GOLD_HEX, rounded_picture, Paint
+from studio.look import YELLOW, WHITE, DIM, FAINT, GOLD_HEX, rounded_picture, Paint
 from .common import fmt_len
 
 

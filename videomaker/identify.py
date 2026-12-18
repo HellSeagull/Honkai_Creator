@@ -51,7 +51,7 @@ MODES = {   # results-screen title -> preset
 # Pts = 3 digits. Readings of another size are misreads (a dropped digit, Max Combo, the results' Score).
 CARD_DIGITS = {"MEMORIAL": 5, "SUPERSTRING": 3}
 CACHE = Path(__file__).resolve().parent.parent / "study" / "cache" / "identify.json"
-VERSION = 15                          # 14: windowed recordings read inside the game picture; 15: Memory of Chaos named
+VERSION = 16                          # 15: Memory of Chaos named; 16: score voted per frame, boss pass, HSR titles
 CYCLE_DIR = Path(__file__).resolve().parent.parent / "study" / "cycles"   # <digit>.npy: badge templates
 
 
@@ -311,6 +311,60 @@ def boss_list(descriptions_json: str | Path | None, game: str = "") -> list[str]
         return []
 
 
+GAMES_DIR = Path(__file__).resolve().parent.parent / "Template_Generator" / "games"
+_titles: dict[str, dict[str, dict]] = {}
+
+
+def boss_titles(game: str) -> dict[str, dict]:
+    """The bosses' on-screen titles of a game -> their Library entry: games/<GAME>/library.json, each boss's
+    "titles" (as the game writes them above the life bar, e.g. "The Giver, Master of Legions, Lance of Fury"
+    for Nikador) and its own name. Read once per run."""
+    if game not in _titles:
+        out: dict[str, dict] = {}
+        try:
+            lib = json.loads((GAMES_DIR / game / "library.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            lib = {}
+        for it in lib.get("items", []):
+            if it.get("kind") == "boss":
+                for t in [*it.get("titles", []), it.get("name", "")]:
+                    if t:
+                        out.setdefault(t, it)
+        _titles[game] = out
+    return _titles[game]
+
+
+def match_title(read: str, game: str) -> str:
+    """A boss title as read (OCR: dropped letters, '.' for ',', one of its two lines lost) -> the known title it
+    is, else "". Word by word: nearly every word read (3+ letters) must be one of the title's, and the words
+    found must be at least 2 or most of the title (one stray word that happens to look like a name is not)."""
+    words = [w for w in norm(read).split() if len(w) >= 3]
+    if not words:
+        return ""
+    best, key = "", (0.0, 0.0)
+    for t in boss_titles(game):
+        tw = [w for w in norm(t).split() if len(w) >= 3] or norm(t).split()
+        if not tw:
+            continue
+        near = lambda a, b: difflib.SequenceMatcher(None, a, b).ratio() >= 0.75
+        found = sum(any(near(w, x) for x in tw) for w in words)
+        covered = sum(any(near(x, w) for w in words) for x in tw) / len(tw)
+        precision = found / len(words)
+        if precision >= 0.75 and (found >= 2 or covered >= 0.75):
+            k = (covered + precision, similar(read, t))
+            if k > key:
+                best, key = t, k
+    return best
+
+
+def shown_boss(ident: "Identity") -> str:
+    """The fight's name to show (Shorts, history): the boss's full title as the game writes it when the reading
+    matched a known one, else the card's / boss list's name; "" when only raw OCR text is known."""
+    if ident.boss_read and ident.game and ident.boss_read in boss_titles(ident.game):
+        return ident.boss_read
+    return ident.boss or ""
+
+
 def best_match(read: str, names: list[str], floor=0.6) -> tuple[str, float]:
     best, score = "", 0.0
     for n in names:
@@ -459,6 +513,24 @@ def save_cycle_template(video: str, seconds: float, digit: int) -> str:
     return str(out)
 
 
+def _final_score(frames: list[list[int]]) -> tuple[int | None, int, int]:
+    """The results screen's final score from its frames' readings: (score, frames that read it, readings of it).
+    One vote per frame, not per reading: read_results reads a cell several ways, and a frame caught while the
+    score still counts up (47895 on its way to 47904) can give more readings than the settled frames do. Each
+    frame votes for its own most-read value; most frames win, and a tie goes to the higher value (the count-up
+    only ever shows lower numbers than the final one)."""
+    per_frame = []
+    for f in frames:
+        if f:
+            c = Counter(f)
+            per_frame.append(max(c.items(), key=lambda kv: (kv[1], kv[0]))[0])
+    if not per_frame:
+        return None, 0, 0
+    votes = Counter(per_frame)
+    best, n = max(votes.items(), key=lambda kv: (kv[1], kv[0]))
+    return best, n, sum(f.count(best) for f in frames)
+
+
 def first_number(s: str) -> int | None:
     m = re.search(r"\d[\d ]*", s)
     return int(m[0].replace(" ", "")) if m else None
@@ -476,8 +548,8 @@ def identify(video: str | Path, card: Card | str | Path | None = None, card_fold
     ident = Identity(video, duration=round(dur, 2))
 
     # 1. the results screen in the last seconds -> a fight, its mode and final score
-    #    (the score counts up for a second or two: keep the highest reading of the last frames)
-    seen, votes, res_start = 0, Counter(), None
+    #    (the score counts up for a second or two after the screen opens)
+    seen, frames, res_start = 0, [], None
     for back in (0.4, 1, 2, 3, 4.5, 6, 9, 13):
         if dur - back < 0:
             continue
@@ -491,17 +563,16 @@ def identify(video: str | Path, card: Card | str | Path | None = None, card_fold
         res_start = dur - back
         ident.kind, ident.finished = "fight", True
         ident.mode = ident.mode or r[0]
-        votes.update(r[1])
-    if votes and not any(k in ident.mode.lower() for k in ("superstring", "abyss")):
-        five = Counter({v: c for v, c in votes.items() if len(str(v)) == 5})
-        if five:
-            votes = five    # 5 digits = Memorial Arena's score; anything else was misread
-    if votes:
-        # most readings win; the count-up animation only makes lower numbers, so a tie goes to the higher one
-        best = max(votes.items(), key=lambda kv: (kv[1], kv[0]))
-        ident.score, ident.score_from = best[0], "results"
-        if best[1] < 3:
-            ident.notes.append(f"score read only {best[1]}x (check it)")
+        frames.append(r[1])
+    if frames and not any(k in ident.mode.lower() for k in ("superstring", "abyss")):
+        five = [[v for v in f if len(str(v)) == 5] for f in frames]
+        if any(five):
+            frames = five   # 5 digits = Memorial Arena's score; anything else was misread
+    ident.score, n_frames, n_reads = _final_score(frames)
+    if ident.score is not None:
+        ident.score_from = "results"
+        if n_frames < 2 and n_reads < 3:
+            ident.notes.append(f"score read only {n_reads}x (check it)")
 
     # 2. a few frames through the clip: team screen, or a fight's HUD (boss name, scores).
     #    SUPERSTRING's Bonus Pts is read again in the seconds just before the results screen (final value).
@@ -552,6 +623,9 @@ def identify(video: str | Path, card: Card | str | Path | None = None, card_fold
             if v is not None:
                 bonus.append((t, v))
 
+    if ident.finished and not boss_reads and not hsr_hits and res_start:
+        boss_reads = _boss_pass(o, video, res_start, set(times), boss_list(descriptions_json, "HI3"))
+
     if team_hits >= max(2, len(times) // 3) and ident.kind != "fight":
         ident.kind, ident.game = "team", "HI3"
         ident.chars = _dedupe(names)
@@ -562,7 +636,12 @@ def identify(video: str | Path, card: Card | str | Path | None = None, card_fold
         # (neither: it counts cycles). Points seen without Grit Value: Apocalyptic Shadow or Pure Fiction.
         ident.mode = "Anomaly Arbitration" if anomaly else "Pure Fiction" if pure_fiction else \
             "Starward" if points else "Memory of Chaos"
-        if sr_boss:
+        # each reading matched with the known titles (library.json): the most read title wins; a reading that
+        # matches none (another enemy's name, letters lost in the effects) only counts when no title was found
+        known = [k for k in (match_title(b, "HSR") for b in sr_boss) if k]
+        if known:
+            ident.boss_read = max(sorted(set(known)), key=known.count)
+        elif sr_boss:
             b = max(sorted(set(sr_boss)), key=sr_boss.count)
             # 'Lord of Samvartasthayi. Asat Pramad: "Decay"' -> 'Asat Pramad: "Decay"' (title before the name)
             ident.boss_read = b.rsplit(". ", 1)[-1] if ". " in b else b
@@ -618,6 +697,21 @@ def identify(video: str | Path, card: Card | str | Path | None = None, card_fold
     return _link_card(ident, card, card_folder, descriptions_json)
 
 
+def _boss_pass(o: Ocr, video: str, res_start: float, done: set, bosses: list[str]) -> list[str]:
+    """A finished fight whose few frames showed no boss name (a short fight, a pause menu, a boss bar hidden
+    while it changes phase): read the boss box alone every ~1.5 s up to the results screen, until two
+    names are read. With a boss list, only readings that match one of its names count (no stray letters)."""
+    step = max(1.5, res_start / 40)
+    reads, t = [], 1.0
+    while t < res_start - 1 and len(reads) < 2:
+        if all(abs(t - d) > 0.5 for d in done) and (img := grab(video, t)) is not None:
+            b = clean_name(o.text(img, BOSS_BOX, 2.0).split("\n")[0])
+            if len(norm(b)) >= 3 and (best_match(b, bosses)[0] if bosses else len(norm(b)) >= 5):
+                reads.append(b)
+        t += step
+    return reads
+
+
 def _link_card(ident: Identity, card, card_folder, descriptions_json) -> Identity:
     """Put the card's names on what was read: boss as written there, team number."""
     if isinstance(card, (str, Path)):
@@ -643,7 +737,13 @@ def _link_card(ident: Identity, card, card_folder, descriptions_json) -> Identit
                 if card.teams:
                     ident.team = idx + 1
         if not ident.boss and ident.boss_read:
-            ident.boss = best_match(ident.boss_read, boss_list(descriptions_json, ident.game))[0]
+            bosses = boss_list(descriptions_json, ident.game)
+            # a known on-screen title ("The Giver, Master of Legions, Lance of Fury") names its Library boss
+            it = boss_titles(ident.game).get(ident.boss_read) if ident.game else None
+            names = [n for n in ((it or {}).get(k) for k in ("short", "name")) if n] + [ident.boss_read]
+            ident.boss = next((m for m in (best_match(n, bosses)[0] for n in names) if m), "")
+            if not ident.boss and it:
+                ident.boss = it.get("name", "")
     elif ident.kind == "team" and card and card.teams:
         scores = {}
         for t, members in card.teams.items():

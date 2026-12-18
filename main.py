@@ -1,6 +1,6 @@
-"""Honkai Creator (Video Maker, BG Remover, Card Maker in one window) and Video Maker's command line.
+"""Honkai Studio (Video Maker, BG Remover, Card Maker in one window) and Video Maker's command line.
 
-  python main.py                         open Honkai Creator (the mode used last)
+  python main.py                         open Honkai Studio (the mode used last)
   python main.py --cutout [PICTURES…]    open it in BG Remover mode (with these pictures)
   python main.py --cards                 open it in Card Maker mode
   python main.py --musicvideo            open it in Music Video mode
@@ -40,7 +40,7 @@ def study_cli(argv):
         for x in d.segments:
             print(f"  {phases.fmt_time(x.start, True):>7} - {phases.fmt_time(x.end, True):>7}  {x.label}")
         return
-    from creator.shell import run   # the Phase Study page of Honkai Creator
+    from studio.shell import run   # the Phase Study page of Honkai Studio
     run("study", **{k: v for k, v in (("video", a.study), ("preset", a.preset)) if v})
 
 
@@ -123,11 +123,11 @@ def cli(argv):
 
 if __name__ == "__main__":
     if len(sys.argv) == 1 or sys.argv[1] in ("--cutout", "--cards", "--video", "--musicvideo"):
-        from creator.shell import run
+        from studio.shell import run
         mode = {"--cutout": "cutout", "--cards": "cards", "--video": "video", "--musicvideo": "musicvideo"}.get(sys.argv[1] if len(sys.argv) > 1 else "", "")
         run(mode, **({"files": sys.argv[2:]} if mode == "cutout" and len(sys.argv) > 2 else {}))
     elif sys.argv[1] == "--reminders":
-        from creator.watcher import run as watch
+        from studio.watcher import run as watch
         watch()
     elif len(sys.argv) > 1 and sys.argv[1] == "--inbox":
         from videomaker.launcher import main as inbox_main

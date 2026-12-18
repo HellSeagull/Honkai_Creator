@@ -143,7 +143,7 @@ class Flyout(tk.Toplevel):
         img.alpha_composite(rim)
         texts = []
         self.rows = []
-        texts.append((K(20), K(24), "HONKAI CREATOR", (UI_SEMI, 8), FAINT, "w"))
+        texts.append((K(20), K(24), "HONKAI STUDIO", (UI_SEMI, 8), FAINT, "w"))
         y = self.TOP
         for key, (name, glyph, line) in MODES.items():
             if key == DIVIDER_BEFORE:

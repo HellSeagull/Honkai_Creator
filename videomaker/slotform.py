@@ -25,7 +25,7 @@ from PIL import Image, ImageFilter
 from Template_Generator.library.lib import GAMES, Library, safe
 
 from . import cardstep as cs
-from creator.look import DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, YELLOW_INK
+from studio.look import DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, YELLOW_INK
 
 MODES = Path(__file__).resolve().parent.parent / "Template_Generator" / "modes"
 NONE = "(none)"
@@ -1085,7 +1085,7 @@ class SlotForm:
     def _sf_crop_view(self, p, box, d, spec, pk):
         """The picture with the area kept (drag to draw another, click = the face there, wheel = size), and the
         buttons."""
-        from creator.canvaspage import AreaDrag
+        from studio.canvaspage import AreaDrag
         cr = pk["crop"]
         im = cr["im"]
         x0, y0, x1, y1 = box

@@ -1,4 +1,4 @@
-"""The new-round reminder of Honkai Creator, in the launcher's look: a borderless, rounded, frosted panel centred over the
+"""The new-round reminder of Honkai Studio, in the launcher's look: a borderless, rounded, frosted panel centred over the
 app (your backdrop blurred behind it), one line per round, a yellow "Got it" pill and a "Remind me later" pill.
 
 RoundReminder(shell, items, every_minutes, answer): answer(True) = got it, answer(False) = later (also Escape / ✕).
@@ -9,9 +9,9 @@ import tkinter as tk
 
 from PIL import Image, ImageDraw, ImageFilter, ImageTk
 
-from creator import appearance as ap
-from creator.look import DIM, FAINT, GOLD_HEX, UI, UI_SEMI, ICONS, WHITE, YELLOW_HEX, fit_text, font_of
-from creator.switcher import KEY, _rounded, _tint
+from studio import appearance as ap
+from studio.look import DIM, FAINT, GOLD_HEX, UI, UI_SEMI, ICONS, WHITE, YELLOW_HEX, fit_text, font_of
+from studio.switcher import KEY, _rounded, _tint
 
 W, ROW = 520, 58
 
@@ -34,7 +34,7 @@ class RoundReminder(tk.Toplevel):
         self.w, self.h = self.K(W), self.K(self.h_units)
         if shell.winfo_viewable():
             sx, sy, sw, sh = shell.winfo_rootx(), shell.winfo_rooty(), shell.winfo_width(), shell.winfo_height()
-        else:                                     # the background watcher (creator/watcher.py): centre on the screen
+        else:                                     # the background watcher (studio/watcher.py): centre on the screen
             sx, sy, sw, sh = 0, 0, shell.winfo_screenwidth(), shell.winfo_screenheight()
         x = sx + (sw - self.w) // 2
         y = sy + (sh - self.h) // 2

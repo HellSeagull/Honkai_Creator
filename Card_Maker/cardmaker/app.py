@@ -1,4 +1,4 @@
-"""Card Maker: the Honkai Creator page (was a web page served by PowerShell, opened in Edge).
+"""Card Maker: the Honkai Studio page (was a web page served by PowerShell, opened in Edge).
 
 Left: the card as it will be exported, with the characters of the loaded showcase above it (click one, or
 Left / Right). Drag the art in the preview to move it, wheel over it to zoom. Right: the build editor
@@ -23,8 +23,8 @@ from PIL import Image, ImageTk
 
 from bgremover.look import (DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, SIDEBAR, UI, UI_SEMI, WHITE, YELLOW, YELLOW_HEX,
                             YELLOW_HI, YELLOW_INK, Paint, backdrop, fit_picture, glass, rr_mask, ribbon_band, wallpaper, wall_key)
-from creator.canvaspage import CanvasPage, ScrollDrag
-from creator.switcher import draw_switch
+from studio.canvaspage import CanvasPage, ScrollDrag
+from studio.switcher import draw_switch
 
 from . import data as D
 from . import hoyolab as H
@@ -46,7 +46,7 @@ def short_path(p) -> str:
 
 
 class CardMaker(CanvasPage, tk.Frame):
-    """Card Maker mode of Honkai Creator (creator.shell)."""
+    """Card Maker mode of Honkai Studio (studio.shell)."""
 
     def __init__(self, master):
         super().__init__(master, bg="#120e30")

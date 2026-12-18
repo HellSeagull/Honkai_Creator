@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from ..engine import Project, default_rules_path, scan_folder
-from creator.look import YELLOW, YELLOW_INK, GOLD, WHITE, DIM, FAINT, GOLD_HEX, tile_picture, fmt_score, Paint
+from studio.look import YELLOW, YELLOW_INK, GOLD, WHITE, DIM, FAINT, GOLD_HEX, tile_picture, fmt_score, Paint
 from .common import APP_DIR, Rec, Slot, take_rank
 
 

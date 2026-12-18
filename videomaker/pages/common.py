@@ -16,7 +16,7 @@ from .. import identify as idf
 from ..engine import IMAGE_EXT
 from ..engine import PresetBook, Project, default_rules_path, probe
 from ..rules import MUSIC_DURING, SECTIONS, parse_repeat
-from creator.look import WHITE, UI, YELLOW_HEX
+from studio.look import WHITE, UI, YELLOW_HEX
 
 
 APP_DIR = Path(__file__).resolve().parent.parent.parent
@@ -69,6 +69,7 @@ def default_take(slot: Slot) -> str:
 
 
 GAMES = [("BH3", "Honkai Impact 3rd"), ("StarRail", "Star Rail")]   # recorder sub-folder (game exe), label
+GAME_OF = {"BH3": "HI3", "StarRail": "HSR"}   # recorder sub-folder -> game (rules.json "game" / "tags_game")
 
 
 def short_path(p) -> str:
@@ -242,7 +243,7 @@ class ProjectPage:
     # ------------------------------------------------------------ ✎: the page's rules in a sheet over it
     def edit_rules(self):
         """Clips: the preset's cut rules. Music: its music rules and music defaults. Saved into rules.json."""
-        from creator import sheet as sh
+        from studio import sheet as sh
         from ..rules import RuleSet
         proj = self.cproj
         preset = proj.preset if proj else self.preset()
@@ -346,8 +347,9 @@ class ProjectPage:
             return
         if not saved and self.sheet.popup:               # Escape closes an open picker first
             return self.sheet.close_popup()
+        msg = self.sheet.saved_msg or "Rules saved: the page uses them now."
         self.sheet = None
-        self.message = "Rules saved: the page uses them now." if saved else self.message
+        self.message = msg if saved else self.message
         self.redraw()
 
     def sound_entry(self, key, value):
@@ -399,6 +401,23 @@ class ProjectPage:
                 self.sentries[key].shown = None
         return changed
 
+
+    def folder_game(self) -> str:
+        """The game shown ("HI3", "HSR"): the game pill of the recorder folder, else the game the recordings in
+        the folder were read as. "" when nothing says (another folder, nothing read yet)."""
+        for exe, _ in GAMES:
+            if os.path.normcase(recorder_folder(exe)) == os.path.normcase(self.folder):
+                return GAME_OF.get(exe, "")
+        games = [r.ident.game for r in self.recs.values() if r.ident and r.ident.game]
+        return max(set(games), key=games.count) if games else ""
+
+    def preset_game(self, preset: str) -> str:
+        """A rules.json preset's game: its description's "game", else its "tags_game"."""
+        try:
+            cfg = self.book.description(preset)[0]
+        except Exception:
+            return ""
+        return cfg.get("game") or cfg.get("tags_game") or ""
 
     def find_project(self, cols) -> str:
         """The project of these takes: the one Make project just wrote, else the newest .vmproj of the preset

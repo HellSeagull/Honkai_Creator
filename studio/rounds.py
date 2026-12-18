@@ -27,7 +27,7 @@ def save(d: dict):
     tmp = FILE.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, FILE)
-    from creator.watch import touch_seen                  # our own write: not a change from outside
+    from studio.watch import touch_seen                  # our own write: not a change from outside
     touch_seen(FILE)
 
 
@@ -188,6 +188,37 @@ def settings() -> dict:
             "every_minutes": max(5.0, float(r.get("every_minutes", REMIND_EVERY)))}
 
 
+# Named mutexes (Windows, no Tk) that say who is running: the Honkai Studio window and the background watcher
+# (studio/watcher.py) show the New round panel; the Recorder holds RECORDING_MUTEX while it records.
+SHELL_MUTEX = "HonkaiStudio.Window"
+WATCHER_MUTEX = "HonkaiStudio.Reminders"
+RECORDING_MUTEX = "HonkaiRecorder.Recording"
+
+
+def mutex_exists(name: str) -> bool:
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenMutexW(0x00100000, False, name)   # SYNCHRONIZE
+        if h:
+            k.CloseHandle(h)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def panel_running() -> bool:
+    """True when the Honkai Studio window or its background watcher is running: they show the New round panel,
+    so the Recorder's Windows notification (its fallback) stays quiet."""
+    return mutex_exists(SHELL_MUTEX) or mutex_exists(WATCHER_MUTEX)
+
+
+def recording() -> bool:
+    """True while the Recorder records: no panel then (it would be in the video), it waits for the end."""
+    return mutex_exists(RECORDING_MUTEX)
+
+
 def _key(gid: str, c: dict, r: dict) -> str:
     return f"{gid}|{c.get('id', c.get('label', ''))}|{r['start'].isoformat()}"
 
@@ -207,10 +238,37 @@ def _save_state(st: dict, now: dt.datetime):
     os.replace(tmp, REMINDERS)
 
 
+def remind_times(c: dict, offset: float, r: dict, after_minutes: float = REMIND_AFTER) -> list[dt.datetime]:
+    """When the open round r of content c is reminded. Default: once, remind_after (else after_minutes) minutes
+    after it starts. A content's "remind": ["Tue 04:30", "Wed 04:30", ...] (server weekdays + times) reminds on
+    each of those inside the round instead (a round playable on several days). Raises ValueError."""
+    rem = c.get("remind") or []
+    if isinstance(rem, str):
+        rem = [e for e in rem.split(",") if e.strip()]
+    if not rem:
+        after = c.get("remind_after")
+        after = after_minutes if after in (None, "") else float(after)
+        return [r["start"] + dt.timedelta(minutes=after)]
+    tz = dt.timezone(dt.timedelta(hours=float(offset or 0)))
+    start = r["start"].astimezone(tz)
+    end = r.get("end") or start + dt.timedelta(days=7)
+    out = set()
+    for e in rem:
+        wd, h, m = parse_end(e)
+        for i in range((end - start).days + 2):
+            d = start.date() + dt.timedelta(days=i)
+            t = dt.datetime(d.year, d.month, d.day, h, m, tzinfo=tz)
+            if d.weekday() == wd and start <= t < end:
+                out.add(t)
+    return sorted(out)
+
+
 def pending(now: dt.datetime | None = None) -> list[dict]:
-    """The open rounds whose reminder time has come (start + remind_after) today, and that are not confirmed (from
-    the next day on, a round is no longer reminded):
-    [{key, game, label, end, due}], due = True when it should be said now (never said, or an hour ago)."""
+    """The open rounds whose reminder time has come today (remind_times: start + remind_after, or each of the
+    content's "remind" days), and that are not confirmed (a reminder is only said on its own day, local time):
+    [{key, game, label, end, due}], due = True when it should be said now (never said, or an hour ago).
+    A content with "remind" days has one key per day: Got it stops that day's reminder, the next day reminds again;
+    a finished video of the round (history.json) stops them all."""
     now = now or dt.datetime.now().astimezone()
     conf = settings()
     if not conf["on"]:
@@ -230,12 +288,19 @@ def pending(now: dt.datetime | None = None) -> list[dict]:
                 continue
             if not r.get("start") or not r.get("open", True) or r.get("unknown"):
                 continue
-            after = c.get("remind_after")
-            after = conf["after_minutes"] if after in (None, "") else float(after)
-            at = r["start"] + dt.timedelta(minutes=after)
-            if now < at or now.date() != at.astimezone(now.tzinfo).date():
-                continue                                   # only on the day the round comes out (local time)
+            try:
+                times = remind_times(c, g.get("utc_offset", 0), r, conf["after_minutes"])
+            except (ValueError, TypeError):
+                continue
+            past = [t for t in times if t <= now]
+            if not past:
+                continue
+            at = max(past)
+            if now.date() != at.astimezone(now.tzinfo).date():
+                continue                                   # only on the reminder's own day (local time)
             k = _key(gid, c, r)
+            if c.get("remind"):                            # one reminder per day: its own Got it
+                k += "|" + at.astimezone(now.tzinfo).date().isoformat()
             s = st.get(k, {})
             if s.get("ok") or (c.get("preset") and posted(runs, c["preset"], r, now)):
                 continue

@@ -11,10 +11,10 @@ import tkinter as tk
 
 from PIL import Image, ImageDraw
 
-from creator.canvaspage import CanvasPage
-from creator.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, Paint, backdrop, ribbon_band)
-from creator.switcher import draw_switch
-from creator import appearance as ap
+from studio.canvaspage import CanvasPage
+from studio.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, Paint, backdrop, ribbon_band)
+from studio.switcher import draw_switch
+from studio import appearance as ap
 from videomaker import history
 from videomaker.launcher import Recordings
 from videomaker.pages.common import PRESET_NAMES

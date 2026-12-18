@@ -23,11 +23,11 @@ from tkinter import filedialog
 
 from PIL import Image
 
-from creator.canvaspage import CanvasPage
-from creator.look import DIM, FAINT, GOLD_HEX, WHITE, Paint, ribbon_band
-from creator.lookspage import LooksPage
-from creator.switcher import draw_switch
-from creator.watch import watch
+from studio.canvaspage import CanvasPage
+from studio.look import DIM, FAINT, GOLD_HEX, WHITE, Paint, ribbon_band
+from studio.lookspage import LooksPage
+from studio.switcher import draw_switch
+from studio.watch import watch
 from Template_Generator import jsontemplate as jt
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT

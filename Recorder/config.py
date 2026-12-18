@@ -12,7 +12,7 @@ DEFAULTS = {
     "output_dir": str(Path.home() / "Videos" / "Honkai Recorder"),
     # Put clips in a sub-folder named after the app in the foreground (like ShadowPlay's per-game folders).
     "organize_by_app": True,
-    # Honkai Creator's folder: the tray's "Open Recordings" starts its Recordings window there.
+    # Honkai Studio's folder: the tray's "Open Recordings" starts its Recordings window there.
     "video_maker_dir": str(APP_DIR.parent),
     # Where rolling buffer segments are stored. Empty = system temp folder.
     "temp_dir": "",

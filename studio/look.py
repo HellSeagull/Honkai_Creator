@@ -1,4 +1,4 @@
-"""The launcher look shared by every page of Honkai Creator: a launcher at night (violet sky, frosted glass,
+"""The launcher look shared by every page of Honkai Studio: a launcher at night (violet sky, frosted glass,
 white text, one yellow call to action).
 
 Everything is drawn with Pillow onto one picture (Paint); text and icons stay canvas text so they are sharp.
@@ -201,9 +201,9 @@ def stars(img: Image.Image, seed=11, n=140):
 
 
 def _strength() -> float:
-    """How much of the wallpaper shows (Settings, creator.json); 0.72 before Settings existed."""
+    """How much of the wallpaper shows (Settings, studio.json); 0.72 before Settings existed."""
     try:
-        from creator.appearance import strength
+        from studio.appearance import strength
         return strength()
     except Exception:
         return 0.55
@@ -211,7 +211,7 @@ def _strength() -> float:
 
 def _wall_key() -> tuple:
     try:
-        from creator.appearance import wallpaper_key
+        from studio.appearance import wallpaper_key
         return wallpaper_key()
     except Exception:
         return ()

@@ -1,5 +1,5 @@
 @echo off
-rem Double-click to open Honkai Creator (Video Maker, BG Remover, Card Maker). First run creates the Python environment.
+rem Double-click to open Honkai Studio (Video Maker, BG Remover, Card Maker). First run creates the Python environment.
 cd /d "%~dp0"
 if not exist ".venv\Scripts\pythonw.exe" (
     echo First run: setting up, this takes a few minutes...

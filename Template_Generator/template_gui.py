@@ -24,7 +24,7 @@ HERE = eng.HERE
 SETTINGS_FILE = os.path.join(HERE, ".settings.json")
 PRESETS_DIR = os.path.join(HERE, "presets")
 def _card_folder():
-    """Honkai Creator's card folder (Settings › Folders, saved in ..\\user_settings.json), output\\ by default."""
+    """Honkai Studio's card folder (Settings › Folders, saved in ..\\user_settings.json), output\\ by default."""
     try:
         with open(os.path.join(os.path.dirname(HERE), "user_settings.json"), encoding="utf-8") as f:
             folder = json.load(f).get("card_folder")

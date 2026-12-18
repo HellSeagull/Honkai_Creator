@@ -1,4 +1,4 @@
-# Creates "Honkai Creator.lnk" (in this project folder and in the Start menu), opening Honkai Creator, with the app icon and the
+# Creates "Honkai Studio.lnk" (in this project folder and in the Start menu), opening Honkai Studio, with the app icon and the
 # program's taskbar ID, so it can be pinned to the taskbar or Start and the pin shows the right icon.
 # Run again if the project folder moves:  powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1
 # Optional: -Icon C:\path\to\some.ico to use your own icon instead of icons\video_maker.ico.
@@ -8,8 +8,8 @@ $here   = Split-Path -Parent $PSScriptRoot
 $python = Join-Path $here ".venv\Scripts\pythonw.exe"
 $script = Join-Path $here "main.py"
 $icon   = if ($Icon) { $Icon } else { Join-Path $here "icons\video_maker.ico" }
-$appId  = "HonkaiCreator.App"   # same as APP_ID in videomaker\theme.py
-if (-not (Test-Path $python)) { throw "Python environment not found: $python (run Honkai Creator.bat once first)" }
+$appId  = "HonkaiStudio.App"   # same as APP_ID in videomaker\theme.py
+if (-not (Test-Path $python)) { throw "Python environment not found: $python (run Honkai Studio.bat once first)" }
 if (-not (Test-Path $icon))   { throw "Icon not found: $icon (run tools\make_icon.py first)" }
 
 Add-Type -TypeDefinition @'
@@ -41,14 +41,14 @@ public static class LnkAppId {
 }
 '@
 
-$startMenu = Join-Path ([Environment]::GetFolderPath("Programs")) "Honkai Creator.lnk"
-foreach ($lnk in @((Join-Path $here "Honkai Creator.lnk"), $startMenu)) {
+$startMenu = Join-Path ([Environment]::GetFolderPath("Programs")) "Honkai Studio.lnk"
+foreach ($lnk in @((Join-Path $here "Honkai Studio.lnk"), $startMenu)) {
     $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
     $sc.TargetPath       = $python
     $sc.Arguments        = "`"$script`""          # the mode used last
     $sc.WorkingDirectory = $here
     $sc.IconLocation     = "$icon,0"
-    $sc.Description      = "Honkai Creator"
+    $sc.Description      = "Honkai Studio"
     $sc.Save()
     [LnkAppId]::Set($lnk, $appId)
     Write-Output "Created $lnk"

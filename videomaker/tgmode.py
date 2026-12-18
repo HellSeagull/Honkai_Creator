@@ -1,4 +1,4 @@
-"""Template Generator mode of Honkai Creator: the Card step's page (videomaker.tgpage) with every template.
+"""Template Generator mode of Honkai Studio: the Card step's page (videomaker.tgpage) with every template.
 
 Opened from the mode switcher. Same drafts and settings as the Template Generator (its .settings.json,
 descriptions.json, output folder); nothing is pre-filled from recordings here.
@@ -11,12 +11,12 @@ import tkinter as tk
 from PIL import Image, ImageTk
 
 from . import cardstep as cs
-from creator.look import _wall_key, SIDE_W, SIDEBAR, DIM, FAINT, GOLD, WHITE, Paint, backdrop, ribbon_band
+from studio.look import _wall_key, SIDE_W, SIDEBAR, DIM, FAINT, GOLD, WHITE, Paint, backdrop, ribbon_band
 from .pages.common import APP_DIR
 from .launcher import Recordings
 from .tgpage import PANEL_TINT, TemplatePage
-from creator.canvaspage import CanvasPage
-from creator.switcher import draw_switch
+from studio.canvaspage import CanvasPage
+from studio.switcher import draw_switch
 
 
 class TemplateMode(TemplatePage, CanvasPage, tk.Frame):

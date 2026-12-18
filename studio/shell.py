@@ -1,11 +1,11 @@
-"""Honkai Creator's window: one Tk window that holds every mode as a page.
+"""Honkai Studio's window: one Tk window that holds every mode as a page.
 
 A mode is a tk.Frame that draws itself (launcher look) and offers:
   shell        the Shell (set before __init__ returns, via the constructor argument)
   keys         [(sequence, handler)] bound on the window while the mode is shown
   can_close()  optional: False keeps the window open (e.g. a render is running)
   save()       optional: write its settings before the window closes
-The icon at the top left of every mode's side bar opens the mode switcher (creator.switcher).
+The icon at the top left of every mode's side bar opens the mode switcher (studio.switcher).
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ try:
 except Exception:
     BaseTk = tk.Tk
 
-STATE = ROOT / "creator.json"                             # last mode
+from .appearance import STATE                             # noqa: E402  studio.json: last mode (creator.json renamed once)
 NIGHT = "#120e30"
 
 
@@ -46,7 +46,7 @@ def read_state() -> dict:
 class Shell(BaseTk):
     def __init__(self, mode: str = "", **opts):
         super().__init__()
-        self.title("Honkai Creator")
+        self.title("Honkai Studio")
         self.configure(bg=NIGHT)
         self.k = max(1.0, self.winfo_fpixels("1i") / 96)
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
@@ -65,15 +65,16 @@ class Shell(BaseTk):
         self.after(3000, self.round_notice)
 
     def round_notice(self):
-        """Every minute: a new round whose reminder time has come (creator/rounds.py, calendar.json "reminders") asks
-        Got it (no more reminders) or Later (again in an hour). The Recorder's tray reminds too; Got it in either stops both."""
+        """Every minute: a new round whose reminder time has come (studio/rounds.py, calendar.json "reminders") asks
+        Got it (no more reminders) or Later (again in an hour). Not while the Recorder records. The Recorder's tray menu
+        lists the round too (its Windows notification only when no panel can show); Got it in either stops both."""
         try:
-            from creator import rounds
+            from studio import rounds
             due = [i for i in rounds.pending() if i["due"]]
-            if due and not getattr(self, "_asking_round", False):
+            if due and not getattr(self, "_asking_round", False) and not rounds.recording():
                 self._asking_round = True
                 rounds.said([i["key"] for i in due])
-                from creator.reminder import RoundReminder
+                from studio.reminder import RoundReminder
 
                 def answer(ok, keys=[i["key"] for i in due]):
                     self._asking_round = False
@@ -94,19 +95,19 @@ class Shell(BaseTk):
             from bgremover.app import App
             return App(self, opts.get("files") or ())
         if name == "settings":
-            from creator.settings import Settings
+            from studio.settings import Settings
             return Settings(self)
         if name == "templates":
             from videomaker.tgmode import TemplateMode
             return TemplateMode(self)
         if name == "library":
-            from creator.librarypage import LibraryPage
+            from studio.librarypage import LibraryPage
             return LibraryPage(self)
         if name == "looks":
-            from creator.lookspage import LooksPage
+            from studio.lookspage import LooksPage
             return LooksPage(self)
         if name == "editor":
-            from creator.editorpage import EditorPage
+            from studio.editorpage import EditorPage
             return EditorPage(self)
         if name == "study":
             from videomaker.studypage import StudyPage
@@ -115,10 +116,10 @@ class Shell(BaseTk):
             from musicvideo.page import MusicVideoPage
             return MusicVideoPage(self)
         if name == "history":
-            from creator.historypage import HistoryPage
+            from studio.historypage import HistoryPage
             return HistoryPage(self)
         if name == "week":
-            from creator.weekpage import WeekPage
+            from studio.weekpage import WeekPage
             return WeekPage(self)
         if name == "cards":
             from cardmaker.app import CardMaker
@@ -140,7 +141,7 @@ class Shell(BaseTk):
                 import traceback
                 traceback.print_exc()
                 from tkinter import messagebox
-                messagebox.showerror("Honkai Creator", f"{switcher.MODES[name][0]} could not start:\n\n{e}", parent=self)
+                messagebox.showerror("Honkai Studio", f"{switcher.MODES[name][0]} could not start:\n\n{e}", parent=self)
                 return
             finally:
                 self.config(cursor="")
@@ -161,7 +162,7 @@ class Shell(BaseTk):
         for seq, fn in getattr(view, "keys", []):
             self.bind(seq, fn)
             self._bound.append(seq)
-        self.title(f"Honkai Creator · {switcher.MODES[name][0]}")
+        self.title(f"Honkai Studio · {switcher.MODES[name][0]}")
         show = getattr(view, "on_show", None)
         if show:
             show()
@@ -234,6 +235,6 @@ def run(mode: str = "", **opts):
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
-    from creator.watcher import SHELL_MUTEX, hold
+    from studio.watcher import SHELL_MUTEX, hold
     hold(SHELL_MUTEX)                                     # the background watcher stays quiet while the window is open
     Shell(mode, **opts).mainloop()

@@ -1,11 +1,11 @@
-"""The Template Generator as a page of Honkai Creator (launcher look).
+"""The Template Generator as a page of Honkai Studio (launcher look).
 
 TemplatePage is mixed into a mode's frame (Video Maker's Card step, the Template Generator mode): a row of
 template tabs, the template's whole form (laid out from profiles.py like the Template Generator's own window,
 Superstring with its own form), the output and YouTube description settings, and Generate. The picture made
 opens in CardViewer, a window centred over the app with a round yellow close button under it.
 
-Everything is painted with the launcher's Paint (creator.look); text fields are Tk entries on the canvas.
+Everything is painted with the launcher's Paint (studio.look); text fields are Tk entries on the canvas.
 The host frame gives: cv, k, hits, widgets, hover_key, calls, message, redraw(), redraw_later(), fit().
 It may override tg_tabs() (which templates get a tab), tg_prefilled(stem) (a draft filled from the recordings)
 and tg_rendered(draft, result).
@@ -22,11 +22,11 @@ from tkinter import filedialog
 
 from PIL import Image, ImageDraw, ImageTk
 
-from creator.canvaspage import ScrollDrag, Slider, hue_track
+from studio.canvaspage import ScrollDrag, Slider, hue_track
 
 from . import cardstep as cs
 from .slotform import SlotForm
-from creator.look import (GOLD, GOLD_HEX, ICONS, UI, UI_SEMI, WHITE, DIM, FAINT, YELLOW, YELLOW_HI, YELLOW_INK, IC,
+from studio.look import (GOLD, GOLD_HEX, ICONS, UI, UI_SEMI, WHITE, DIM, FAINT, YELLOW, YELLOW_HI, YELLOW_INK, IC,
                           SS, rr_mask, rr_outline)
 
 RANKS = ["SSS", "SS", "S3", "S2", "S1", "S", "A", "B"]

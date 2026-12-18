@@ -3,7 +3,7 @@
 A card template that needs neither a GIMP `.xcf` nor Python code in `profiles.py`. It is a folder
 `Template_Generator/templates/<Name>/` holding `template.json` and the pictures it names. Pillow renders it
 (`Template_Generator/jsontemplate.py`); the Card page builds its columns from it. The Template Editor mode
-(`creator/editorpage.py`) writes these folders; they can also be written by hand (the editor watches the file).
+(`studio/editorpage.py`) writes these folders; they can also be written by hand (the editor watches the file).
 
 ## The file
 

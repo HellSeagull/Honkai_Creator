@@ -4,13 +4,14 @@ What it shows is described, not drawn by hand, so any page can open one:
 
   Field(key, label, kind, width, options=(), hint="", when=None)    kind: text | num | time | bool | choice, or picked
                                                without typing: date ("2026-12-14", a month grid), clock ("04:00",
-                                               ‹ › steppers) and weektimes ("Wed 18:00, Sun 18:00": weekdays + times)
+                                               ‹ › steppers) and weektimes ("Wed 18:00, Sun 18:00": weekdays + times;
+                                               options=("empty",) lets the last time be removed too)
   Form(title, data, fields)                    one record (dotted keys reach inside: "duck.ratio")
   Rows(title, rows, fields, new, sub=None)     a list of records: ▲ ▼ to reorder, ✕ to remove, + Add
   Sub(key, fields, new, label)                 a list inside each row (e.g. the uses of a music track)
 
   Sheet(title, subtitle, groups, save)         save() writes the file; raise ValueError to refuse (the message
-                                               is shown in the sheet)
+                                               is shown in the sheet); save_label= names the main button
 
 The host page (a CanvasPage) calls sheet.draw(page, p, w, h) last in its layout, sends the mouse wheel to
 sheet.wheel(d, x, y) and Escape to page.close_sheet() (which closes an open picker first: sheet.popup).
@@ -25,7 +26,7 @@ from dataclasses import dataclass, field
 
 from PIL import Image
 
-from creator import datepick as DP
+from studio import datepick as DP
 
 WHITE, DIM, FAINT, GOLD_HEX = "#ffffff", "#cfc8f2", "#8f88b8", "#f6d77a"
 RED = "#ff9f9f"
@@ -114,8 +115,10 @@ def parse(text: str, kind: str):
 
 
 class Sheet:
-    def __init__(self, title: str, subtitle: str, groups: list, save):
+    def __init__(self, title: str, subtitle: str, groups: list, save, save_label: str = "Save",
+                 saved_msg: str = ""):
         self.title, self.subtitle, self.groups, self.save_fn = title, subtitle, groups, save
+        self.save_label, self.saved_msg = save_label, saved_msg      # the main button; the host's notice after it
         self.original = copy.deepcopy([self._data(g) for g in groups])
         self.scroll = 0.0
         self.error = ""
@@ -146,12 +149,12 @@ class Sheet:
         p.text(x0 + 28, y0 + 54, self.subtitle, 10, fill=DIM, width=x1 - x0 - 300, lines=2)
         # Save / Cancel, top right
         bx = x1 - 28
-        for label, fn, key, main in (("Save", self.do_save, "sh-save", True), ("Cancel", page.close_sheet,
+        for label, fn, key, main in ((self.save_label, self.do_save, "sh-save", True), ("Cancel", page.close_sheet,
                                                                                 "sh-cancel", False)):
             bw = 36 + p.tw(label, 10, "semi")
             box = (bx - bw, y0 + 22, bx, y0 + 54)
             if main:
-                p.pill(box, YELLOW + (255,) if self.changed() else (120, 112, 150, 255))
+                p.pill(box, YELLOW + (255,) if self.changed() or self.save_label != "Save" else (120, 112, 150, 255))
                 p.text((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, label, 10, "semi", fill="#1c1a12",
                        anchor="center")
             else:
@@ -177,7 +180,7 @@ class Sheet:
             th = max(30, (bottom - top) * frac)
             ty = top + (bottom - top - th) * (self.scroll / self.max_scroll)
             p.rect((x1 - 12, ty, x1 - 8, ty + th), (255, 255, 255, 70))
-            from creator.canvaspage import ScrollDrag
+            from studio.canvaspage import ScrollDrag
             ScrollDrag((x1 - 12, top, x1 - 8, bottom), (ty, ty + th), self.max_scroll,
                        lambda v: setattr(self, "scroll", v)).add(page)
         if self.popup:
@@ -310,7 +313,7 @@ class Sheet:
             p.text(box[0] + 8, cy, page.fit(text or "pick…", 10, "", f.width - 26), 10, fill=WHITE if text else FAINT,
                    anchor="w")
             p.icon(box[2] - 11, cy, "down", 7, DIM)
-            page.hits.append((box, lambda: self._open(f.kind, data, f.key, box), f"sh|{key}"))
+            page.hits.append((box, lambda: self._open(f.kind, data, f.key, box, f), f"sh|{key}"))
             return
         self._entry(key, box, shown(value, f.kind), lambda t: put(data, f.key, parse(t, f.kind)))
 
@@ -346,7 +349,7 @@ class Sheet:
         self._stepper((mid + 5, box[1], box[2], box[3]), "--" if m is None else f"{m:02d}",
                       lambda d: step(0, d), f"sh|{key}|m")
 
-    def _open(self, kind, data, key, box):
+    def _open(self, kind, data, key, box, field=None):
         if self.popup and self.popup["data"] is data and self.popup["key"] == key:
             return self._close()
         ym = (dt.date.today().year, dt.date.today().month)
@@ -357,7 +360,7 @@ class Sheet:
             except ValueError:
                 pass
         self.page.cv.focus_set()
-        self.popup = {"kind": kind, "data": data, "key": key, "box": box, "ym": ym}
+        self.popup = {"kind": kind, "data": data, "key": key, "box": box, "ym": ym, "field": field}
         self.page.redraw_later()
 
     def close_popup(self):
@@ -461,11 +464,14 @@ class Sheet:
         p, page = self.p, self.page
         x0, y0, x1, y1 = panel
         ends = self._ends(pp)
+        f = pp.get("field")
+        empty_ok = bool(f and "empty" in f.options)            # the last time can go too (empty = the default)
 
         def store():
             put(pp["data"], pp["key"], ", ".join(f"{DP.WEEKDAY_NAMES[d]} {h:02d}:{m:02d}" for d, h, m in ends))
             page.redraw_later()
-        p.text(x0 + 14, y0 + 12, "THE ROUND ENDS ON", 8, "semi", fill=GOLD_HEX)
+        title = f.label.upper() if f else "THE ROUND ENDS ON"
+        p.text(x0 + 14, y0 + 12, page.fit(title, 8, "semi", x1 - x0 - 28), 8, "semi", fill=GOLD_HEX)
         y = y0 + 32
         for i, e in enumerate(ends):
             x = x0 + 12
@@ -491,7 +497,7 @@ class Sheet:
             self._stepper((x, y, x + 62, y + 30), f"{e[1]:02d}", sh, f"sh-pop-h|{i}")
             p.text(x + 66, y + 15, ":", 10, "semi", anchor="center")
             self._stepper((x + 70, y, x + 132, y + 30), f"{e[2]:02d}", sm, f"sh-pop-m|{i}")
-            if len(ends) > 1:
+            if len(ends) > 1 or empty_ok:
                 self._x(x + 152, y + 15, lambda i=i: (ends.pop(i), store()), f"sh-pop-del|{i}")
             y += 40
         self._button((x0 + 12, y, x0 + 12 + p.tw("+  Add a time", 9, "semi") + 28, y + 28), "+  Add a time",
@@ -501,7 +507,7 @@ class Sheet:
         p.pill(db, YELLOW + (255,))
         p.text((db[0] + db[2]) / 2, (db[1] + db[3]) / 2, "Done", 10, "semi", fill="#1c1a12", anchor="center")
         page.hits.append((db, self._close, "sh-pop-done"))
-        if not ends:
+        if not ends and not empty_ok:
             ends.append([6, 22, 0])
             store()
 

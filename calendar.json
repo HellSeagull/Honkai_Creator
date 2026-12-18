@@ -10,8 +10,10 @@
     "preset     : the Video Maker preset (rules.json) whose finished videos (history.json) count for this content",
     "check      : true = a guessed time nobody confirmed yet (the page shows \"check the time\"); untick it once right",
     "note       : one line shown under the content",
-    "reminders  : on = remind of each new round (Recorder tray + Honkai Creator), after_minutes = how long after",
-    "             a round starts, every_minutes = again until confirmed (Got it); a content's remind_after overrides after_minutes"
+    "reminders  : on = remind of each new round (Recorder tray + Honkai Studio), after_minutes = how long after",
+    "             a round starts, every_minutes = again until confirmed (Got it); a content's remind_after overrides after_minutes",
+    "remind     : (a content, optional) the server weekdays + times to remind on instead, e.g. [\"Tue 04:30\", \"Wed 04:30\",",
+    "             \"Thu 04:30\"] for a round playable on several days: one reminder (and one Got it) per day, until a video is done"
   ],
   "reminders": {
     "on": true,
@@ -60,6 +62,11 @@
           "check": true,
           "starts": [
             "Tue 04:00"
+          ],
+          "remind": [
+            "Tue 04:30",
+            "Wed 04:30",
+            "Thu 04:30"
           ]
         }
       ]

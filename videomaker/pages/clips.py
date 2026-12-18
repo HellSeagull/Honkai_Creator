@@ -6,7 +6,7 @@ from tkinter import filedialog
 
 from ..engine import IMAGE_EXT, VIDEO_EXT
 from ..rules import SECTIONS
-from creator.look import WHITE, DIM, FAINT, GOLD_HEX, rounded_picture, Paint
+from studio.look import WHITE, DIM, FAINT, GOLD_HEX, rounded_picture, Paint
 from .common import APP_DIR, fmt_len
 
 

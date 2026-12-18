@@ -4,7 +4,7 @@ settings pop-up), what reads it is told, so nothing needs a "reload" button.
 A background thread looks at each file's date and size every half second; the callbacks run in the window's
 thread (Tk is not thread-safe). Usage, from any page:
 
-    from creator.watch import watch
+    from studio.watch import watch
     watch(widget, path, callback)         # callback() runs after each change of path
 """
 from __future__ import annotations

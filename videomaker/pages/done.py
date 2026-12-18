@@ -16,7 +16,7 @@ from .. import identify as idf
 from .. import cleanup, history, shorts, youtube
 from ..engine import VIDEO_EXT
 from ..engine import Project, output_default, probe, videos_dir
-from creator.look import (YELLOW, YELLOW_INK, WHITE, DIM, FAINT, UI, UI_SEMI, YELLOW_HEX, GOLD_HEX, rounded_picture,
+from studio.look import (YELLOW, YELLOW_INK, WHITE, DIM, FAINT, UI, UI_SEMI, YELLOW_HEX, GOLD_HEX, rounded_picture,
                           Paint)
 from .common import THUMBS, short_path
 
@@ -38,14 +38,56 @@ class DonePage:
             return 0.0
 
     def final_video(self, cols) -> tuple[str, str]:
-        """(project, rendered video) — the video may not exist yet."""
+        """(project, rendered video) — the video may not exist yet. With no run in the recordings folder (takes
+        cleaned up or moved), the newest render of the game shown instead (past_render), so its Shorts can still
+        be edited. Not while the folder is still being read: its run may be the one to show."""
         pp = self.find_project(cols)
+        self.past_render = ""
+        if not pp and not self.pending and not any(s.chosen for c in cols for s in c):
+            pp = self.past_render = self.last_render(self.folder_game())
         if not pp:
             return "", ""
         try:
             return pp, output_default(Project.load(pp))
         except Exception:
             return pp, ""
+
+    def last_render(self, game: str = "") -> str:
+        """The project of the newest finished video of this game (its preset's rules.json "game" / "tags_game";
+        "" = any game): per video, the newest .vmproj saved before it was written (several projects of a preset
+        write the same <preset>.mp4). Looked up at most every 5 s per game."""
+        now = time.monotonic()
+        cache = getattr(self, "_last_render", None)
+        if cache and cache[0] == game and now - cache[1] < 5:
+            return cache[2]
+        from .common import APP_DIR
+        best = {}                                       # video -> (project mtime, project, video mtime)
+        for f in APP_DIR.glob("*/*.vmproj"):
+            try:
+                proj = Project.load(f)
+                if not proj.preset or f.parent.name != proj.preset:
+                    continue
+                if game and self.preset_game(proj.preset) != game:
+                    continue
+                video = output_default(proj)
+                vt, pt = os.path.getmtime(video), f.stat().st_mtime
+            except Exception:
+                continue
+            key = os.path.normcase(video)
+            if pt <= vt + 60 and pt > best.get(key, (0.0,))[0]:
+                best[key] = (pt, str(f), vt)
+        pick = max(best.values(), key=lambda b: b[2])[1] if best else ""
+        self._last_render = (game, now, pick)
+        return pick
+
+    def run_preset(self) -> str:
+        """The run's preset; for a past render, its project's."""
+        if self.preset() or not getattr(self, "past_render", ""):
+            return self.preset()
+        try:
+            return Project.load(self.past_render).preset
+        except Exception:
+            return ""
 
     def take_sets(self, cols, loose) -> dict[str, list[str]]:
         used = [s.chosen for c in cols for s in c if s.chosen]
@@ -81,7 +123,7 @@ class DonePage:
         if not video or not Path(video).exists():
             return ["Done?", Path(pp).stem[:40], "not rendered yet"]
         title = cleanup.title_of(video)
-        return ["Finished video", title if len(title) <= 46 else title[:44] + "…"]
+        return ["Past render" if self.past_render else "Finished video", title if len(title) <= 46 else title[:44] + "…"]
 
     def layout_done(self, p: "Paint", w: float, h: float, cols, loose):
         px0, py0, px1, py1 = 120, 160, w - 36, h - 140
@@ -222,9 +264,13 @@ class DonePage:
             p.text(rx0 + 42, y + 18, label, 10, "semi", anchor="w")
             self.hits.append((box, lambda pj=pp: self.write_description(pj), "redesc"))
 
-        self.notices(p, w, h, self.message or ("Watch it once more, then confirm: it's done." if rendered else
+        past = ("No run in the recordings folder: this is the last render. Its Shorts can be edited and made "
+                "again (✎ next to each); clean up needs the run's takes.")
+        self.notices(p, w, h, self.message or (past if self.past_render and rendered else
+                                               "Watch it once more, then confirm: it's done." if rendered else
                                                "This step tidies up once the video is rendered and OK."))
-        ready = rendered and not self.cleaning and not self.pending and not self.uploading and not self.rendering
+        ready = (rendered and not self.cleaning and not self.pending and not self.uploading and not self.rendering
+                 and not self.past_render)
         bx, by, bw, bh = self.big_button(p, w, h, "Cleaning up…" if self.cleaning else "It's done · Clean up",
                                          self.clean_up if ready else self.not_done, ready, "clean")
         self.round_button(p, w - 36 - 37, by + bh / 2, "back", lambda: self.show_page("video"), "back")
@@ -303,7 +349,8 @@ class DonePage:
 
     def not_done(self):
         if not self.cleaning:
-            self.message = "Render the video in Video Maker first: this step needs the finished file."
+            self.message = ("A past render: clean up works on a run in the recordings folder." if self.past_render
+                            else "Render the video in Video Maker first: this step needs the finished file.")
             self.redraw()
 
     def open_study(self, video: str):
@@ -315,7 +362,7 @@ class DonePage:
     def clean_up(self):
         cols, loose = self.slots()
         pp, video = self.final_video(cols)
-        if not video or not Path(video).exists() or self.cleaning:
+        if not video or not Path(video).exists() or self.cleaning or self.past_render:
             return
         sets = self.take_sets(cols, loose)
         dest = self.cfg.data.get("finished_folder") or str(videos_dir())
@@ -368,23 +415,75 @@ class DonePage:
 
     # ------------------------------------------------------------ Short (videomaker/shorts.py)
     def short_cfg(self) -> dict:
-        return self.book.presets.get(self.preset(), {}).get("short", {}) or {}
+        return self.book.presets.get(self.run_preset(), {}).get("short", {}) or {}
+
+    def card_fight_names(self, cols) -> list[str]:
+        """The boss of each fight line of the run's card .txt, in order ("Nikador ► Acheron - 0 Cycle" ->
+        Nikador; "WoP ► Alien Guard: Supplement ► 47904" -> Alien Guard: Supplement)."""
+        from .. import description
+        try:
+            proj = Project.load(self.find_project(cols))
+            blocks = description.card_blocks(proj.card[0]) if proj.card else []
+        except Exception:
+            blocks = []
+        return [n for n in (shorts.fight_name(l) for b in blocks for l in b.split("\n")) if n]
 
     def short_fights(self, cols) -> list[dict]:
-        """The run's fights in video order: {take, boss, score, cycles, what (the score as the Short shows it)}."""
+        """The run's fights in video order: {take, boss, score, cycles, what (the score as the Short shows it)}.
+        The boss's name: its full title as the game writes it (when the reading matched a known one), else the
+        card's name for that fight, else "Fight n"; never raw OCR text."""
         recs = {r.path: r for r in self.recs.values()}
-        fights = []
+        fights, names = [], None
         for c in cols:
             for s in c:
                 i = recs[s.chosen].ident if s.chosen in recs else None
                 if s.kind == "fight" and i:
-                    f = {"take": s.chosen, "boss": i.boss or i.boss_read or s.title, "score": i.score,
-                         "cycles": i.cycles}
+                    boss = idf.shown_boss(i)
+                    if not boss:
+                        names = self.card_fight_names(cols) if names is None else names
+                        boss = names[len(fights)] if len(fights) < len(names) else f"Fight {len(fights) + 1}"
+                    f = {"take": s.chosen, "boss": boss, "score": i.score, "cycles": i.cycles}
                     if f["cycles"] is not None:
                         f["what"] = f"{f['cycles']} cycle{'s' if f['cycles'] != 1 else ''}"
                     else:
                         f["what"] = f"{f['score']:,}".replace(",", " ") if isinstance(f["score"], int) else ""
                     fights.append(f)
+        return fights
+
+    def render_places(self, video: str, project: str) -> list[dict]:
+        """shorts.render_fights, kept until the video, its description or the project change."""
+        try:
+            key = (video, project, os.path.getmtime(video), os.path.getmtime(Path(video).with_suffix(".txt")),
+                   os.path.getmtime(project))
+        except OSError:
+            return []
+        cache = getattr(self, "_places", None)
+        if not cache or cache[0] != key:
+            self._places = cache = (key, shorts.render_fights(video, project))
+        return cache[1]
+
+    def done_fights(self, cols, video: str, project: str) -> list[dict]:
+        """The fights the per-fight Shorts show: the run's (short_fights), else for a past render the content
+        clips found in the video's chapters. Each with its place in the video (start / end: a remake cuts it from
+        there when the take is gone) and the name / score / title an edit saved (<video>.shorts.json)."""
+        places = self.render_places(video, project) if video and project else []
+        at = {os.path.normcase(os.path.normpath(pl["path"])): pl for pl in places}
+        if not self.past_render:
+            fights = [dict(f) for f in self.short_fights(cols)]
+            for f in fights:
+                pl = at.get(os.path.normcase(os.path.normpath(f["take"])))
+                if pl:
+                    f.update(start=pl["start"], end=pl["end"])
+        else:
+            fights = []
+            for pl in [pl for pl in places if "►" in pl["label"]] or places:
+                score, cycles = shorts.line_score(pl["label"])
+                fights.append({"take": pl["path"], "boss": shorts.fight_name(pl["label"]) or f"Fight {len(fights) + 1}",
+                               "score": score, "cycles": cycles, "what": shorts.what_of(score, cycles),
+                               "start": pl["start"], "end": pl["end"]})
+        edits = shorts.saved_edits(video) if video else {}
+        for n, f in enumerate(fights, 1):
+            f.update({k: v for k, v in edits.get(n, {}).items() if k in ("boss", "what", "title") and v})
         return fights
 
     def short_source(self, cols) -> tuple[str, str, str]:
@@ -396,15 +495,20 @@ class DonePage:
         """(card name parts, values) for fight n's Short title: the description's values ({version} {week}…)
         and the fight's {boss} {score} {cycles} {n} {pair}."""
         from .. import description
-        cfg, dv = self.book.description(self.preset())
+        cfg, dv = self.book.description(self.run_preset())
         values = {**dv, **{k: v for k, v in description.title_values(cfg, "", "").items() if v}}
-        parts = []
+        parts, card = [], None
         try:
             proj = Project.load(project)
-            parts = description.card_parts(proj.card[0]) if proj.card else []
+            card = proj.card[0] if proj.card else None
+            parts = description.card_parts(card)
         except Exception:
             pass
+        values.update(description.game_values(cfg, card))   # the Card page's Version / Round
+        fv = description.fight_values(cfg, card, parts)
         score = f["cycles"] if f.get("cycles") is not None else f.get("score")
+        # {rank} {short}: the card's rank and short boss name of this fight (Memorial Arena: "SSS Kalpas")
+        values.update({"rank": fv.get(f"rank{n}", ""), "short": fv.get(f"boss{n}") or f["boss"]})
         values.update({"boss": f["boss"], "n": n, "score": "" if score is None else str(score),
                        "cycles": "" if f.get("cycles") is None else str(f["cycles"]),
                        "pair": " ".join(parts[2 * n - 2:2 * n]) if len(parts) >= 2 * n else ""})
@@ -467,7 +571,7 @@ class DonePage:
     def draw_fight_shorts(self, p, x0, y, w, video: str, project: str, cols) -> float:
         """One Short per fight: a row with Make Shorts (the missing ones), then per fight its name (opens it)
         and a round Publish / On YouTube button. Returns the row's bottom."""
-        fights = self.short_fights(cols)
+        fights = self.done_fights(cols, video, project)
         if not fights:
             return y
         outs = [shorts.short_path(video, n) for n in range(1, len(fights) + 1)]
@@ -491,15 +595,21 @@ class DonePage:
         if made:
             share = (x1 - x - 10 * (len(made) - 1)) / len(made)
             for n, o, f in made:
-                if share < 90:
+                if share < 130:
                     break
                 done = youtube.published(o)
-                nb = (x, y, x + share - 44, y + 38)
+                nb = (x, y, x + share - 88, y + 38)
                 p.glass(nb, 19, tint=(255, 255, 255, 50 if self.hover_key == f"sh{n}" else 26))
                 p.icon(x + 20, y + 19, "play", 10)
-                p.text(x + 36, y + 19, self.fit(f"{n}. {f['boss']}", 10, "semi", share - 44 - 50), 10, "semi",
+                p.text(x + 36, y + 19, self.fit(f"{n}. {f['boss']}", 10, "semi", share - 88 - 50), 10, "semi",
                        anchor="w")
                 self.hits.append((nb, lambda o=o: os.startfile(o), f"sh{n}"))
+                ex, key = x + share - 63, f"shed{n}"            # ✎: edit the name / title, make it again
+                p.circle(ex, y + 19, 38, (255, 255, 255, 56 if self.hover_key == key and not busy else 26))
+                p.icon(ex, y + 19, "edit", 9, WHITE if not busy else FAINT)
+                if not busy:
+                    self.hits.append(((ex - 19, y, ex + 19, y + 38),
+                                      lambda n=n: self.edit_short(video, project, cols, n), key))
                 cx, key = x + share - 19, f"shyt{n}"
                 p.circle(cx, y + 19, 19, (255, 255, 255, 50) if done else
                          (255, 60, 60, 120 if self.hover_key == key else 80))
@@ -513,17 +623,16 @@ class DonePage:
     def make_shorts(self, video: str, project: str, cols):
         """The missing per-fight Shorts, one after the other (each from the end of its own fight)."""
         cfg = self.short_cfg()
-        fights = self.short_fights(cols)
+        fights = self.done_fights(cols, video, project)
         todo = []
         for n, f in enumerate(fights, 1):
             out = shorts.short_path(video, n)
             if out.exists():
                 continue
-            if not f["take"] or not Path(f["take"]).exists():
+            if (not f["take"] or not Path(f["take"]).exists()) and f.get("end") is None:
                 self.message = f"⚠ Fight {n}'s take is gone (cleaned up?): no Short for {f['boss']}."
                 continue
-            parts, values = self.short_values(project, f, n)
-            todo.append((n, f, out, shorts.fight_title(cfg, parts, values)))
+            todo.append((n, f, out, f.get("title") or shorts.fight_title(cfg, *self.short_values(project, f, n))))
         if not todo:
             return self.redraw()
         seconds = cfg.get("seconds", shorts.DEFAULT_SECONDS)
@@ -539,14 +648,102 @@ class DonePage:
                     self.calls.put(lambda: (setattr(self, "shorting", f"Short {k + 1}/{len(todo)}… {pc:.0f} %"),
                                             self.redraw_later()))
                 try:
-                    shorts.make_short(f["take"], out, title.replace(" #Shorts", ""), f["boss"], f["what"],
-                                      seconds, progress)
+                    if f["take"] and Path(f["take"]).exists():
+                        shorts.make_short(f["take"], out, title.replace(" #Shorts", ""), f["boss"], f["what"],
+                                          seconds, progress)
+                    else:                                   # the take is gone: cut from the finished video
+                        shorts.make_short(video, out, title.replace(" #Shorts", ""), f["boss"], f["what"],
+                                          seconds, progress, start=f["start"], end=shorts.cut_end(video, f["end"]))
                     shorts.write_txt(video, out, title)
                     made += 1
                 except Exception as e:
                     errs.append(f"{f['boss']}: {e}")
             msg = (f"{made} Short{'s' * (made != 1)} ready, one per fight (each has its own Publish button)."
                    + (f"  ⚠ {'; '.join(errs)}" if errs else ""))
+            self.calls.put(lambda: (setattr(self, "shorting", ""), setattr(self, "message", msg), self.redraw()))
+        threading.Thread(target=work, daemon=True).start()
+
+    def edit_short(self, video: str, project: str, cols, n: int):
+        """✎ on a per-fight Short: a sheet with its name, score text, title (pre-filled: the last edit, else what
+        Make the Shorts uses) and description; Remake makes just this Short again (shorts.remake)."""
+        from studio import sheet as sh
+        if getattr(self, "shorting", ""):
+            return
+        fights = self.done_fights(cols, video, project)
+        if not 0 < n <= len(fights):
+            return
+        f, out, cfg = dict(fights[n - 1]), shorts.short_path(video, n), self.short_cfg()
+        if not out.exists():                            # not made yet: Make the Shorts (with any saved edit)
+            return
+        if self.uploading_of(out):
+            self.message = "This Short is uploading: edit it once the upload is done."
+            return self.redraw()
+        auto = lambda boss: shorts.fight_title(cfg, *self.short_values(project, {**f, "boss": boss}, n))
+        title0 = f.get("title") or auto(f["boss"])
+        take_ok = bool(f.get("take")) and Path(f["take"]).exists()
+        place = f.get("end") is not None
+        data = {"boss": f["boss"], "what": f.get("what", ""), "title": title0}
+        fields = [sh.Field("boss", "Name on the Short", "text", 520),
+                  sh.Field("what", "Score (yellow pill)", "text", 200, hint="empty: no pill"),
+                  sh.Field("title", "Title", "text", 620)]
+        KEEP, AGAIN = "Keep this Short's own description", "Again from the video's description"
+        if out.with_suffix(".txt").exists():
+            data["text"] = KEEP
+            fields.append(sh.Field("text", "Description (.txt)", "choice", 330, (KEEP, AGAIN)))
+        TAKE, VIDEO = "Its take (the recording)", f"The finished video ({Path(video).name})"
+        if take_ok and place:
+            data["source"] = TAKE
+            fields.append(sh.Field("source", "Cut from", "choice", 330, (TAKE, VIDEO)))
+        src = (f"from its take {Path(f['take']).name}" if take_ok else
+               f"from {Path(video).name} at {int(f['start'] // 60)}:{int(f['start'] % 60):02d}–"
+               f"{int(f['end'] // 60)}:{int(f['end'] % 60):02d} (the take is gone)" if place else "")
+        if not src:
+            self.message = f"⚠ Short {n} can't be made again: its take is gone and {Path(video).name}'s description " \
+                           "has no chapters to find the fight in."
+            return self.redraw()
+        yt = youtube.published(out)
+        sub = (f"Made again {src}; the old file goes to the Recycle Bin. "
+               + ("⚠ Already on YouTube: that copy keeps the old version (replace it in YouTube Studio); "
+                  "it is never uploaded twice." if yt else "Publish uploads the new one."))
+
+        def save():
+            boss = " ".join((data.get("boss") or "").split())
+            if not boss:
+                raise ValueError("The name can't be empty.")
+            title = " ".join((data.get("title") or "").split())
+            if not title or (title == title0 and boss != f["boss"]):    # the title follows the new name
+                saved = f.get("title") and f["boss"] and f["boss"] in title0
+                title = shorts.clamp_title(title0.replace(f["boss"], boss)) if saved else auto(boss)
+            if len(title) > shorts.TITLE_MAX:
+                raise ValueError(f"The title is {len(title)} characters: YouTube takes {shorts.TITLE_MAX} at most.")
+            what = " ".join((data.get("what") or "").split())
+            self.remake_short(video, n, {**f, "boss": boss, "what": what}, title,
+                              from_take=data.get("source", TAKE) == TAKE, keep_text=data.get("text", KEEP) == KEEP)
+            self.sheet.saved_msg = self.message
+        self.sheet = sh.Sheet(f"Short {n}: {f['boss']}", sub, [sh.Form("This Short", data, fields)], save,
+                              save_label="Remake")
+        self.redraw()
+
+    def remake_short(self, video: str, n: int, f: dict, title: str, from_take: bool = True, keep_text: bool = True):
+        """Make per-fight Short n again in the background (shorts.remake), its progress on the Shorts row."""
+        seconds = self.short_cfg().get("seconds", shorts.DEFAULT_SECONDS)
+        take_ok = from_take and bool(f.get("take")) and Path(f["take"]).exists()
+        self.shorting = f"Short {n}… 0 %"
+        self.message = (f"Making Short {n} again ({f['boss']}) from "
+                        + (Path(f["take"]).name if take_ok else Path(video).name) + "…")
+        self.redraw()
+
+        def progress(frac):
+            self.calls.put(lambda: (setattr(self, "shorting", f"Short {n}… {frac * 100:.0f} %"), self.redraw_later()))
+
+        def work():
+            try:
+                out = shorts.remake(video, n, f, title, seconds, from_take, keep_text, progress)
+                msg = (f"Short {n} made again: {out.name} (the old one is in the Recycle Bin)."
+                       + ("  On YouTube the old version stays: replace it in YouTube Studio." if youtube.published(out)
+                          else ""))
+            except Exception as e:
+                msg = f"⚠ Short {n} not made again: {e}"
             self.calls.put(lambda: (setattr(self, "shorting", ""), setattr(self, "message", msg), self.redraw()))
         threading.Thread(target=work, daemon=True).start()
 
@@ -621,7 +818,7 @@ class PublishDialog(tk.Toplevel):
                 self.vis.set("private")
                 self.vis.pack(anchor="w", pady=(int(4 * k), 0))
             else:
-                from creator.datepick import DateTimePicker
+                from studio.datepick import DateTimePicker
                 picks = self.time_picks()
                 first = next((v for _, v in picks if v), "")
                 from datetime import datetime

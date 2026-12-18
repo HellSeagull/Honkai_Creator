@@ -1,4 +1,4 @@
-# CLAUDE.md — Honkai Creator
+# CLAUDE.md — Honkai Studio
 
 One Tk window for the user's Honkai Impact 3rd / Star Rail YouTube tools: recordings → card → clips →
 music → render → done/publish, plus BG Remover, Card Maker and Template Generator as modes.
@@ -9,8 +9,8 @@ User-facing docs are in `README.md` (and each tool's own README). Keep them up t
 1. **New features are modes or pages of the shell**, in the existing launcher style (blurred backdrop, frosted
    rounded panels, white text, yellow pill main button, round icon buttons, left icon bar). No new separate
    windows, and no HoYoverse logos. The Recorder (`Recorder\`, its own `.venv`, tray app) stays a separate program.
-2. **Paths are relative to `Honkai_Creator`.** One shared `.venv` at the root (Python 3.12) for Video Maker,
-   BG Remover and Card Maker. A new library goes into `Honkai Creator.bat`'s check/install lines.
+2. **Paths are relative to `Honkai_Studio`.** One shared `.venv` at the root (Python 3.12) for Video Maker,
+   BG Remover and Card Maker. A new library goes into `Honkai Studio.bat`'s check/install lines.
 3. **Pre-fill, don't make the user type.** Fill values from recordings, templates and last settings. Give automatic
    defaults and allow editing in the app. Use one pre-filled JSON, not many hand-written files.
 4. **Never delete for good.** Clean up moves files to the Recycle Bin. Preset folders, cards, `.vmproj` files and
@@ -36,10 +36,10 @@ User-facing docs are in `README.md` (and each tool's own README). Keep them up t
 13. **Goal: a public GitHub project.** Write new code generically (per game / per mode data in JSON, no personal paths,
     no hard-coded preset lists where data can say it). Never ship secrets (`youtube/client_secret.json`, `token.json`,
     `Card_Maker/secrets/`), game art, `.xcf` templates or user settings/caches.
-14. **Canvas pages share `creator/canvaspage.py`** (CanvasPage): repaint = `begin_paint()` → Paint → `present(p, base)`.
+14. **Canvas pages share `studio/canvaspage.py`** (CanvasPage): repaint = `begin_paint()` → Paint → `present(p, base)`.
     Hover is an overlay (`set_hover`), never a repaint: page code must not repaint on mouse moves. Values dragged
     live use `Slider` (`self.drags`; an area drawn on a picture: `AreaDrag`); `slide(direction)` before a page change animates it. Settings files are
-    watched with `creator/watch.py` (no reload buttons). In-app JSON editing uses `creator/sheet.py`.
+    watched with `studio/watch.py` (no reload buttons). In-app JSON editing uses `studio/sheet.py`.
 15. **Text never leaves its box**: measure with `p.tw()` / `p.wrap()` / `p.text(..., width=, lines=)` / `self.fit()`.
     No `7.2 * len(text)` width guesses, no wrapped text without a reserved height.
 
@@ -60,8 +60,8 @@ apply here. Typical tiers in this project:
 
 ```
 main.py                 # entry: shell (no args) + Video Maker CLI (--study, --phases, --inbox, --identify…)
-Honkai Creator.bat      # launcher: creates .venv, installs libs, starts pythonw main.py
-creator/                # shell.py (window + modes), switcher.py, settings.py, appearance.py (backdrop), folders.py,
+Honkai Studio.bat      # launcher: creates .venv, installs libs, starts pythonw main.py
+studio/                # shell.py (window + modes), switcher.py, settings.py, appearance.py (backdrop), folders.py,
                         # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py,
                         # look.py (the shared look: colours, fonts, icons, glass/pill/backdrop helpers, Paint)
                         # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
@@ -94,19 +94,42 @@ musicvideo/             # Music Video mode: audio.py (librosa beats/energy/spect
 BG_Remover/bgremover/   # cut-out mode (rembg / onnxruntime-directml, upscale)
 Card_Maker/cardmaker/   # HSR card mode (HoYoLAB data, Pillow renderer)
 Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip
+animestudio/            # AnimeStudio CLI fork: version.py (pin), install.py, cli.py (wrapper), filters/, tools/ (names + library scripts)
 rules.json              # presets SUPERSTRING / MEMORIAL / STARWARD / ANOMALY: cuts, music, description, tags
 study/                  # phase library, cycles digits, cache (cache is safe to delete)
 calendar.json           # tracked: per game, each recurring content's round end / rotation (This week mode, edited in-app)
 checks.json, history.json  # local: test files for tools/check.py (never recycled by Done), score history
-creator.json, user_settings.json, musicvideo.json   # app state (last mode, backdrop strength, playlists, folders)
+studio.json, user_settings.json, musicvideo.json   # app state (last mode, backdrop strength, playlists, folders)
 ```
 
 Each mode is a `tk.Frame` with `keys`, `save()`, optional `can_close()` / `reopen()`.
 
+## AnimeStudio CLI (`animestudio/`)
+
+Picture extraction from the game bundles uses the HellSeagull/AnimeStudio fork (a separate C# repo; its `FORK.md`
+documents the CLI flags and the `--containers` filters). This package never builds it: it downloads a pinned release.
+
+- `version.py` pins the release: `TAG` and `SHA256` (the zip URL is built from the tag). **To bump**: set `TAG` to the
+  new `vYYYY.MM.DD[.n]` tag and copy the hash from that release's `AnimeStudio-CLI-<tag>-win-x64.zip.sha256` asset.
+  The next use installs it.
+- `install.py`: on first use, downloads the zip (urllib), checks the sha256, unpacks into `animestudio/bin/<tag>/`
+  (gitignored; old tag folders are left alone). `.\.venv\Scripts\python -m animestudio install` does it by hand.
+- `cli.py`: `run(args)` (list args, no shell, raises `CliError` on failure: the CLI exits 0 on most errors, so its output is
+  checked too, see `FAILURE`), `build_asset_map`,
+  `export_pictures` (types / names / containers filters, map loaded back with `Load,AssetMap`),
+  `export_for_library` (writes `<root>/bh3_target` / `sr_target` for the library script), `help_text`.
+  Use only flags the fork's CLI defines. `filters/` are copies of the fork's `filters/*_pictures.txt`: re-copy them
+  when the fork changes them.
+- `tools/`: standalone scripts (stdlib only) that name and sort the extracted pictures (`bh3_names/`, `sr_names/`,
+  `library/build_library.py`, details in `tools/README.md` and `bh3_names/FINDINGS.md`). Run them with
+  `python -I` (isolated mode: they read game files). Their library format is not `Template_Generator/library/`'s;
+  don't merge the two. `build_library.py` deletes and rebuilds its output folder: never point it at a user folder.
+  Their outputs (names JSON, decrypted data) hold game data: never commit them.
+
 ## Commands
 
 ```powershell
-.\.venv\Scripts\python main.py                      # open Honkai Creator (last mode)
+.\.venv\Scripts\python main.py                      # open Honkai Studio (last mode)
 .\.venv\Scripts\python main.py <folder> --dry-run   # show how each clip will be cut
 .\.venv\Scripts\python main.py --identify FILE...   # what each recording is
 .\.venv\Scripts\python main.py --phases VIDEO -p SUPERSTRING
@@ -116,5 +139,5 @@ Each mode is a `tk.Frame` with `keys`, `save()`, optional `can_close()` / `reope
 ```
 
 There is no test suite. Check changes with `tools\check.py`, the CLI commands above and, for UI work, by running the
-app. Git: public repo https://github.com/HellSeagull/Honkai_Creator (SHA-256 objects, branch `main`); commit as
+app. Git: public repo https://github.com/HellSeagull/Honkai_Studio (SHA-256 objects, branch `main`); commit as
 `HellSeagull <HellSeagull@users.noreply.github.com>` (repo config), never with personal paths, links or emails.

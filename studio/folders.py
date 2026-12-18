@@ -1,4 +1,4 @@
-"""Every folder Honkai Creator saves into, read and changed in one place (Settings › Folders).
+"""Every folder Honkai Studio saves into, read and changed in one place (Settings › Folders).
 
 Each tool keeps its folder where it always did (so the tool's own "choose folder" button and the separate
 programs still agree); this module only reads and writes those settings, and tells an open mode about

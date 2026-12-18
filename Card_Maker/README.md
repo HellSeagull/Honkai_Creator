@@ -1,12 +1,12 @@
-# Card Maker (Honkai Creator)
+# Card Maker (Honkai Studio)
 
-Honkai: Star Rail character card generator, now a mode of **Honkai Creator**. Works offline. HoYoLAB is
+Honkai: Star Rail character card generator, now a mode of **Honkai Studio**. Works offline. HoYoLAB is
 only used, when available, to import your own characters.
 
 ## Start
 
-Open **Honkai Creator** (Start menu, taskbar, or `..\Honkai Creator.bat`), click the icon at the top left and pick
-**Card Maker**; or start it straight on this page with `..\Honkai Creator.bat --cards`. The app opens in the mode
+Open **Honkai Studio** (Start menu, taskbar, or `..\Honkai Studio.bat`), click the icon at the top left and pick
+**Card Maker**; or start it straight on this page with `..\Honkai Studio.bat --cards`. The app opens in the mode
 you used last. No server, no browser: the page is drawn by Python (`cardmaker/`), in the same style as the
 Video Maker and BG Remover.
 

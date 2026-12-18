@@ -746,7 +746,7 @@ class CaptureEngine:
         return current if newest > current else newest
 
     def _reload_output_dir(self):
-        """Honkai Creator (Settings › Folders) may have changed the save folder in config.json since start."""
+        """Honkai Studio (Settings › Folders) may have changed the save folder in config.json since start."""
         try:
             from config import CONFIG_PATH
             user = json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig"))

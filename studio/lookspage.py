@@ -6,7 +6,7 @@ picture is worked at card size, ~900 px, then shown smaller). Right: the selecte
 
 A look = colour filters in order, then shadows in order; a column of the Card page names a look (mode.json "upload"
 → "look") and its Look pills can pick another one. Every change is written to filters.json at once; the file is
-watched (creator/watch.py), so an edit made elsewhere shows here, and the next card uses it.
+watched (studio/watch.py), so an edit made elsewhere shows here, and the next card uses it.
 """
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ import tkinter as tk
 import numpy as np
 from PIL import Image, ImageColor
 
-from creator.canvaspage import CanvasPage, Slider
-from creator.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD_HEX, WHITE, UI, Paint, backdrop, ribbon_band,
+from studio.canvaspage import CanvasPage, Slider
+from studio.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD_HEX, WHITE, UI, Paint, backdrop, ribbon_band,
                           rr_mask)
-from creator.switcher import draw_switch
-from creator.watch import watch
-from creator import appearance as ap
+from studio.switcher import draw_switch
+from studio.watch import watch
+from studio import appearance as ap
 from Template_Generator import filters as F
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT

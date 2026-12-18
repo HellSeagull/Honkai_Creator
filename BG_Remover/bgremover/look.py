@@ -1,7 +1,7 @@
 """Video Maker's launcher look (night sky, frosted glass, white text, one yellow call to action), shared by the window.
 
 Everything is drawn with Pillow onto one picture; text and icons stay canvas text so they are sharp.
-The shared pieces come from creator.look (Honkai Creator); what is only BG Remover's (and Card Maker's) is here:
+The shared pieces come from studio.look (Honkai Studio); what is only BG Remover's (and Card Maker's) is here:
 its icons, contain-fit pictures, the checkerboard, its own simpler Paint, the window icon and title bar.
 """
 from __future__ import annotations
@@ -13,12 +13,12 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from creator.look import (  # noqa: F401  (the shared look, re-exported for app.py and Card Maker)
+from studio.look import (  # noqa: F401  (the shared look, re-exported for app.py and Card Maker)
     SKY_TOP, SKY_BOTTOM, GLASS, GLASS_EDGE, SIDEBAR, YELLOW, YELLOW_HI, YELLOW_INK, GOLD, WHITE, DIM, FAINT,
     YELLOW_HEX, GOLD_HEX, UI, UI_SEMI, ICONS, SIDE_W, SS, _cached, rr_mask, rr_outline, glass, ribbon_band, pill,
     circle_img, sky, stars, _strength)
-from creator.look import _wall_key as wall_key  # noqa: F401  (changes when Settings changes the backdrop)
-from creator.look import backdrop as _backdrop
+from studio.look import _wall_key as wall_key  # noqa: F401  (changes when Settings changes the backdrop)
+from studio.look import backdrop as _backdrop
 
 APP_DIR = Path(__file__).resolve().parent.parent
 ICON_DIR = APP_DIR / "icons"
@@ -26,7 +26,7 @@ ICON_ICO = ICON_DIR / "bg_remover.ico"
 APP_ID = "BGRemover4K.App"
 
 NIGHT_HEX, GOLD_TITLE = "#0c0d22", "#ecc985"
-# its own icon names (not creator.look.IC: "app" is a different glyph here)
+# its own icon names (not studio.look.IC: "app" is a different glyph here)
 IC = {"app": "", "cut": "", "done": "", "add": "", "folder": "", "open": "",
       "close": "", "check": "", "play": "", "left": "", "right": "",
       "pick": "", "warn": "", "photo": "", "refresh": "", "up": "", "down": ""}
@@ -60,7 +60,7 @@ def checker(size, cell, a=(58, 54, 84), b=(44, 40, 66)) -> Image.Image:
 
 def backdrop(size, picture: Image.Image | None) -> Image.Image:
     """The wallpaper (icons/background.*, else Video Maker's) washed in violet, darker on the left
-    (creator.look.backdrop, always as a wallpaper: centred)."""
+    (studio.look.backdrop, always as a wallpaper: centred)."""
     return _backdrop(size, picture, wallpaper=True)
 
 

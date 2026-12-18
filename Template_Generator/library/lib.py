@@ -55,7 +55,7 @@ class Library:
         tmp.write_text(json.dumps(self.data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         tmp.replace(self.file)
         try:
-            from creator.watch import touch_seen
+            from studio.watch import touch_seen
             touch_seen(self.file)
         except ImportError:
             pass

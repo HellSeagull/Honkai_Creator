@@ -191,6 +191,90 @@ def title_template(cfg: dict, parts: list[str]) -> str:
     return t
 
 
+def card_data(card_path: str | None) -> dict:
+    """The card's <name>.card.json (written with its .txt by the Template Generator / Card page): the values
+    its description used ({version} {round}…) and its fights [{rank, boss, name, score}]. {} if none."""
+    if not card_path:
+        return {}
+    p = Path(card_path)
+    try:
+        return json.loads(p.with_name(p.stem + ".card.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+
+
+def short_boss(name: str, bosses: dict) -> str:
+    """A boss name from the card's file name -> the boss list's own (descriptions.json "Bosses"): the name
+    itself when it is an entry, else the longest entry inside it ("Flame-Chasers Kalpas" -> Kalpas)."""
+    by_fold = {fold(k): (b.get("label") or "").strip() or k.replace("_", " ") for k, b in bosses.items()}
+    if fold(name) in by_fold:
+        return by_fold[fold(name)]
+    words = name.split()
+    for n in range(len(words) - 1, 0, -1):
+        for i in range(len(words) - n + 1):
+            got = by_fold.get(fold(" ".join(words[i:i + n])))
+            if got:
+                return got
+    return name
+
+
+def fight_values(cfg: dict, card_path: str | None, parts: list[str]) -> dict:
+    """{rank1} {boss1} {score1}, {rank2}… for a title: the card's fights (card.json: rank, the boss's short name,
+    score), else the card name's pairs (Boss_Score_Boss_Score…: the boss list's short name, no rank)."""
+    fights = card_data(card_path).get("fights")
+    if not fights:
+        game = cfg.get("game") or cfg.get("tags_game") or ""
+        bosses = tg_data(cfg).get(game, {}).get("Bosses", {}) if game else {}
+        fights = [{"rank": "", "boss": short_boss(parts[i], bosses), "score": parts[i + 1]}
+                  for i in range(0, len(parts) - 1, 2) if re.fullmatch(r"\d[\d+]*", parts[i + 1])]
+    out = {}
+    for n, f in enumerate(fights, 1):
+        for k in ("rank", "boss", "name", "score"):
+            out[f"{k}{n}"] = str(f.get(k) or "")
+    return out
+
+
+def game_values(cfg: dict, card_path: str | None = None) -> dict:
+    """{version} {round} {week}… as the Card page sets them (its Version / Round boxes): the card's own
+    (card.json, the values its .txt used), else the game's current ones in descriptions.json "Values"
+    (game = the preset's "game", else its "tags_game"). They win over rules.json's "description_vars"."""
+    game = cfg.get("game") or cfg.get("tags_game")
+    out = {k: v for k, v in tg_data(cfg).get("Values", {}).get(game, {}).items() if v} if game else {}
+    out.update({k: v for k, v in (card_data(card_path).get("values") or {}).items() if v})
+    return out
+
+
+def tidy_title(title: str) -> str:
+    """No unknown {placeholder} left (it becomes empty), no double space where one was empty (a fight without
+    a rank), no empty " | " part."""
+    title = TOKEN.sub("", title)
+    title = re.sub(r"\s{2,}", " ", title).strip()
+    if "|" in title:
+        title = " | ".join(s.strip() for s in title.split("|") if s.strip())
+    return title
+
+
+def clean_text(text: str) -> str:
+    """A whole description: no {placeholder} reaches the screen or YouTube as a literal. Only the lines that
+    held one are tidied (the others, with their own spacing and " | ", stay as they are)."""
+    return "\n".join(tidy_title(l) if TOKEN.search(l) else l for l in text.split("\n"))
+
+
+def all_values(cfg: dict, values: dict, card_path: str | None, parts: list[str],
+               team_line: str = "", chapters: str = "") -> dict:
+    """Every value a title / description template can use: rules.json's description_vars, the game's values,
+    the card's own ({version} {round} {week}) and its fights ({rankN} {bossN} {scoreN}). One place for all."""
+    return {**values, **title_values(cfg, team_line, chapters),
+            **game_values(cfg, card_path), **fight_values(cfg, card_path, parts)}
+
+
+def title_line(cfg: dict, values: dict, card_path: str | None, team_line: str = "", chapters: str = "") -> str:
+    """The video's title (first line of its description), filled the same way everywhere."""
+    parts = card_parts(card_path)
+    return tidy_title(fill(title_template(cfg, parts), parts,
+                           all_values(cfg, values, card_path, parts, team_line, chapters)))
+
+
 def title_values(cfg: dict, team_line: str, chapters: str) -> dict:
     """Extra title placeholders for presets with a "game" (Starward, Anomaly):
     {version} {week} ...  the game's values in the Template Generator (edited at the top of its YouTube page)
@@ -449,7 +533,7 @@ def build(clips, card_path: str | None, cfg: dict, values: dict, music: list[str
     With "phases": true in cfg, content clips get one line per phase (from the preset's study library).
     The video's YouTube tags come last, after the TAGS line."""
     title, card, parts, tvals = compose(clips, card_path, cfg, values, music_urls(music), preset)
-    text = "\n\n".join([title] + card) + "\n"
+    text = clean_text("\n\n".join([title] + card) + "\n")
     tags = video_tags(card, clips, cfg, parts, tvals)
     if tags:
         text += f"\n{TAGS_LINE}\n{','.join(tags)}\n"
@@ -521,9 +605,9 @@ def compose(clips, card_path: str | None, cfg: dict, values: dict, urls: list[st
     chap = next((i for i, b in enumerate(card) if is_chapters(b)), None)
     team_line = cfg.get("team_size") and len(card) >= 2 and not is_chapters(card[1]) \
         and "http" not in card[1] and not card[1].startswith("#")
-    tvals = {**values, **title_values(cfg, card[1] if team_line else "",
-                                      card[chap] if chap is not None else "")}
-    title = fill(title_template(cfg, parts), parts, tvals)
+    tline, tchap = (card[1] if team_line else ""), (card[chap] if chap is not None else "")
+    tvals = all_values(cfg, values, card_path, parts, tline, tchap)
+    title = title_line(cfg, values, card_path, tline, tchap)
     if chap is not None:
         # the card's own chapters (Memorial Arena, Starward, Anomaly): times filled in, no timecodes of ours
         card[chap] = fill_chapters(card[chap], clips, cfg)

@@ -1,12 +1,12 @@
 # Background Remover 4K
 
 Cuts a character (or any subject) out of its background and saves a **transparent PNG** enlarged to
-**1080p, 2K or 4K**. Same look as the rest of Honkai Creator.
+**1080p, 2K or 4K**. Same look as the rest of Honkai Studio.
 
 ## Use
-- It is a mode of **Honkai Creator**: click the icon at the top left of the window and pick **BG Remover**. Or
-  double-click **BG Remover.bat** here (or drop pictures on it): it opens Honkai Creator on this page. The libraries
-  live in Honkai Creator's `.venv` (installed by `..\Honkai Creator.bat` on its first run).
+- It is a mode of **Honkai Studio**: click the icon at the top left of the window and pick **BG Remover**. Or
+  double-click **BG Remover.bat** here (or drop pictures on it): it opens Honkai Studio on this page. The libraries
+  live in Honkai Studio's `.venv` (installed by `..\Honkai Studio.bat` on its first run).
 - Add pictures: drop them on the window, click **+** (Ctrl+O), or paste one with **Ctrl+V**. Folders work too.
 - Check the **Preview**: drag across it to move the divider (left = original, right = cut-out). The dots at the top
   right show the cut-out over a checkerboard, black, white or green, which helps you spot edge problems. The dashed gold

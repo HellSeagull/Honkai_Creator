@@ -31,11 +31,11 @@ from . import identify as idf
 from .engine import VIDEO_EXT, Renderer
 from .engine import PresetBook, Project, default_rules_path
 from .musicpicker import UserConfig
-from creator.canvaspage import CanvasPage
-from creator.switcher import draw_switch
+from studio.canvaspage import CanvasPage
+from studio.switcher import draw_switch
 from .tgpage import TemplatePage
 # everything below used to live here: kept importable from videomaker.launcher
-from creator.look import (SKY_TOP, SKY_BOTTOM, GLASS, GLASS_EDGE, SIDEBAR, YELLOW, YELLOW_HI, YELLOW_INK, GOLD, WHITE,
+from studio.look import (SKY_TOP, SKY_BOTTOM, GLASS, GLASS_EDGE, SIDEBAR, YELLOW, YELLOW_HI, YELLOW_INK, GOLD, WHITE,
                           DIM, FAINT, UI, UI_SEMI, ICONS, IC_MORE, IC, SIDE_W, YELLOW_HEX, GOLD_HEX, SS, _cached,
                           rr_mask, rr_outline, glass, _rounded, rounded_picture, _rounded_picture, _tiles, _panels,
                           tile_picture, ribbon_band, pill, sky, stars, _strength, _wall_key, backdrop, circle_img,
@@ -54,7 +54,7 @@ from .pages.done import PublishDialog  # noqa: F401
 
 class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, DonePage, ProjectPage, TemplatePage,
                  CanvasPage, tk.Frame):
-    """Video Maker mode of Honkai Creator (creator.shell): Recordings -> Card -> Clips -> Music -> Render -> Done."""
+    """Video Maker mode of Honkai Studio (studio.shell): Recordings -> Card -> Clips -> Music -> Render -> Done."""
     def __init__(self, master, folder: str | None = None):
         super().__init__(master, bg="#120e30")
         self.shell = master
@@ -131,7 +131,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
     def watch_settings(self):
         """rules.json, user_settings.json, the recorder's and the Template Generator's settings: a change on disk
         (an editor, the ✎ pop-up) is picked up within a second, no reload button."""
-        from creator.watch import watch
+        from studio.watch import watch
 
         def rules_changed():
             try:
@@ -167,6 +167,10 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
 
     def load(self, folder: str):
         self.gen += 1                       # results of the previous folder are dropped
+        if os.path.normcase(os.path.normpath(folder)) != os.path.normcase(os.path.normpath(self.folder)):
+            # another folder (game pill, folder button): the last run's project, card and run pick were that
+            # folder's, so every page (Done included) is worked out again from the new folder's game
+            self.project_path, self.card_out, self.draft_key, self.run_pick = "", "", None, ""
         self.folder = folder
         self.cfg.data["inbox_folder"] = folder
         self.cfg.save()
@@ -332,6 +336,15 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
             for b in bosses:
                 cols.append([Slot(f"fight:{b}", b, "fight",
                                   [r for r in read if r.ident.kind == "fight" and boss_name(r.ident) == b])])
+            # team clips before the card has its "Team N:" lines (no card yet): Team 1, 2… in recording order,
+            # each put before the fight of the same rank. Once the card is made they are matched by name (above).
+            teams = sorted((r for r in read if r.ident.kind == "team"), key=lambda r: (r.mtime, r.path))
+            for i, r in enumerate(teams):
+                slot = Slot(f"team{i + 1}", f"Team {i + 1}", "team", [r])
+                if i < len(cols):
+                    cols[i].insert(0, slot)
+                else:
+                    cols.append([slot])
         for col in cols:
             for s in col:
                 want = self.choices.get(s.key)      # "" = unchecked by the user: the slot is left out
@@ -443,7 +456,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
 
     def layout(self, p: "Paint", w: float, h: float):
         """Everything below is in 96-dpi units; Paint scales it to the screen."""
-        # sidebar: the mode switcher (Honkai Creator) + the steps
+        # sidebar: the mode switcher (Honkai Studio) + the steps
         draw_switch(self, p, "video")
         for i, (ic, name) in enumerate(STEPS):
             cy = 132 + i * 80
@@ -674,6 +687,6 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
 
 
 def main(folder: str | None = None):
-    """Honkai Creator's window, in Video Maker mode."""
-    from creator.shell import run
+    """Honkai Studio's window, in Video Maker mode."""
+    from studio.shell import run
     run("video", folder=folder)

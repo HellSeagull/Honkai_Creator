@@ -16,7 +16,7 @@ The presets live in filters.json, next to this file:
 Colour presets (every kind but "shadow") change the picture's own pixels: a picture with them is written once to
 kits/_looks/ (a cache) and that copy goes to the renderer, Pillow or GIMP. Shadows are drawn by the renderers.
 A "look" (filters.json "looks") = colour presets ("curves", applied in order) + shadows ("shadows", in order).
-The Looks mode of Honkai Creator (creator/lookspage.py) edits all of it.
+The Looks mode of Honkai Studio (studio/lookspage.py) edits all of it.
 """
 from __future__ import annotations
 

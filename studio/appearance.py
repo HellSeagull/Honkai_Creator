@@ -7,6 +7,7 @@ Every picture used is kept in icons/backgrounds/ so it can be picked again from 
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -17,7 +18,20 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "icons"
 HISTORY = ICONS / "backgrounds"
-STATE = ROOT / "creator.json"
+STATE = ROOT / "studio.json"                     # app state: last mode, backdrop strength (shared with shell.py)
+OLD_STATE = ROOT / "creator.json"                # its name before the app was called Honkai Studio
+
+
+def _migrate_state():
+    """One time: creator.json (Honkai Creator) becomes studio.json. Renamed, never deleted."""
+    try:
+        if not STATE.exists() and OLD_STATE.exists():
+            os.replace(OLD_STATE, STATE)
+    except OSError:
+        pass
+
+
+_migrate_state()
 EXTS = (".webp", ".png", ".jpg", ".jpeg")
 REALESRGAN = ROOT / "Template_Generator" / "tools" / "realesrgan" / "realesrgan-ncnn-vulkan.exe"
 DEFAULT_STRENGTH = 0.55          # how much of the picture shows through the violet wash (was 0.72: too bright)

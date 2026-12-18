@@ -52,7 +52,9 @@
     "DESCRIPTION: on render, <output>.txt is written next to the video (SUPERSTRING.mp4 -> SUPERSTRING.txt)",
     "   with the YouTube title and timecodes. Each preset's \"description\" block:",
     "   title        : built from the card image's name split by _ : {1} = first part, {2} = second...",
-    "                  filters: {3:cap} = Bleed, {3:upper}, {3:lower}, {3:title}. {version}, {week}... come from description_vars.",
+    "                  filters: {3:cap} = Bleed, {3:upper}, {3:lower}, {3:title}. {version}, {round}, {week}... = the Card page's Version / Round boxes (the card's .card.json, else",
+    "                  descriptions.json \"Values\" of the preset's game / tags_game), description_vars only when neither has one.",
+    "                  {rank1} {boss1} {score1}, {rank2}...: the card's fights (rank, the boss list's short name, score).",
     "   intro        : label of the 0:00 line (intro + card).   characters: label of the character cards line.   outro: label of the outro line.",
     "   each_content : false = one line for the whole content, true = one line per content clip.",
     "   content      : that line's label. With each_content: {pair} = n-th 'word word' pair of the card name",
@@ -64,7 +66,7 @@
     "                  (0:00 - Intro / ?:?? - ...: Memorial Arena, Starward, Anomaly), each ?:?? becomes the start of",
     "                  its video segment, in order (intro, card, each content clip, character cards, outro; intro + card",
     "                  share the first line when the chapters have one line less), and intro/content/outro above are unused.",
-    "   description_vars (top of the file): version / week, edit them when the patch or week changes.",
+    "   description_vars (top of the file): version / week fallback when the Card page has none.",
     "   team_size    : (STARWARD, ANOMALY) the character cards make the teams, team_size cards each, in list order:",
     "                  each chapter line with ► gets the next full team (fewer than 16 cards in ANOMALY: the King stays ...),",
     "                  and the cards' hashtags are added to the card's hashtags. A card's character: the longest start of",
@@ -236,7 +238,7 @@
     },
     "MEMORIAL": {
       "description": {
-        "title": "[MA EX] {1} {2} | {3} {4} | {5} {6} | Honkai Impact 3rd {version} Week {week}",
+        "title": "[MA EX] {rank1} {boss1} {score1} | {rank2} {boss2} {score2} | {rank3} {boss3} {score3} | Honkai Impact 3rd {version} Week {round}",
         "intro": "Intro+card",
         "each_content": true,
         "content": "{pair}",
@@ -407,21 +409,21 @@
           "section": "content",
           "match": "*",
           "start": 1,
-          "end": -2
+          "end": -1
         },
         {
           "name": "STARWARD content: trim 1s both ends",
           "section": "content",
           "match": "*",
           "start": 1,
-          "end": -2
+          "end": -1
         },
         {
           "name": "STARWARD content: trim 1s both ends",
           "section": "content",
           "match": "*",
           "start": 1,
-          "end": -2
+          "end": -1
         },
         {
           "name": "STARWARD characters: 4s each",

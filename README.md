@@ -1,4 +1,4 @@
-# Honkai Creator
+# Honkai Studio
 
 One window for every Honkai tool. The icon at the **top left** opens the mode switcher:
 - **Video Maker**: Recordings → Card → Clips → Music → Render → Done (this README).
@@ -13,8 +13,8 @@ One window for every Honkai tool. The icon at the **top left** opens the mode sw
 - **Settings** (gear, under a line): the backdrop of every mode (see Background below).
 - **Also open**: the **Recorder** (`Recorder\`, tray app, Alt+F10 saves) stays its own program; the switcher starts it.
 
-Start: **Honkai Creator** in the Start menu / taskbar, or double-click **Honkai Creator.bat** (the first run installs
-the libraries). It opens the mode used last; `Honkai Creator.bat --video`, `--cutout [pictures…]`, `--cards` or `--musicvideo` picks one.
+Start: **Honkai Studio** in the Start menu / taskbar, or double-click **Honkai Studio.bat** (the first run installs
+the libraries). It opens the mode used last; `Honkai Studio.bat --video`, `--cutout [pictures…]`, `--cards` or `--musicvideo` picks one.
 
 ## Video Maker
 
@@ -34,6 +34,11 @@ Open it from the recorder's tray (**Open Recordings**, or double-click its icon)
   project ("left out" on the ribbon) until you click one of its takes. A fight or team with no take at all still blocks Make project.
 - Runs of **several presets in one folder** (e.g. Memorial Arena and Superstring takes in `Videos\BH3`): one pill per preset under
   the game pills, the newest run first; each shows only its own takes (recordings without a preset, like team clips, go with any).
+- Memorial Arena **team clips before the card exists** ("no card yet"): Team 1, 2, 3 in recording order, each above the fight
+  of the same rank. Once the card is made (its "Team N:" lines), they are matched with their team by the names read.
+- The **results score** is voted frame by frame over the last seconds of the take (a frame caught while the score still counts
+  up, 47895 on its way to 47904, loses to the settled frames). A short fight whose boss name was missed gets a second, denser
+  look for it.
 - Starward: a boss fought twice (fight 1 and fight 3) gets two columns (takes are grouped in recording order).
 - Anomaly: the cycles are read two ways: the digit of the **Cycles Used** badge (compared with the digits it has learned in
   `study\cycles\`; teach it a new one with `main.py --cycle-template VIDEO SECONDS DIGIT`), and the purple **⧗6** marker of the action
@@ -215,7 +220,7 @@ music defaults.
 **Settings** (gear in the switcher) sets the backdrop of every mode: **Choose picture…** or **Paste from clipboard** (Ctrl+V).
 A picture smaller than the screen is enlarged with the AI upscaler (Real-ESRGAN anime, from `Template_Generator\tools\realesrgan`),
 then fitted to cover it, and saved as `icons\background.jpg`. **Brightness of the picture** (35–75 %, default 55 %, the old look was
-72 %) is kept in `creator.json`. Every picture used is kept in `icons\backgrounds\` and shown under **Used before** (click to use it
+72 %) is kept in `studio.json`. Every picture used is kept in `icons\backgrounds\` and shown under **Used before** (click to use it
 again). **No picture** uses the violet night sky (Video Maker: a frame of the best fight in your recordings).
 
 ### 🎵 Music step (in the same window)
@@ -263,8 +268,21 @@ project wrote, or the newest `.vmproj` of the preset that uses them) and its ren
 - **One Short per fight** (Memorial Arena, Starward, Anomaly: `"short": {"per_fight": true, "title": "…"}` in the preset): a row under
   Publish with **Make the Shorts**, then each fight's Short (click its name to watch it) and its own round Publish button. Each is
   `<video>_short_<n>.mp4`, titled from the preset's `"title"` (`{boss}` `{score}` `{cycles}` `{n}` `{pair}`, the card name's `{1}`
-  `{2}`…, `{version}` `{week}`; a ` | ` part whose value is missing is left out; `#Shorts` added), and described like the video
-  without its timecodes.
+  `{2}`…, `{version}` `{round}` `{week}`, Memorial Arena's `{rank}` `{short}` = the card's rank and short boss name; a ` | ` part whose value is missing is left out; `#Shorts` added), and described like the video
+  without its timecodes. `{boss}` is the boss's full title as the game writes it when the reading matched one of the Library's
+  `"titles"` (e.g. "The Giver, Master of Legions, Lance of Fury"), else the card's name for that fight, else "Fight n" (never raw
+  OCR text).
+- **Edit a Short and make it again** (one Short per fight): the round ✎ next to a made Short opens a sheet with its **Name on the
+  Short**, **Score** (the yellow pill), **Title** and **Description** (keep the Short's own `.txt`, only its title changed, or write it
+  again from the video's description), all pre-filled. A new name also changes the title, unless you edited the title yourself.
+  **Remake** makes just that Short again in the background (progress on the Shorts row): from its take, or, when the take is gone
+  (or you pick **Cut from: The finished video**), from the finished video itself at that fight's chapter times (the cut between two
+  clips is found exactly). The new file is written first, then the old Short and its `.txt` go to the **Recycle Bin**. The edits are
+  kept in `<video>.shorts.json` (moved with the video at clean up) and used by later remakes, labels and Make the Shorts. A Short
+  that is already on YouTube is never uploaded again: the YouTube copy keeps the old version (replace it in YouTube Studio); the
+  local file is still made again.
+- **No run in the recordings folder** (takes cleaned up or moved): Done shows the last render (**Past render** in the ribbon) and its
+  Shorts, found from the video's chapters, so they can still be edited and made again. Clean up stays off for it.
 - SUPERSTRING: **Label the fight in Study first** opens the Phase Study page on the chosen take, to add it to the phase library
   before the take goes to the Recycle Bin. The ← button in its side bar comes back here; if you saved the phases, the description is
   rewritten with them.
@@ -289,7 +307,7 @@ audit of the project). About 6 uploads a day fit in the free allowance.
 4. Audience: https://console.cloud.google.com/auth/audience → **Test users → + Add users** → the channel's Gmail. (Publish app would
    need a home page and a privacy policy page; without it you sign in again about once a week, the Publish window opens the tab itself.)
 5. Client: https://console.cloud.google.com/auth/clients → **Create client** → type **Desktop app**, name Video Maker → Create →
-   **Download JSON**, saved as `Honkai_Creator\youtube\client_secret.json`.
+   **Download JSON**, saved as `Honkai_Studio\youtube\client_secret.json`.
 6. First Publish: a browser tab asks you to sign in. Choose the channel's account. Google shows "Google hasn't verified this app"
    (it is your own app): **Advanced → Go to Video Maker** → **Continue**. The sign-in is kept in `youtube\token.json`: keep that file private
    (it lets the app post on your channel); delete it to sign out.
@@ -335,14 +353,21 @@ audit of the project). About 6 uploads a day fit in the free allowance.
 - **ANOMALY title**: `Anomaly Arbitration : King Asat Pramad | Platinum 0 Cycle | Honkai Star Rail v4.7`, with the King, cycle and version from the Template Generator's HSR values.
 - The Template Generator's team line under the header (`Khaslana | SW999 | Castorice`) is replaced by one line per team from the character cards, each name with its **Eidolon and Superimposition** in front, read from the card picture: `32 Acheron | 01 Ashveil | 00 Mortenax | 00 Tribbie` (`22 Acheron` = E2 S2). The chapter lines keep plain names. E = lit Eidolon icons under the name; S = the Roman numeral next to the light cone, counted only for a 5★ light cone (yellow stars on its picture), otherwise 0 (`21 Firefly`, `10 RM`). A picture that isn't a character sheet gets no number. Cards from the **Card Maker** (`Card_Maker`, "Showcase" style, any PNG size) are recognised by their shape (1500 × 616) and read with their own layout: lit Eidolon circles in the column right of the art, the numeral on the gold badge left of `Lv. 80`, the ★ row on the light cone picture. Its default file name `acheron-card.png` works; rename the cards whose tag isn't a Template Generator key (`tohsakarin-card.png` → `Rin.png`).
 - Templates are in each preset's `"description"` block in rules.json, e.g. SUPERSTRING `595D_Deliverance Kevin_BLEED_755.png` → `[EU] Nirvana 595D - Deliverance Kevin - Bleed 755 Pts | Honkai Impact 3rd 9.1`.
-- Update `"description_vars"` (`version`, `week`) at the top of rules.json when the patch or week changes.
+- **MEMORIAL title**: `[MA EX] SSS Kalpas 47904 | SSS Heimdall 39960 | SS Yae Kasumi 31840 | Honkai Impact 3rd 9.1 Week 8`. Each
+  fight is `{rankN} {bossN} {scoreN}`: the card's **Boss rank**, the boss list's short name (the typed name when it is a boss entry
+  itself, like `Yae Kasumi`, else the boss picture's entry: `SSS Kalpas` → Kalpas, so the game's long `Flame-Chasers: Kalpas` stays on
+  the card only; set a boss's `"label"` in `descriptions.json` to change it) and the score. The week is the Card page's **Round**
+  (`{round}`). They come from `<card>.card.json`, written with the card's `.txt` (Generate, or a change in the Version / Round boxes).
+  A card without one: the short names from its file name, no rank, the game's current values. The per-fight Shorts use `{rank}` `{short}`.
+- `{version}` `{round}` `{week}`… are always the Card page's values (Version / Round boxes = the Template Generator's `"Values"` of the
+  preset's `"game"`, or its `"tags_game"`). `"description_vars"` at the top of rules.json are only a fallback for a value neither has.
 - With `"phases": true` in the description block (SUPERSTRING), the content line becomes one line per fight phase, already shifted to final-video time (intro + card + the content trim):
   `0:08 - Phase 1`, `1:11 - Transition`, `1:31 - Phase 2`. The phases come from the study library below; a clip that was never studied is detected from it (scanning takes ~15 s per 2–3 min of recording the first time).
   A fight with one phase only gets the boss's name instead of `Phase 1`: `"lone_phase": "{2}"` (the card name's 2nd part).
 - MEMORIAL, STARWARD and ANOMALY have no phase lines: with `"each_content": true`, each timecode is the start of one content clip (labelled by its `{pair}` from the card name).
 
 ## 🔍 Phase Study (fight phases)
-Finds the phases of a recording (Phase 1, Transition, Phase 2, Mobs…) and learns from every video you label. It is a mode of Honkai Creator
+Finds the phases of a recording (Phase 1, Transition, Phase 2, Mobs…) and learns from every video you label. It is a mode of Honkai Studio
 (**Phase Study** in the mode switcher), also opened by the Done step's **Label the fight in Study first**, or with
 `.venv\Scripts\python main.py --study [video]`. (The classic Video Maker window still has its own Study window.)
 - **The page**: left, the toolbar (Open video, Auto-detect, Use detected, Copy timecodes, Keys, Library), the frame under the playhead with
@@ -460,22 +485,24 @@ resets, the end date in your local time, and whether a video of it is done for t
 (`"every": "week"`, `"ends": ["Wed 22:00", "Sun 22:00"]`; add `"starts": ["Mon 15:00"]` when it opens at a set time
 and is closed in between: the page then shows *next opens in*) or turn every N days from a known round start
 (`"every": "days"`, `"start"`, `"days"` (6 weeks = 42), `"at"`). In **Edit calendar** a row shows only the columns of its kind:
-**Opens** / **Closes** for *week*, **A round started on** / **Lasts (days)** / **At** for *days*. The shipped times are guesses, tagged **check the time** until you untick
+**Opens** / **Closes** for *week*, **A round started on** / **Lasts (days)** / **At** for *days*, and **Remind on** for both. The shipped times are guesses, tagged **check the time** until you untick
 **Check**. Edit everything with **Edit calendar** (a round with no start date has a link to it): nothing to type for the days and times (a weekday + time picker for when a round ends, a month grid for a round start, ‹ › for the hour); the page follows the file and
 counts down once a minute.
 
 **New-round reminders**: when a round has been open for 30 minutes (Superstring resetting at 18:00 → 18:30), or as soon as the
-PC wakes up after that, the Recorder's tray shows a Windows notification and Honkai Creator opens its **New round** panel over
-the app (each round and until when it's open; **Got it** or Enter, **Remind me in 60 min** or Esc). Without an answer it comes back every hour, but only on the day the round comes out: from midnight on it stops. **Got it** in either place (the tray menu's
-**✓ Got it: new round of …**, or Got it in Honkai Creator) stops it for that round; a video of the round finished on the Done step
-counts as got it. Never while the Recorder is recording (it would be in the video): it waits for the end. Set it in **Edit
+PC wakes up after that, Honkai Studio opens its **New round** panel over the app, or centred on the screen from the background
+watcher (see Start with Windows), and the Recorder's tray menu lists the round. The Recorder shows a plain Windows notification
+only when neither the app nor the watcher is running (the panel: each round and until when it's open; **Got it** or Enter, **Remind me in 60 min** or Esc). Without an answer it comes back every hour, but only on the day the round comes out: from midnight on it stops. **Got it** in either place (the tray menu's
+**✓ Got it: new round of …**, or Got it in Honkai Studio) stops it for that round; a video of the round finished on the Done step
+counts as got it. Never while the Recorder is recording (it would be in the video): it waits for the end
+(the Recorder holds a `HonkaiRecorder.Recording` mutex while it records). Set it in **Edit
 calendar → Reminders of a new round** (on/off, minutes after the start, minutes between reminders); a content's `"remind_after"`
-in `calendar.json` overrides the minutes for it. What was reminded / confirmed is kept in `reminders.json` (yours, not shared).
+in `calendar.json` overrides the minutes for it. A round playable on several days can be reminded on each of them: **Remind on** in its Edit calendar row (weekday + time picker; empty = once, when it opens), `"remind": ["Tue 04:30", "Wed 04:30", "Thu 04:30"]` in `calendar.json` (server times; Memorial Arena ships with these three days). Each day then reminds once (again every hour that day until **Got it**, which only stops that day's reminder); a finished video of the round stops them all. What was reminded / confirmed is kept in `reminders.json` (yours, not shared).
 
-**Start with Windows** (same Reminders form): reminds you even when Honkai Creator and the Recorder are closed. It adds a small
+**Start with Windows** (same Reminders form): reminds you even when Honkai Studio and the Recorder are closed. It adds a small
 background watcher (`pythonw main.py --reminders`, no window, nearly no CPU) to your Windows sign-in (the user's Run key, so no
-admin rights; Task Manager → Startup apps lists it as *Honkai Creator reminders*) and starts it right away. It shows the same
-**New round** panel, centred on the screen, and stays quiet while the Honkai Creator window is open. Turn the switch off to remove it
+admin rights; Task Manager → Startup apps lists it as *Honkai Studio reminders*) and starts it right away. It shows the same
+**New round** panel, centred on the screen, and stays quiet while the Honkai Studio window is open. Turn the switch off to remove it
 (an already running watcher stops at the next sign-in, or end `pythonw.exe` in Task Manager).
 
 ## Checking a change
@@ -496,6 +523,10 @@ The Library mode shows one tab per kind and a grid of entries (search box at the
 - **Add picture…** (or Ctrl+V to paste one) into the style shown next to *Add / paste as* (‹ › to change it);
 - **Merge into…** another entry: for two spellings of one character (its pictures and tags move over); **Recycle** removes
   the entry.
+
+A boss entry can also list its **`"titles"`**: its name as the game writes it above the life bar (`"titles": ["Alloy
+Mechatron: King Pom-Pom"]`, edited in `library.json`). Recordings are matched with them word by word, so a half-read
+title still finds its boss and stray OCR text is never used as a name.
 
 Every change is saved at once; editing `library.json` by hand works too (it is read again by itself). Nothing is deleted
 for good: pictures go to the Recycle Bin. Small copies for the grid are cached in `games\<GAME>\.thumbs` (safe to delete).
@@ -553,4 +584,4 @@ Middle: a Library picture (Hi3rd / Star Rail, ‹ › for another) with the sele
 ## Look
 - Colours: top of `videomaker\theme.py` (same night/violet/gold palette as the Template Generator).
 - Icon: `.venv\Scripts\python tools\make_icon.py <picture.png>` writes `icons\video_maker.ico`, used by every window and the taskbar.
-- Shortcut: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` creates **Honkai Creator.lnk** here and in the Start menu (pin either one to the taskbar; `-Icon some.ico` uses your own icon). Run it again if the folder moves.
+- Shortcut: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` creates **Honkai Studio.lnk** here and in the Start menu (pin either one to the taskbar; `-Icon some.ico` uses your own icon). Run it again if the folder moves.

@@ -167,7 +167,7 @@ def _anomaly_name(cfg):
 # the bosses / characters, added to descriptions.json when the template is read.
 def _placed(cfg, field, order="LMR"):
     """Layers of a "place" field, by side. A side showing an uploaded picture instead (the Card page of
-    Honkai Creator: cfg["_shown"][field][side] = its name, set when the description is written) gives that name."""
+    Honkai Studio: cfg["_shown"][field][side] = its name, set when the description is written) gives that name."""
     v = cfg.get(field) or {}
     shown = (cfg.get("_shown") or {}).get(field) or {}
     out = []
@@ -207,10 +207,10 @@ def _ma_chosen(cfg):
 
 def _ma_fights(cfg):
     # {chapters}: one fight per row - its three valkyries, the boss (picture and typed
-    # name) and the score
+    # name), its rank (SSS / SS, the video title's "SSS Kalpas 47904") and the score
     return [{"chars": [_slot(cfg, "valk", r + c) for c in "LMR"],
              "boss": _slot(cfg, "boss", r), "boss_name": _slot(cfg, "boss_name", r),
-             "score": _slot(cfg, "score", r)} for r in "TMB"]
+             "rank": _slot(cfg, "boss_rank", r), "score": _slot(cfg, "score", r)} for r in "TMB"]
 
 
 def _thumbnail_ma_chosen(cfg):

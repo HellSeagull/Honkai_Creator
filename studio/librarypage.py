@@ -19,12 +19,12 @@ from tkinter import filedialog
 
 from PIL import Image, ImageDraw, ImageGrab
 
-from creator import appearance as ap
-from creator.canvaspage import CanvasPage, ScrollDrag
-from creator.switcher import draw_switch
-from creator.watch import watch
+from studio import appearance as ap
+from studio.canvaspage import CanvasPage, ScrollDrag
+from studio.switcher import draw_switch
+from studio.watch import watch
 from Template_Generator.library.lib import Library, games
-from creator.look import SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band
+from studio.look import SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 

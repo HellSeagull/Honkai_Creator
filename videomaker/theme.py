@@ -27,7 +27,7 @@ BOLD = ("Segoe UI", 10, "bold")
 
 ICON_DIR = Path(__file__).resolve().parent.parent / "icons"
 ICON_ICO = ICON_DIR / "video_maker.ico"   # built by tools/make_icon.py
-APP_ID = "HonkaiCreator.App"   # Windows taskbar groups the app under this ID (and shows its icon)
+APP_ID = "HonkaiStudio.App"   # Windows taskbar groups the app under this ID (and shows its icon)
 
 
 def set_app_id():

@@ -1,6 +1,6 @@
-"""Background Remover 4K (a mode of Honkai Creator; its Python environment is Honkai Creator's .venv).
+"""Background Remover 4K (a mode of Honkai Studio; its Python environment is Honkai Studio's .venv).
 
-  python main.py [PICTURES or FOLDERS…]          open Honkai Creator in BG Remover mode (with these pictures)
+  python main.py [PICTURES or FOLDERS…]          open Honkai Studio in BG Remover mode (with these pictures)
   python main.py --cli PICTURES… [options]       make the cut-outs without the window
       --mode ai|alt|fast|color   --target orig|1080p|2k|4k   --frame fit|full   --no-crop
       --tolerance N --softness N --shrink N --feather N   --upscaler NAME   -o FOLDER
@@ -9,7 +9,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # Honkai Creator: creator, videomaker
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # Honkai Studio: studio, videomaker
 
 
 def cli(argv):

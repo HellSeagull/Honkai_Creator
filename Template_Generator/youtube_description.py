@@ -1,5 +1,6 @@
 """YouTube description: shown in each tab's "YouTube" page and written next to each
-generated image (same name, .txt).
+generated image (same name, .txt). Templates with "fights" also get <name>.card.json
+(the values used and each fight's rank / short boss name / score) for the video's title.
 
 Everything comes from descriptions.json (in this folder), which you can edit in the app
 (YouTube page) or by hand:
@@ -28,7 +29,7 @@ Placeholders in a layout:
   {week}        week of the year (ISO, Monday to Sunday), or the game's own "week" in
                 "Values" when it has one (HI3)
   {version} {round} {king} {cycle}  from "Values" (edited at the top of the YouTube page)
-  {channel}     your channel's link: "channel_url" in Honkai Creator's user_settings.json
+  {channel}     your channel's link: "channel_url" in Honkai Studio's user_settings.json
                 (kept out of this file so it can be shared); a line holding it is left out
                 when it is not set
   {chapters}    (templates with "fights" in profiles.py) YouTube chapters, e.g.
@@ -299,7 +300,7 @@ DEFAULT_CHAPTERS = {"before": ["Intro"], "team": "Team {n}: {names}",
 
 
 def channel_url():
-    """Your channel's link ("channel_url" in Honkai Creator's user_settings.json, "" if unset)."""
+    """Your channel's link ("channel_url" in Honkai Studio's user_settings.json, "" if unset)."""
     try:
         with open(os.path.join(os.path.dirname(HERE), "user_settings.json"), encoding="utf-8-sig") as f:
             return str(json.load(f).get("channel_url") or "").strip()
@@ -402,4 +403,51 @@ def write(stem, profile, cfg, out_path):
     txt = os.path.splitext(out_path)[0] + ".txt"
     with open(txt, "w", encoding="utf-8") as f:
         f.write(text)
+    write_card_data(profile, cfg, out_path)
     return txt
+
+
+CARD_DATA = ".card.json"   # <image name>.card.json: what the video's title needs from the card
+
+
+def short_boss(data, game, f):
+    """A fight's boss as the video title names it: the typed name when it is a boss entry
+    itself ("Yae Kasumi"), else the picture's entry label ("SSS Kalpas" -> "Kalpas"; a typed
+    "Flame-Chasers: Kalpas" is the game's long title), else the typed name."""
+    typed = nice_name(f.get("boss_name") or "")
+    if typed and find(data, game, "Bosses", typed):
+        return label_tags(data, game, "Bosses", find(data, game, "Bosses", typed))[0]
+    boss = key_for(f["boss"], "Bosses") if not _skip(f.get("boss")) else ""
+    return label_tags(data, game, "Bosses", boss)[0] if boss else typed
+
+
+def card_data(profile, cfg):
+    """{"game", "values": {version, round, week…}, "fights": [{"rank", "boss", "name", "score"}]}
+    for a template with "fights" (None otherwise). The values are the ones the card's .txt used
+    (the Card page's Version / Round boxes), so the video's title says the same."""
+    spec = profile.get("description")
+    if not spec or not spec.get("fights"):
+        return None
+    game, data = spec["game"], load()
+    values = {k: v for k, v in _vars(data, spec, cfg).items() if k in VALUE_KEYS and v}
+    fights = []
+    for f in spec["fights"](cfg):
+        boss = short_boss(data, game, f)
+        if not boss and not f.get("score"):
+            continue
+        fights.append({"rank": re.sub(r"\s+#\d+$", "", str(f.get("rank") or "").strip()),
+                       "boss": fill(boss, values),
+                       "name": fill(nice_name(f.get("boss_name") or ""), values) or boss,
+                       "score": fill(str(f.get("score") or "").strip(), values)})
+    return {"game": game, "values": values, "fights": fights}
+
+
+def write_card_data(profile, cfg, out_path):
+    """Write <image name>.card.json next to the image (templates with "fights"); its path or None."""
+    got = card_data(profile, cfg)
+    if got is None:
+        return None
+    path = os.path.splitext(out_path)[0] + CARD_DATA
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(got, f, ensure_ascii=False, indent=1)
+    return path

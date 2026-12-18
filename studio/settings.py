@@ -1,6 +1,6 @@
-"""Settings mode of Honkai Creator.
+"""Settings mode of Honkai Studio.
   Look     the backdrop picture (any picture, enlarged to cover the screen) and how bright it shows
-           (creator.appearance, shared by every mode)
+           (studio.appearance, shared by every mode)
   Folders  where cards and thumbnails are saved (user_settings.json card_folder, also read by the
            Template Generator) and where the Recorder saves clips (Recorder\\config.json output_dir)"""
 from __future__ import annotations
@@ -14,11 +14,11 @@ from tkinter import filedialog
 
 from PIL import Image, ImageGrab, ImageTk
 
-from creator import appearance as ap
-from creator.canvaspage import CanvasPage
-from creator.switcher import draw_switch
-from creator.folders import FOLDERS, same
-from creator.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band,
+from studio import appearance as ap
+from studio.canvaspage import CanvasPage
+from studio.switcher import draw_switch
+from studio.folders import FOLDERS, same
+from studio.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band,
                           rounded_picture)
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
@@ -408,5 +408,5 @@ class Settings(CanvasPage, tk.Frame):
                 self.pill_button(p, (b, y + 2, b + BW[2], y + 36), "Default", lambda f=f: self.set_folder(f, ""),
                                  f"{f.key}:default", size=9)
             y += rh
-        self.notices(p, w, h, self.message or "Every folder Honkai Creator saves into. Change… picks another one; "
+        self.notices(p, w, h, self.message or "Every folder Honkai Studio saves into. Change… picks another one; "
                                               "files already saved stay where they are.")

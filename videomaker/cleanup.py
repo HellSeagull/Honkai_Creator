@@ -21,7 +21,8 @@ def title_of(video: str | Path) -> str:
         first = next((l.strip() for l in txt.read_text(encoding="utf-8").splitlines() if l.strip()), "")
     except OSError:
         first = ""
-    return first or Path(video).stem
+    from .description import tidy_title   # a {placeholder} an older description left in is dropped, never shown
+    return tidy_title(first) or Path(video).stem
 
 
 def file_name(title: str) -> str:
@@ -49,7 +50,7 @@ def move_final(video: str | Path, dest_dir: str | Path) -> list[Path]:
     dest_dir.mkdir(parents=True, exist_ok=True)
     target = free_path(dest_dir / (file_name(title_of(video)) + video.suffix))
     moved = [Path(shutil.move(str(video), str(target)))]
-    for ext in (".txt", ".youtube.json"):        # its description, and the record of its upload
+    for ext in (".txt", ".youtube.json", ".shorts.json"):   # its description, its upload, its Shorts' edits
         side = video.with_suffix(ext)
         if side.exists():
             moved.append(Path(shutil.move(str(side), str(target.with_suffix(ext)))))

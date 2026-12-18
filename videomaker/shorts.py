@@ -10,6 +10,9 @@ description with "#Shorts" added to the title, so Publish on YouTube works on it
 With "per_fight": true (Memorial Arena, Starward, Anomaly) every fight gets its own Short, <video>_short_<n>.mp4,
 titled from the block's "title" ({boss} {score} {n} {pair}, the card name's {1} {2}…, {version} {week}…) and
 described without timecodes.
+
+One Short can be made again (remake) with an edited name / title: from its take, or when the take is gone cut
+from the finished video at its chapter times (render_fights). Edits are kept in <video>.shorts.json.
 """
 from __future__ import annotations
 
@@ -51,10 +54,16 @@ def fight_title(cfg: dict, parts: list[str], values: dict) -> str:
     video's title). A " | " part whose placeholder has no value is left out; " #Shorts" ends it."""
     from .description import TOKEN, fill, title_template
     t = title_template({"title": cfg.get("title") or "{boss} {score}"}, parts)
-    keep = [s.strip() for s in (fill(seg, parts, values) for seg in t.split("|"))]
+    keep = [" ".join(s.split()) for s in (fill(seg, parts, values) for seg in t.split("|"))]
     keep = [s for s in keep if s and not TOKEN.search(s)]
     title = " | ".join(keep) or str(values.get("boss") or "Short")
     return (title[:TITLE_MAX - 8].rstrip() + " #Shorts").strip()
+
+
+def clamp_title(title: str) -> str:
+    """A Short's title cut to YouTube's limit, " #Shorts" kept at its end."""
+    base = title.replace(" #Shorts", "").strip()
+    return (base[:TITLE_MAX - 8].rstrip() + " #Shorts").strip()
 
 
 def best_fight(fights: list[dict]) -> dict | None:
@@ -134,13 +143,18 @@ def overlay(title: str, boss: str = "", score: str = "") -> Image.Image:
 
 def make_short(take: str, out: str | Path, title: str, boss: str = "", score: str = "",
                seconds: float = DEFAULT_SECONDS,
-               progress=lambda frac: None, cancel: threading.Event | None = None) -> Path:
-    """Write the Short (the last `seconds` of take). Returns its path."""
+               progress=lambda frac: None, cancel: threading.Event | None = None,
+               start: float = 0.0, end: float | None = None) -> Path:
+    """Write the Short (the last `seconds` of take). Returns its path.
+    With end (a fight inside the finished video, see render_fights): the last `seconds` before end, not before
+    start."""
     out = Path(out)
     seconds = max(5.0, min(float(seconds or DEFAULT_SECONDS), MAX_SECONDS))
     info = probe(take)
     dur = info.duration or seconds
-    start = max(0.0, dur - seconds)
+    if end is not None:
+        dur = min(dur, end)
+    start = max(0.0, start or 0.0, dur - seconds)
     length = dur - start
     with tempfile.TemporaryDirectory() as tmp:
         ov = Path(tmp) / "overlay.png"
@@ -205,3 +219,192 @@ def write_txt(video: str | Path, short: str | Path, title: str = "") -> Path:
         lines[0] = (lines[0].rstrip()[:90] + " #Shorts").strip()
     dst.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
     return dst
+
+
+# ------------------------------------------------------------------ editing / remaking one Short
+# The Done page edits a per-fight Short's name, score text and title, then remakes just that Short. The edits are
+# kept in <video>.shorts.json ({"2": {"boss": …, "what": …, "title": …}}), moved along with the video (cleanup.py).
+
+def edits_path(video: str | Path) -> Path:
+    return Path(video).with_suffix(".shorts.json")
+
+
+def _size(video) -> int:
+    try:
+        return Path(video).stat().st_size
+    except OSError:
+        return -1
+
+
+def saved_edits(video: str | Path) -> dict:
+    """{n: {"boss", "what", "title"}} saved for the video's Shorts ({} when none, or when they were saved for an
+    earlier render of the same file name: "video_size" differs)."""
+    import json
+    try:
+        data = json.loads(edits_path(video).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.get("video_size") != _size(video):
+        return {}
+    return {int(k): v for k, v in data.items() if str(k).isdigit() and isinstance(v, dict)}
+
+
+def save_edit(video: str | Path, n: int, **values):
+    import json
+    data = {str(k): v for k, v in saved_edits(video).items()}
+    data.setdefault(str(n), {}).update({k: v for k, v in values.items() if v is not None})
+    data["video_size"] = _size(video)
+    edits_path(video).write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+
+
+def fight_name(line: str) -> str:
+    """The boss of a card / chapter fight line ("Nikador ► Acheron - 0 Cycle" -> Nikador;
+    "WoP ► Alien Guard: Supplement ► 47904" -> Alien Guard: Supplement)."""
+    import re
+    from .description import CHAP_TIME
+    line = CHAP_TIME.sub("", line.strip())
+    if "►" not in line:
+        return ""
+    parts = [p.strip() for p in line.split("►")]
+    name = parts[1] if len(parts) >= 3 else parts[0]
+    return re.sub(r"(?i)^(king|knight\s*\d*)\s*:\s*", "", re.sub(r"\s+-\s+.*$", "", name)).strip()
+
+
+def line_score(line: str) -> tuple[int | None, int | None]:
+    """(score, cycles) a chapter line ends with ("- 0 Cycle", "- 40000 pts", "► 47904"), else None."""
+    import re
+    from .description import CYCLES, POINTS
+    line = line.strip()
+    if (m := CYCLES.search(line)):
+        return None, int(m[1])
+    if (m := POINTS.search(line)):
+        return int(re.sub(r"\D", "", m[1])), None
+    last = line.split("►")[-1].strip().replace(" ", "")
+    return (int(last), None) if "►" in line and last.isdigit() else (None, None)
+
+
+def what_of(score, cycles) -> str:
+    """The score as the Short shows it (its yellow pill)."""
+    if cycles is not None:
+        return f"{cycles} cycle{'s' if cycles != 1 else ''}"
+    return f"{score:,}".replace(",", " ") if isinstance(score, int) else ""
+
+
+def _secs(t: str) -> float:
+    v = 0.0
+    for part in t.split(":"):
+        v = v * 60 + int(part)
+    return v
+
+
+def render_fights(video: str | Path, project: str | Path) -> list[dict]:
+    """Where each content clip is in the finished video, from its description's chapters and the project's
+    parts: [{k (index in the project's content), path, start, end, label}]. [] when the chapters don't line up
+    with the parts (e.g. phase chapters) or there is no description."""
+    from .description import CHAPTER
+    from .engine import Project
+    from .rules import SECTIONS
+    try:
+        lines = Path(video).with_suffix(".txt").read_text(encoding="utf-8").splitlines()
+        proj = Project.load(project)
+    except (OSError, ValueError):
+        return []
+    chapters = [(_secs(m[1]), m[2]) for m in (CHAPTER.match(l.strip()) for l in lines) if m and "?" not in m[1]]
+    segs = []
+    for sec in SECTIONS:
+        files = getattr(proj, sec)
+        if files:
+            segs += [("content", i) for i in range(len(files))] if sec == "content" else [(sec, -1)]
+    if len(chapters) == len(segs) - 1 and [s for s, _ in segs[:2]] == ["intro", "card"]:
+        del segs[1]                                     # the intro and the card share one line
+    if len(chapters) != len(segs):
+        return []
+    try:
+        total = probe(video).duration or chapters[-1][0]
+    except Exception:
+        total = chapters[-1][0]
+    out = []
+    for i, ((sec, k), (at, label)) in enumerate(zip(segs, chapters)):
+        if sec == "content":
+            end = chapters[i + 1][0] if i + 1 < len(chapters) else total
+            out.append({"k": k, "path": proj.content[k], "start": at, "end": end, "label": label})
+    return out
+
+
+def cut_end(video: str | Path, t: float, span: float = 1.6) -> float:
+    """The exact cut between two clips near t (a chapter time, rounded to the second). The clips were joined
+    one after the other, so where one ends the frame times step off their grid (a clip's length is rarely a
+    whole number of frames): the step closest to t. Else the darkest frame there (each clip fades in from
+    black); t itself when neither is found."""
+    t0 = max(0.0, t - span)
+    cmd = [FFMPEG, "-hide_banner", "-nostats", "-ss", f"{t0:.3f}", "-t", f"{2 * span:.3f}", "-i", str(video),
+           "-an", "-vf", "setpts=PTS-STARTPTS,scale=96:-2,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-",
+           "-f", "null", "-"]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             creationflags=NO_WINDOW, timeout=120)
+    except Exception:
+        return t
+    frames, at = [], None
+    for row in res.stdout.splitlines():
+        if "pts_time:" in row:
+            try:
+                at = float(row.split("pts_time:")[1].split()[0])
+            except ValueError:
+                at = None
+        elif row.startswith("lavfi.signalstats.YAVG=") and at is not None:
+            frames.append((t0 + at, float(row.split("=")[1])))
+    if len(frames) < 3:
+        return t
+    steps = sorted(b[0] - a[0] for a, b in zip(frames, frames[1:]))
+    grid = steps[len(steps) // 2]
+    joins = [b[0] for a, b in zip(frames[1:], frames[2:])       # (the first frame after a seek can be off)
+             if grid + 0.0015 < b[0] - a[0] < grid * 2.5]
+    if joins:
+        return min(joins, key=lambda j: abs(j - t))
+    at, low = min(frames, key=lambda f: f[1])
+    return t if low > 18 else at                        # black is 16: > 18, no fade to black here
+
+
+def remake(video: str | Path, n: int, fight: dict, title: str, seconds: float = DEFAULT_SECONDS,
+           from_take: bool = True, keep_text: bool = True, progress=lambda frac: None,
+           cancel: threading.Event | None = None) -> Path:
+    """Make Short n of video again with this fight {boss, what, take, start/end (in the video)} and title.
+    From the fight's take when it is still there (and from_take), else cut from the finished video itself.
+    The new file is written first; then the old Short and its .txt go to the Recycle Bin (never deleted) and
+    the new one takes their name. keep_text: the Short's own .txt with only its title (line 1) changed;
+    else written again from the video's description. A YouTube upload record (<short>.youtube.json) is left
+    as it is: that Short is never uploaded twice. The edits are saved (save_edit)."""
+    from .cleanup import recycle
+    out = short_path(video, n)
+    tmp = out.with_name(f"{out.stem}.remake.mp4")
+    overlay_title = title.replace(" #Shorts", "")
+    take = fight.get("take") or ""
+    if from_take and take and Path(take).exists():
+        make_short(take, tmp, overlay_title, fight.get("boss", ""), fight.get("what", ""), seconds, progress, cancel)
+    elif fight.get("end"):
+        end = cut_end(video, float(fight["end"]))
+        make_short(str(video), tmp, overlay_title, fight.get("boss", ""), fight.get("what", ""), seconds,
+                   progress, cancel, start=float(fight.get("start") or 0.0), end=end)
+    else:
+        raise RuntimeError(f"fight {n}'s take is gone and its place in {Path(video).name} isn't known "
+                           "(its description has no matching chapters)")
+    old_txt = out.with_suffix(".txt")
+    text = None
+    if keep_text and old_txt.exists():
+        lines = old_txt.read_text(encoding="utf-8").splitlines() or [""]
+        text = "\n".join([title] + lines[1:]).rstrip() + "\n"
+    for f in (out, old_txt):                            # the video first: open in a player, nothing changes
+        if f.exists():
+            recycle([f])
+        if f.exists():                                  # not in the Recycle Bin: never overwritten
+            raise RuntimeError(f"the old {f.name} couldn't go to the Recycle Bin (open in a player?)"
+                               + (f"; the new Short is {tmp.name}" if tmp.exists() else ""))
+        if f == out:
+            tmp.replace(out)
+    if text is not None:
+        old_txt.write_text(text, encoding="utf-8")
+    else:
+        write_txt(video, out, title)
+    save_edit(video, n, boss=fight.get("boss", ""), what=fight.get("what", ""), title=title)
+    return out

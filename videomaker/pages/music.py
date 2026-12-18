@@ -12,7 +12,7 @@ from PIL import Image
 from ..engine import AUDIO_EXT
 from ..engine import loops_in, per_clip_slots, probe
 from ..rules import MUSIC_DURING, SECTIONS, during_sections, parse_repeat
-from creator.look import YELLOW, YELLOW_HI, YELLOW_INK, WHITE, DIM, FAINT, UI, YELLOW_HEX, GOLD_HEX, Paint
+from studio.look import YELLOW, YELLOW_HI, YELLOW_INK, WHITE, DIM, FAINT, UI, YELLOW_HEX, GOLD_HEX, Paint
 from .common import APP_DIR, fmt_len
 
 

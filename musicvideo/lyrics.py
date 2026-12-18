@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 API = "https://lrclib.net/api"
-AGENT = "HonkaiCreator-MusicVideo/1.0 (+https://lrclib.net)"
+AGENT = "HonkaiStudio-MusicVideo/1.0 (+https://lrclib.net)"
 TAG = re.compile(r"\[(\d+):(\d+(?:[.:]\d+)?)\]")
 WORD = re.compile(r"<(\d+):(\d+(?:[.:]\d+)?)>")
 INSTRUMENTAL = "[instrumental]"

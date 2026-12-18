@@ -1,6 +1,6 @@
 """Phase Study mode: tag the phases of a recording, save it to the library, auto-detect the next ones.
 
-A page of Honkai Creator (launcher look). Left: the toolbar, the frame under the playhead, the transport row and
+A page of Honkai Studio (launcher look). Left: the toolbar, the frame under the playhead, the transport row and
 the timeline (filmstrip, your phases, what detection found, HUD / boss bar curves). Right: the phase keys, the
 parts, the notices and the yellow Save to library button. The Library button swaps the left panel for the
 videos saved for the preset (open, remove, check accuracy).
@@ -22,15 +22,15 @@ from tkinter import filedialog, messagebox
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageTk
 
-from creator import appearance as ap
-from creator.canvaspage import CanvasPage, ScrollDrag
-from creator.switcher import draw_switch
-from creator.watch import watch
+from studio import appearance as ap
+from studio.canvaspage import CanvasPage, ScrollDrag
+from studio.switcher import draw_switch
+from studio.watch import watch
 
 from . import cleanup
 from . import phases as P
 from .engine import VIDEO_EXT, PresetBook, default_rules_path
-from creator.look import (DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, SIDEBAR, UI, UI_SEMI, WHITE, YELLOW, YELLOW_HI,
+from studio.look import (DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, SIDEBAR, UI, UI_SEMI, WHITE, YELLOW, YELLOW_HI,
                           YELLOW_HEX, YELLOW_INK, Paint, backdrop, font_of, ribbon_band)
 from .pages.common import SIDE_COL
 from .launcher import Recordings

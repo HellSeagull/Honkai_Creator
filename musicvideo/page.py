@@ -25,12 +25,12 @@ from tkinter import colorchooser, filedialog
 
 from PIL import Image, ImageDraw
 
-from creator.canvaspage import CanvasPage, Slider
-from creator.librarypage import LibraryPage
-from creator.switcher import draw_switch
-from creator.watch import watch
+from studio.canvaspage import CanvasPage, Slider
+from studio.librarypage import LibraryPage
+from studio.switcher import draw_switch
+from studio.watch import watch
 from videomaker.engine import AUDIO_EXT, VIDEO_EXT, render_dir
-from creator.look import DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, WHITE, YELLOW, YELLOW_INK, Paint, ribbon_band
+from studio.look import DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, WHITE, YELLOW, YELLOW_INK, Paint, ribbon_band
 from videomaker.pages.common import SIDE_COL
 from videomaker.launcher import Recordings
 from videomaker.musicpicker import UserConfig
@@ -1016,7 +1016,7 @@ class MusicVideoPage(CanvasPage, tk.Frame):
     def can_close(self) -> bool:
         if self.rendering:
             from tkinter import messagebox
-            if not messagebox.askyesno("Honkai Creator", "A music video is being made. Stop it and close?",
+            if not messagebox.askyesno("Honkai Studio", "A music video is being made. Stop it and close?",
                                        parent=self):
                 return False
             self.rendering["cancel"].set()

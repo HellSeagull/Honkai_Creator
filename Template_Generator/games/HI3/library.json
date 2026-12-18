@@ -110,7 +110,8 @@
      "character/thumbnail_ma/SW.png"
     ]
    },
-   "tags": "#bronya #bronyazaychik #silverwing"
+   "tags": "#bronya #bronyazaychik #silverwing",
+   "type": "BIO"
   },
   {
    "id": "hor",
@@ -299,7 +300,8 @@
      "character/thumbnail_ma/HLE.png"
     ]
    },
-   "tags": "#elysia #hiloveelf"
+   "tags": "#elysia #hiloveelf",
+   "type": "SD"
   },
   {
    "id": "hoh",
@@ -320,7 +322,8 @@
      "character/thumbnail/HoH2.png"
     ]
    },
-   "tags": "#elysia #herrscherofhuman"
+   "tags": "#elysia #herrscherofhuman",
+   "type": "PSY"
   },
   {
    "id": "ellie",
@@ -560,7 +563,8 @@
      "character/thumbnail/LDS3.png"
     ]
    },
-   "tags": "#tsavorae #lonedestruction #lantern"
+   "tags": "#tsavorae #lonedestruction #lantern",
+   "type": "PSY"
   },
   {
    "id": "lantern",
@@ -599,7 +603,8 @@
      "character/thumbnail/LV.png"
     ]
    },
-   "tags": "#lunarvow #luna"
+   "tags": "#lunarvow #luna",
+   "type": "PSY"
   },
   {
    "id": "luna",
@@ -1117,7 +1122,8 @@
      "character/thumbnail/MPS.png"
     ]
    },
-   "tags": "#thelema #madpleasure"
+   "tags": "#thelema #madpleasure",
+   "type": "MECH"
   },
   {
    "id": "thelema",
@@ -1533,7 +1539,8 @@
     "thumbnail_ma": [
      "boss/thumbnail_ma/Heimdall SSS.png"
     ]
-   }
+   },
+   "type": "MECH"
   },
   {
    "id": "hellmaru",
@@ -1856,7 +1863,8 @@
     "thumbnail_ma": [
      "boss/thumbnail_ma/SSS Kalpas.png"
     ]
-   }
+   },
+   "type": "PSY"
   },
   {
    "id": "kasumi",
@@ -1877,7 +1885,8 @@
      "boss/thumbnail_ma/Yae Kasumi.png"
     ]
    },
-   "tags": "#yaekasumi"
+   "tags": "#yaekasumi",
+   "type": "MECH"
   },
   {
    "id": "kebin",

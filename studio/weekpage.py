@@ -2,12 +2,12 @@
 ends or resets, and whether a video of the current round is already finished (videomaker/history.py).
 
 Left bar: the games. Panel: one row per content. calendar.json is edited in the app (Edit calendar: the JSON
-settings sheet, creator/sheet.py) and watched (creator/watch.py), like history.json: no reload button. The
+settings sheet, studio/sheet.py) and watched (studio/watch.py), like history.json: no reload button. The
 countdown is repainted once a minute.
 
 calendar.json, per game: {"label", "utc_offset", "contents": [{"id", "label", "preset", "every": "week" | "days",
 "ends": ["Wed 22:00", ...]  (week) | "start": "2026-12-01", "days": 42, "at": "04:00", "open": 14  (days),
-"check": true (a guessed time), "note"}]}. Times are server times (utc_offset hours from UTC).
+"check": true (a guessed time), "note", "remind": ["Tue 04:30", ...] (optional: remind on each of these days)}]}. Times are server times (utc_offset hours from UTC).
 """
 from __future__ import annotations
 
@@ -20,18 +20,18 @@ from pathlib import Path
 
 from PIL import Image
 
-from creator.canvaspage import CanvasPage
-from creator.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW_HEX, Paint, backdrop,
+from studio.canvaspage import CanvasPage
+from studio.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW_HEX, Paint, backdrop,
                           ribbon_band)
-from creator.switcher import draw_switch
-from creator.watch import watch, touch_seen
-from creator import appearance as ap
-from creator import sheet as sh
+from studio.switcher import draw_switch
+from studio.watch import watch, touch_seen
+from studio import appearance as ap
+from studio import sheet as sh
 from videomaker import history
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
-from creator.rounds import (FILE, RULES, WEEKDAYS, load, save, parse_hm, parse_end, round_of, run_time, posted, left, local, presets)  # noqa: F401
+from studio.rounds import (FILE, RULES, WEEKDAYS, load, save, parse_hm, parse_end, round_of, run_time, posted, left, local, presets)  # noqa: F401
 
 YELLOW = (255, 225, 74)
 
@@ -146,13 +146,13 @@ class WeekPage(CanvasPage, tk.Frame):
         rem.setdefault("on", True)
         rem.setdefault("after_minutes", 30)
         rem.setdefault("every_minutes", 60)
-        from creator import watcher
+        from studio import watcher
         rem["_startup"] = watcher.with_windows()          # not saved in calendar.json: the user's Run key
         groups.append(sh.Form("Reminders of a new round", rem, [
             sh.Field("on", "Remind me", "bool", 46,
-                     hint="a Windows notification (Recorder tray) and a question in Honkai Creator"),
+                     hint="a Windows notification (Recorder tray) and a question in Honkai Studio"),
             sh.Field("_startup", "Start with Windows", "bool", 46,
-                     hint="remind me even when Honkai Creator is closed (a small background watcher, this PC only)"),
+                     hint="remind me even when Honkai Studio is closed (a small background watcher, this PC only)"),
             sh.Field("after_minutes", "Minutes after it starts", "num", 60,
                      hint="30 = Superstring resetting at 18:00 reminds at 18:30 (or when the PC wakes up after)"),
             sh.Field("every_minutes", "Again every (minutes)", "num", 60,
@@ -165,6 +165,8 @@ class WeekPage(CanvasPage, tk.Frame):
                 r["_ends"] = ", ".join([ends] if isinstance(ends, str) else ends)
                 starts = r.get("starts") or []
                 r["_starts"] = ", ".join([starts] if isinstance(starts, str) else starts)
+                remind = r.get("remind") or []
+                r["_remind"] = ", ".join([remind] if isinstance(remind, str) else remind)
                 r.setdefault("every", "week")
                 r.setdefault("preset", "")
                 if r["preset"] not in opts:
@@ -176,18 +178,19 @@ class WeekPage(CanvasPage, tk.Frame):
                 sh.Field("utc_offset", "Server time zone", "num", 60, hint="hours from UTC (Europe = 1, America = -5, "
                                                                           "Asia = 8): every time below is server time")]))
             groups.append(sh.Rows(f"{key}: contents", rows, [
-                sh.Field("label", "Content", "text", 180), sh.Field("preset", "Preset", "choice", 120, opts),
+                sh.Field("label", "Content", "text", 150), sh.Field("preset", "Preset", "choice", 120, opts),
                 sh.Field("every", "Every", "choice", 76, ("week", "days")),
                 sh.Field("_starts", "Opens", "weektimes", 150, when=weekly),
                 sh.Field("_ends", "Closes", "weektimes", 150, when=weekly),
                 sh.Field("start", "A round started on", "date", 150, when=rotation),
                 sh.Field("days", "Lasts (days)", "num", 74, when=rotation),
                 sh.Field("at", "At", "clock", 116, when=rotation),
-                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 130)],
+                sh.Field("_remind", "Remind on", "weektimes", 130, ("empty",)),
+                sh.Field("check", "Check", "bool", 46), sh.Field("note", "Note", "text", 100)],
                 new={"label": "New content", "preset": "", "every": "week", "_ends": "Sun 22:00", "check": True},
                 note="Every week: the weekdays + times it opens (empty = right when it closed) and closes.  "
                      "Every N days (a rotation): the date one round started, its length (6 weeks = 42) and the time.  "
-                     "Check on = a guessed time."))
+                     "Remind on: days to remind on (empty = once, when it opens).  Check on = a guessed time."))
 
         def save_cal():
             try:
@@ -242,6 +245,16 @@ class WeekPage(CanvasPage, tk.Frame):
                             c.pop("starts", None)
                         for k in ("start", "days", "at", "open"):
                             c.pop(k, None)
+                    remind = [e.strip() for e in str(r.get("_remind") or "").split(",") if e.strip()]
+                    for e in remind:
+                        try:
+                            parse_end(e)
+                        except ValueError as err:
+                            raise ValueError(f"{key} · {name}: remind on: {err}") from None
+                    if remind:
+                        c["remind"] = remind
+                    else:
+                        c.pop("remind", None)
                     c["check"] = bool(c.get("check"))
                     if not c.get("preset"):
                         c.pop("preset", None)

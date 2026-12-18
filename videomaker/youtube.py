@@ -46,12 +46,14 @@ def read_post(video: str | Path) -> Post:
     video = Path(video)
     txt = video.with_suffix(".txt")
     text = txt.read_text(encoding="utf-8") if txt.exists() else ""
+    from .description import clean_text, tidy_title   # no literal {placeholder} goes to YouTube
+    text = clean_text(text)
     tags_part = ""
     m = TAGS_MARK.search(text)
     if m:
         text, tags_part = text[:m.start()], text[m.end():]
     lines = text.splitlines()
-    title = next((l.strip() for l in lines if l.strip()), video.stem)
+    title = tidy_title(next((l.strip() for l in lines if l.strip()), video.stem)) or video.stem
     rest = "\n".join(lines[lines.index(next(l for l in lines if l.strip())) + 1:]).strip() if title != video.stem \
         else text.strip()
     tags = [t.strip() for t in tags_part.replace("\n", ",").split(",") if t.strip()]

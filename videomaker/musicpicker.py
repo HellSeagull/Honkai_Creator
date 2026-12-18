@@ -63,7 +63,7 @@ class UserConfig:
     def save(self):
         self.path.write_text(json.dumps(self.data, indent=2), encoding="utf-8")
         try:
-            from creator.watch import touch_seen
+            from studio.watch import touch_seen
             touch_seen(self.path)               # our own write: not a change from outside
         except Exception:
             pass

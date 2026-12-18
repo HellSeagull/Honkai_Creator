@@ -31,7 +31,7 @@ log = logging.getLogger("app")
 
 
 APP_NAME = "Honkai Recorder"
-RECORDING_MUTEX = "HonkaiRecorder.Recording"      # same name as creator/rounds.py
+RECORDING_MUTEX = "HonkaiRecorder.Recording"      # same name as studio/rounds.py
 ICON_PNG = APP_DIR / "assets" / "icon_rounded.png"
 
 
@@ -139,8 +139,8 @@ class App:
         threading.Timer(2.0, self.refresh).start()
 
     def _hold_recording_mutex(self, on: bool):
-        """While recording, a named mutex tells Honkai Creator (window and background watcher) not to show its
-        New round panel: it would be in the video (creator/rounds.py RECORDING_MUTEX)."""
+        """While recording, a named mutex tells Honkai Studio (window and background watcher) not to show its
+        New round panel: it would be in the video (studio/rounds.py RECORDING_MUTEX)."""
         k = ctypes.windll.kernel32
         h = getattr(self, "_rec_mutex", None)
         if on and not h:
@@ -169,15 +169,15 @@ class App:
         threading.Thread(target=self.round_watch, daemon=True).start()
 
     def round_watch(self):
-        """Every minute (and right after the PC wakes up): a new round (Honkai Creator's calendar.json) whose reminder
+        """Every minute (and right after the PC wakes up): a new round (Honkai Studio's calendar.json) whose reminder
         time has come (30 min after it starts) is listed in the tray menu ("Got it") until it is confirmed.
-        The reminder itself is Honkai Creator's New round panel (its window or its background watcher,
-        creator/watcher.py); only when neither runs does the Recorder fall back to a Windows notification, again
+        The reminder itself is Honkai Studio's New round panel (its window or its background watcher,
+        studio/watcher.py); only when neither runs does the Recorder fall back to a Windows notification, again
         every hour. Not while recording: it would be in the video."""
         import time
         try:
             sys.path.insert(0, str(APP_DIR.parent))
-            from creator import rounds
+            from studio import rounds
         except Exception:
             log.exception("round reminders off")
             return
@@ -190,8 +190,8 @@ class App:
                     self.icon.update_menu()
                 due = [i for i in items if i["due"]]
                 if due and not self.engine.recording and not rounds.panel_running():
-                    # fallback: no Honkai Creator window / watcher to show the New round panel
-                    log.info("new round reminder (Windows notification, Honkai Creator not running): %s",
+                    # fallback: no Honkai Studio window / watcher to show the New round panel
+                    log.info("new round reminder (Windows notification, Honkai Studio not running): %s",
                              rounds.describe(due))
                     try:
                         self.icon.notify("Time to record! Right-click the tray icon → Got it to stop these "

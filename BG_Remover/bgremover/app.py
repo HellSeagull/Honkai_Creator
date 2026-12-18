@@ -26,11 +26,11 @@ from .look import (APP_DIR, DIM, FAINT, GOLD, GOLD_HEX, SIDE_W, SIDEBAR, UI, UI_
                    YELLOW_HI, YELLOW_INK, Paint, backdrop, checker, fit_picture, glass, rr_mask, ribbon_band,
                    set_app_id, style_window, wallpaper, wall_key)
 
-from creator.canvaspage import CanvasPage
-from creator.switcher import draw_switch
+from studio.canvaspage import CanvasPage
+from studio.switcher import draw_switch
 
 try:
-    from tkinterdnd2 import DND_FILES      # works when the window is a TkinterDnD.Tk (creator.shell)
+    from tkinterdnd2 import DND_FILES      # works when the window is a TkinterDnD.Tk (studio.shell)
 except Exception:                         # drag and drop is a bonus: + and Ctrl+V still work
     DND_FILES = None
 
@@ -64,7 +64,7 @@ def human_size(n: int) -> str:
 
 
 class App(CanvasPage, tk.Frame):
-    """BG Remover mode of Honkai Creator (creator.shell)."""
+    """BG Remover mode of Honkai Studio (studio.shell)."""
     def __init__(self, master, files=()):
         super().__init__(master, bg="#120e30")
         self.shell = master
@@ -1083,6 +1083,6 @@ def dpi_aware():
 
 
 def main(files=()):
-    """Honkai Creator's window, in BG Remover mode."""
-    from creator.shell import run
+    """Honkai Studio's window, in BG Remover mode."""
+    from studio.shell import run
     run("cutout", files=list(files))

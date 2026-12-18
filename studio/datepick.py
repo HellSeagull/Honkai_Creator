@@ -1,4 +1,4 @@
-"""Picking a date and a time without typing them: shared by the settings sheet (canvas, creator/sheet.py) and the
+"""Picking a date and a time without typing them: shared by the settings sheet (canvas, studio/sheet.py) and the
 Tk dialogs (DateTimePicker, e.g. Publish on YouTube's "goes public at").
 
     month_rows(year, month)      the month's weeks, Monday first (0 = a day of another month)

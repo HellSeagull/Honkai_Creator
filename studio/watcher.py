@@ -1,9 +1,9 @@
-"""The new-round watcher: Honkai Creator's reminders without its window, started with Windows.
+"""The new-round watcher: Honkai Studio's reminders without its window, started with Windows.
 
   pythonw main.py --reminders      run it (one at a time; no window until a round needs a reminder)
 
-Every minute it asks creator/rounds.py for rounds whose reminder is due and shows the same RoundReminder panel as the
-app, centred on the screen. While the Honkai Creator window is open it stays quiet: the window reminds itself.
+Every minute it asks studio/rounds.py for rounds whose reminder is due and shows the same RoundReminder panel as the
+app, centred on the screen. While the Honkai Studio window is open it stays quiet: the window reminds itself.
 "Start with Windows" (This week → Edit calendar → Reminders) adds / removes it in the user's Run key
 (HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run): no service, no admin rights; Task Manager → Startup apps lists it.
 """
@@ -17,9 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_NAME = "Honkai Creator reminders"
-WATCHER_MUTEX = "HonkaiCreator.Reminders"
-SHELL_MUTEX = "HonkaiCreator.Window"
+RUN_NAME = "Honkai Studio reminders"
+OLD_RUN_NAMES = ("Honkai Creator reminders",)   # set before the rename: still counts, removed when changed
+from studio.rounds import SHELL_MUTEX, WATCHER_MUTEX   # noqa: E402 (shared with the Recorder)
 _held = []                                    # mutex handles kept for the life of the process
 
 
@@ -70,8 +70,13 @@ def with_windows() -> bool:
     try:
         import winreg
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
-            winreg.QueryValueEx(k, RUN_NAME)
-        return True
+            for name in (RUN_NAME, *OLD_RUN_NAMES):
+                try:
+                    winreg.QueryValueEx(k, name)
+                    return True
+                except OSError:
+                    pass
+        return False
     except OSError:
         return False
 
@@ -80,6 +85,11 @@ def set_with_windows(on: bool):
     """Add or remove the Run entry; when turned on, the watcher also starts now (if it isn't running)."""
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        for name in OLD_RUN_NAMES:
+            try:
+                winreg.DeleteValue(k, name)
+            except FileNotFoundError:
+                pass
         if on:
             winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, command())
         else:
@@ -103,20 +113,20 @@ def run():
     set_app_id()
     root = tk.Tk()
     root.withdraw()
-    root.title("Honkai Creator reminders")
+    root.title("Honkai Studio reminders")
     root.k = max(1.0, root.winfo_fpixels("1i") / 96)
     asking = [False]
 
     def check():
         try:
-            if not asking[0] and not exists(SHELL_MUTEX):
-                from creator import rounds
+            from studio import rounds
+            if not asking[0] and not exists(SHELL_MUTEX) and not rounds.recording():
                 due = [i for i in rounds.pending() if i["due"]]
                 if due:
                     asking[0] = True
                     keys = [i["key"] for i in due]
                     rounds.said(keys)
-                    from creator.reminder import RoundReminder
+                    from studio.reminder import RoundReminder
 
                     def answer(ok):
                         asking[0] = False

@@ -1,5 +1,5 @@
 {
- "_help": "One entry per character / boss / weapon... 'pictures': one list per style (first = default). Edit names, types and defaults in the app's Library page or here.",
+ "_help": "One entry per character / boss / weapon... 'pictures': one list per style (first = default). Edit names, types and defaults in the app's Library page or here. Bosses: 'titles' = their names as the game writes them above the life bar (recordings are matched with them).",
  "types": [
   "Physical",
   "Fire",
@@ -98,6 +98,9 @@
    "kind": "boss",
    "name": "Dark SAM",
    "short": "B SAM",
+   "titles": [
+    "Harbinger of Death: Swarm Nightmare"
+   ],
    "pictures": {
     "starward": [
      "boss/starward/B_SAM_M.png",
@@ -228,6 +231,9 @@
    "kind": "boss",
    "name": "Nikador",
    "short": "Nikador",
+   "titles": [
+    "The Giver, Master of Legions, Lance of Fury"
+   ],
    "pictures": {
     "starward": [
      "boss/starward/Nikador_L.png",
@@ -252,6 +258,9 @@
    "kind": "boss",
    "name": "PomPom",
    "short": "PomPom",
+   "titles": [
+    "Alloy Mechatron: King Pom-Pom"
+   ],
    "pictures": {
     "starward": [
      "boss/starward/PomPom_L.png",

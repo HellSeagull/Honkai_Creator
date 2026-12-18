@@ -1,13 +1,12 @@
 """Card step glue: the Template Generator page (videomaker.tgpage) fed from the recordings."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from .. import cardstep as cs
 from ..engine import Project
-from creator.look import Paint
-from .common import GAMES, recorder_folder, PRESET_NAMES
+from studio.look import Paint
+from .common import PRESET_NAMES
 from ..tgpage import PANEL_TINT
 
 
@@ -56,7 +55,7 @@ class CardPage:
         self.tg_stem = stem
 
     def tg_dir(self) -> str:
-        # the Template Generator's code lives in the app (Honkai_Creator/Template_Generator); the card folder
+        # the Template Generator's code lives in the app (Honkai_Studio/Template_Generator); the card folder
         # (Settings › Folders) is only where cards are saved, anywhere the user likes
         d = self.cfg.data.get("template_generator_dir")
         return d if d and (Path(d) / "template_engine.py").exists() else cs.DEFAULT_DIR
@@ -72,8 +71,7 @@ class CardPage:
         preset = self.preset()
         if preset in cs.TEMPLATE_OF:
             return [t for t in (cs.TEMPLATE_OF[preset], cs.THUMB_OF.get(preset)) if t in avail]
-        game = next(({"BH3": "HI3", "StarRail": "HSR"}.get(exe) for exe, _ in GAMES
-                     if os.path.normcase(recorder_folder(exe)) == os.path.normcase(self.folder)), "")
+        game = self.folder_game()
         return [t for t in avail if not game or cs.game_of(t) == game]
 
     def tg_prefilled(self, stem: str):
