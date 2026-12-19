@@ -1,9 +1,10 @@
 """Build a sorted, named picture library (copies) from CLI-extracted HI3 / SR pictures.
 
-  python -I animestudio/tools/library/build_library.py --bh3-names bh3_names.json [--sr-names sr_names.txt] <extraction root> <library dir>
+  python -I animestudio/tools/library/build_library.py [--bh3-names bh3_names.json] [--sr-names sr_names.txt] <extraction root> <library dir>
 
 <extraction root> holds bh3_target/assets/asbres/spriteoutput and sr_target/assets/asbres/spriteoutput.
-Missing game folders are skipped. animestudio.cli.export_for_library() produces that layout.
+Missing game folders are skipped (the library then holds only the games found). Without --bh3-names, HI3
+pictures go to _unsorted. animestudio.cli.export_for_library() produces that layout.
 See animestudio/tools/README.md.
 """
 import argparse, sys, os, re, json, shutil, time, collections
@@ -20,7 +21,7 @@ def san(s):
 def main(out, lib, bh3_names, sr_names):
     t0 = time.time()
     out, lib = Path(out).resolve(), Path(lib).resolve()
-    pics = json.load(open(bh3_names, encoding='utf8'))['pictures']
+    pics = json.load(open(bh3_names, encoding='utf8'))['pictures'] if bh3_names else {}
     if lib.exists(): shutil.rmtree(lib)
     lib.mkdir(parents=True)
 
@@ -146,7 +147,7 @@ index.json maps each library file to its source path (relative to the extraction
         cnt['/'.join(dest.parts[:2])] += 1; cnt[dest.parts[0]] += 1
         if '_unsorted' in dest.parts: uns['/'.join(dest.parts[:3])] += 1
     print('counts', json.dumps(dict(sorted(cnt.items())), indent=1))
-    print('bh3 total', cnt['bh3'], '(expect 2486); sr total', cnt['sr'], '(expect 1226)')
+    print('bh3 total', cnt['bh3'], '(2486 with a full extraction); sr total', cnt['sr'], '(1226 with a full extraction)')
     print('unsorted', dict(uns))
     print('HI3 characters', len(chars), '; SR named characters (with art)', len(named_sr), '; name table size', len(srname))
     print('sr fallback-named ids', fallback)
@@ -158,7 +159,7 @@ index.json maps each library file to its source path (relative to the extraction
     print(f'time {dt:.2f}s')
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--bh3-names', required=True, help='bh3_names.json from bh3_names.py')
+    ap.add_argument('--bh3-names', help='bh3_names.json from bh3_names.py (optional: without it HI3 pictures go to _unsorted)')
     ap.add_argument('--sr-names', help='optional SR names file (sr_roundicon_names.py output); without it SR characters are named by id')
     ap.add_argument('out', help='extraction root (contains bh3_target, sr_target)')
     ap.add_argument('lib', help='library directory (deleted and rebuilt)')

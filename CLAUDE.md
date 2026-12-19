@@ -129,14 +129,17 @@ documents the CLI flags and the `--containers` filters). This package never buil
   `python -I` (isolated mode: they read game files). Their library format is not `Template_Generator/library/`'s;
   don't merge the two. `build_library.py` deletes and rebuilds its output folder: never point it at a user folder.
   Their outputs (names JSON, decrypted data) hold game data: never commit them.
-- `gamelib.py`: `update_from_game(game, install, cache, status=, progress=, stop=)` = ensure_installed → CLI export
-  (no AssetMap for BH3) → names script → `build_library.py`, all under `animestudio/work/` (app-owned, gitignored:
-  `extract/<bh3|sr>_target`, `names/`, `library/` + `index.json`, `index.prev.json` = the index before the last rebuild).
+- `gamelib.py`: `update_from_game(game, install, cache, status=, progress=, stop=)` = ensure_installed → (SR: AssetMap,
+  `work/maps/`, reused while a stamp of the bundle folder matches) → CLI export → names (BH3: data cache script; SR:
+  `sr_textmap.py` + `sr_roundicon_names.py` on DesignData files found by content) → `build_library.py`, all under
+  `animestudio/work/` (app-owned, gitignored: `extract/<bh3|sr>_target`, `names/`, `library/` + `index.json`,
+  `index.prev.json` = per game, its entries before its last update; `updated.json`). Both games share `library/`: an
+  update replaces only its own extract + names and rebuilds from every extract present, so the other game stays.
   Only `work/` folders are ever cleared (guarded). Per-game data (CLI game, bundle sub-folder, cache, HoYoPlay registry
   keys) is in `games.json`. Game folders: Settings › Folders (`studio/folders.py`, `reads=True`), saved in
   `user_settings.json` as `<game>_game_folder` / `<game>_cache_folder` (absent = detected). CLI:
-  `python -m animestudio update HI3 [--game-folder DIR] [--cache DIR]`. Only HI3 so far; the Library "From game" panel
-  is the next step.
+  `python -m animestudio update HI3|HSR [--game-folder DIR] [--cache DIR]` (cache: HI3 only; HSR's names come from its
+  install). The Library "From game" view reads it for both games.
 
 ## Commands
 

@@ -19,5 +19,27 @@
         "_unsorted": {"label": "Unsorted"}
       }
     }
+  },
+  "HSR": {
+    "_help": "asset_map: the export loads an AssetMap (built once, kept in work/maps until the bundles change); design_data: the folder the names are read from (in the install, so no data cache folder).",
+    "title": "Honkai: Star Rail",
+    "cli_game": "SR",
+    "exe": "StarRail.exe",
+    "bundles": "StarRail_Data/StreamingAssets/Asb/Windows",
+    "asset_map": true,
+    "design_data": "StarRail_Data/Persistent/DesignData/Windows",
+    "hoyoplay_keys": ["hkrpg_global"],
+    "install_names": ["Star Rail Games", "Star Rail/Games", "Honkai Star Rail/Games"],
+    "staging": {
+      "folder": "sr",
+      "categories": {
+        "characters": {"label": "Characters", "kind": "character", "name": "name"},
+        "light_cones": {"label": "Light cones"},
+        "relics": {"label": "Relics"},
+        "medals": {"label": "Medals"},
+        "story_cgs": {"label": "Story CGs", "kind": "splash"},
+        "_unsorted": {"label": "Unsorted"}
+      }
+    }
   }
 }

@@ -2,7 +2,7 @@
 
 Helper scripts that turn the pictures extracted by the AnimeStudio CLI into a **named, sorted library**. They
 moved here from the AnimeStudio fork; the extraction itself goes through `animestudio.cli` (pinned release,
-installed on first use). `animestudio/gamelib.py` runs them for the app (`python -m animestudio update HI3`); they are separate from
+installed on first use). `animestudio/gamelib.py` runs them for the app (`python -m animestudio update HI3` / `update HSR`); they are separate from
 `Template_Generator/library/` (different formats: do not mix the two). Commands below run from the
 Honkai_Studio folder. Requirements: Python 3.9+,
 standard library only. Run them with `python -I` (isolated mode). They read game files but never write
@@ -52,16 +52,22 @@ its `en` subfolder; the avatar table is the `.bytes` file containing `AvatarRoun
 hashes and can change with game versions, so they are arguments. `names.txt` (tab separated: id, name, row
 flag, offset) is what `build_library.py --sr-names` reads.
 
+Several DesignData files contain `AvatarRoundIcon` paths. `gamelib.py` runs `sr_roundicon_names.py` on each of them
+and keeps the output with the most main-table rows (masks 0x3f / 0x37) that have a name: the avatar table. The text
+map is the largest file of the `en` sub-folder.
+
 ## library/build_library.py
 
 ```
-python -I animestudio/tools/library/build_library.py --bh3-names <bh3_names.json> [--sr-names <names.txt>] <extraction root> <library dir>
+python -I animestudio/tools/library/build_library.py [--bh3-names <bh3_names.json>] [--sr-names <names.txt>] <extraction root> <library dir>
 ```
 
 - `<extraction root>` contains `bh3_target\assets\asbres\spriteoutput` and `sr_target\assets\asbres\spriteoutput`
   (CLI output). `animestudio.cli.export_for_library(game, bundle_dir, root, map_path)` writes exactly that, with
   the bundled filter (`animestudio/filters/<game>_pictures.txt`) and an AssetMap from `cli.build_asset_map`.
-- `<library dir>` is **deleted and rebuilt** each run. Files are copies; sources are untouched.
+- `<library dir>` is **deleted and rebuilt** each run. Files are copies; sources are untouched. Game folders missing
+  from the extraction root are skipped, so the app keeps both `<game>_target` folders and rebuilds from both (an
+  update of one game keeps the other's pictures). Without `--bh3-names`, HI3 pictures go to `_unsorted`.
 - Layout: `bh3\battlesuits\<Character>\...`, `bh3\stigmata\<rank> <code> - <Set>\...`, `bh3\weapons\PRI|other`,
   `bh3\astra`, `bh3\quest_boss_icons`, `sr\characters\<Name>`, `sr\light_cones`, `sr\medals`, `sr\story_cgs`,
   `sr\relics\<set>`; plus `index.json` (library file -> source and metadata) and a `README.txt`.

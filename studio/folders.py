@@ -195,7 +195,8 @@ def _game_folder(game: str, kind: str) -> Folder:
             f"{title} {GAME_FOLDER_KINDS[kind]}: not found. Change… to pick it."
 
     if kind == "game":
-        what = (f"Where {title} is installed (found from the launcher). Its pictures are extracted from it; "
+        names = "" if "cache" in gamelib.folder_kinds(game) else " and named"
+        what = (f"Where {title} is installed (found from the launcher). Its pictures are extracted{names} from it; "
                 "nothing in it is changed.")
     else:
         what = f"{title}'s data cache, filled when the game starts. The picture names are read from it."
@@ -225,4 +226,5 @@ FOLDERS = [
            _get_cardmaker, _set_cardmaker, _cardmaker_default),
     _game_folder("HI3", "game"),
     _game_folder("HI3", "cache"),
+    _game_folder("HSR", "game"),             # no cache: Star Rail's names are read from its install folder
 ]

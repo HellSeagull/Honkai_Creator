@@ -1,7 +1,8 @@
 """python -m animestudio install | help | path | run -- ARGS | update GAME [--game-folder DIR] [--cache DIR]
 
-update HI3: extract the game's pictures, name them and rebuild the staging library (animestudio/work/library).
-The folders default to Settings › Folders (user_settings.json), else the detected ones."""
+update HI3 | HSR: extract the game's pictures, name them and rebuild the staging library (animestudio/work/library;
+the other game's pictures stay). The folders default to Settings › Folders (user_settings.json), else the detected
+ones. --cache is only for HI3 (Star Rail's names are read from its install folder)."""
 import json
 import sys
 
@@ -38,9 +39,9 @@ def update(argv: list[str]) -> int:
     import argparse
     from . import gamelib
     ap = argparse.ArgumentParser(prog="python -m animestudio update")
-    ap.add_argument("game", choices=sorted(gamelib.NAMES_SCRIPTS))
+    ap.add_argument("game", choices=gamelib.supported())
     ap.add_argument("--game-folder", help="game install folder (or its bundle folder)")
-    ap.add_argument("--cache", help="the game's data cache folder")
+    ap.add_argument("--cache", help="the game's data cache folder (HI3)")
     a = ap.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):    # game names may not fit the console's code page
         if hasattr(stream, "reconfigure"):

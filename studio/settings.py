@@ -386,15 +386,21 @@ class Settings(CanvasPage, tk.Frame):
         gap = 8
         bx = X1 - sum(BW) - gap * 2
         y = Y + 34
-        rh = max(58, min(84, (py1 - 16 - y) / len(FOLDERS)))
+        # rows share the panel's height: 2-line descriptions when there is room, 1 line, else none (a row is never
+        # lower than its 38-high folder box)
+        rh = max(40, min(84, (py1 - 16 - y) / len(FOLDERS)))
+        what_lines = 2 if rh >= 58 else 1 if rh >= 44 else 0
         for i, f in enumerate(FOLDERS):
             got = f.get(self.shell)
             folder = str(Path(got)) if got else ""
             default = bool(folder) and same(folder, f.default())
             if i:
                 p.rect((X, y - 8, X1, y - 7), (255, 255, 255, 22))
-            p.text(X, y + 4, f.title, 11, "semi")
-            p.text(X, y + 26, f.what, 8, fill=DIM, width=LW - 16, lines=2)
+            if what_lines:
+                p.text(X, y + 4, f.title, 11, "semi")
+                p.text(X, y + 26, f.what, 8, fill=DIM, width=LW - 16, lines=what_lines)
+            else:
+                p.text(X, y + 19, self.fit(f.title, 11, "semi", LW - 16), 11, "semi", anchor="w")
             box = (X + LW, y, bx - 14, y + 38)
             p.glass(box, 10, tint=(10, 8, 30, 110))
             tag_w = 56 if default else 0

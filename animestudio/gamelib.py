@@ -1,20 +1,28 @@
 """Game pictures → staging library: the AnimeStudio CLI export, the names script, then build_library.py.
 
     update_from_game("HI3", install="...", cache="...", status=print)
+    update_from_game("HSR", install="...", status=print)      # names from the install's DesignData: no cache
 
-Per-game data (CLI game name, bundle sub-folder, cache folder, launcher keys) is in games.json. Everything is
-written under WORK (animestudio/work, gitignored, app-owned):
-    work/extract/<bh3|sr>_target/   CLI output (the layout build_library.py reads)
-    work/names/bh3_names.json       bh3_names.py output (game data: never commit)
+Per-game data (CLI game name, bundle sub-folder, cache / DesignData folder, AssetMap, launcher keys) is in
+games.json. Everything is written under WORK (animestudio/work, gitignored, app-owned):
+    work/extract/<bh3|sr>_target/   CLI output (the layout build_library.py reads), one folder per game
+    work/pending/                   an update's export + names, moved into extract/ and names/ once both succeeded
+    work/maps/                      SR AssetMap (+ a stamp of the bundle folder: rebuilt only when it changed)
+    work/names/                     bh3_names.json, sr_textmap.json, sr_names.txt (game data: never commit)
     work/library/                   build_library.py output (deleted and rebuilt each run) + index.json
-    work/index.prev.json            the library's index.json before the last rebuild (to tell what is new)
+    work/index.prev.json            per game, its index.json entries before its last update (to tell what is new)
+    work/updated.json               {game: time of its last update}
+Both games share the staging library: an update replaces only its own game's extract and names, and the library
+is rebuilt from every game's extract that is there, so the other game's pictures stay.
 This staging library is not Template_Generator/library/: pictures are added from it to library entries later.
 Standard library only; the tools/ scripts run in their own `python -I` process.
 """
 from __future__ import annotations
 
 import json
+import mmap
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,11 +40,17 @@ TOOLS = PACKAGE / "tools"
 WORK = PACKAGE / "work"
 EXTRACT = WORK / "extract"
 NAMES = WORK / "names"
+PENDING = WORK / "pending"                       # an update's export + names until both succeeded
 LIBRARY = WORK / "library"
+MAPS = WORK / "maps"
 PREV_INDEX = WORK / "index.prev.json"
+UPDATED = WORK / "updated.json"
 USER_SETTINGS = ROOT / "user_settings.json"     # where Settings › Folders keeps the game folders
-NAMES_SCRIPTS = {"HI3": TOOLS / "bh3_names" / "bh3_names.py"}
 SPRITES = Path("assets/asbres/spriteoutput")     # inside a <game>_target folder
+# Names file of each CLI game in work/names (what build_library.py gets with --bh3-names / --sr-names)
+NAMES_FILES = {"BH3": "bh3_names.json", "SR": "sr_names.txt"}
+LIBRARY_PREFIX = {"BH3": "bh3/", "SR": "sr/"}    # each game's top folder in work/library
+SR_ROUND_ICON = b"SpriteOutput/AvatarRoundIcon/Avatar/"
 
 Status = Callable[[str], None]
 
@@ -54,6 +68,16 @@ def game_info(game: str) -> dict:
     if not g:
         raise GameLibError(f"Unknown game {game!r} (known: {', '.join(games())})")
     return g
+
+
+def supported() -> list[str]:
+    """Games update_from_game can read (a CLI game with a names step)."""
+    return [k for k, g in games().items() if g.get("cli_game") in NAMES_FILES]
+
+
+def folder_kinds(game: str) -> list[str]:
+    """The folders a game's update reads: "game" (install), plus "cache" when its names come from a data cache."""
+    return ["game"] + (["cache"] if game_info(game).get("cache") else [])
 
 
 # ------------------------------------------------------------------ folders: detection and settings
@@ -142,6 +166,14 @@ def bundle_dir(game: str, install: str) -> Path:
     return sub if (p / g["exe"]).is_file() or sub.is_dir() else p
 
 
+def game_root(game: str, install: str) -> Path:
+    """The folder holding the game's exe: install, or the first parent that has it (Settings may point at the
+    bundle folder); install itself if none has it."""
+    p = Path(install)
+    exe = game_info(game)["exe"]
+    return next((c for c in (p, *p.parents) if (c / exe).is_file()), p)
+
+
 # ------------------------------------------------------------------ staging folders (app-owned only)
 def _inside_work(path: Path) -> bool:
     w, p = WORK.resolve(), path.resolve()
@@ -189,31 +221,198 @@ def _count_png(folder: Path) -> int:
     return sum(1 for _ in folder.rglob("*.png")) if folder.is_dir() else 0
 
 
+def _check_stop(stop: Callable[[], bool] | None) -> None:
+    if stop is not None and stop():
+        raise cli.Cancelled("stopped")
+
+
+def _read_json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+# -- SR: the AssetMap (an SR export without one opens every bundle and may hang, see the fork's FORK.md)
+def _bundle_stamp(bundles: Path, filter_path: Path) -> dict:
+    """What the map depends on: the bundle folder (files, bytes, newest change) and the filter."""
+    files = size = newest = 0
+    for f in bundles.rglob("*"):
+        try:
+            s = f.stat()
+        except OSError:
+            continue
+        if f.is_file():
+            files, size, newest = files + 1, size + s.st_size, max(newest, int(s.st_mtime))
+    return {"bundles": str(bundles), "files": files, "bytes": size, "newest": newest,
+            "filter": filter_path.read_text(encoding="utf-8")}
+
+
+def _asset_map(g: dict, bundles: Path, status: Status, progress, stop) -> tuple[Path, bool]:
+    """work/maps/<game>_assets.xml for the game's picture filter: reused while the bundle folder is unchanged.
+    Returns (map, built now)."""
+    game = g["cli_game"]
+    name = f"{game.lower()}_assets"
+    path, stamp_file = MAPS / f"{name}.xml", MAPS / f"{name}.json"
+    status(f"Checking {g['title']}'s bundle folder…")
+    stamp = _bundle_stamp(bundles, cli.filter_file(game))
+    if path.is_file() and _read_json(stamp_file, None) == stamp:
+        status("Bundles unchanged since the last update: using the saved asset map.")
+        return path, False
+    MAPS.mkdir(parents=True, exist_ok=True)
+    for f in (path, stamp_file):
+        if f.exists() and _inside_work(f):
+            f.unlink()
+    done_re = re.compile(r"\[(\d+)/(\d+)\] Processed ")
+
+    def line(l: str):                          # "[Info] [5767/9901] Processed <bundle>": one per bundle read
+        m = done_re.search(l)
+        if m:
+            if progress:
+                progress(int(m.group(1)), int(m.group(2)))
+            status(f"Indexing the bundles: {m.group(1)} / {m.group(2)}")
+        else:
+            status(f"Asset map: {l}")
+    status(f"Indexing {g['title']}'s bundles (once per game version, several minutes)…")
+    built = cli.build_asset_map(bundles, MAPS, game, map_name=name, map_type="XML",
+                                containers=cli.filter_file(game), on_line=line, stop=stop)
+    if not built.is_file():
+        raise GameLibError(f"AnimeStudio wrote no asset map ({built.name}).")
+    stamp_file.write_text(json.dumps(stamp), encoding="utf-8")
+    return built, True
+
+
+def _map_bundles(map_path: Path) -> int:
+    """How many bundles an XML AssetMap lists (the export opens only those: its progress total)."""
+    seen = set()
+    with open(map_path, encoding="utf-8", errors="replace") as f:
+        for l in f:
+            m = re.search(r"<Source>(.*?)</Source>", l)
+            if m:
+                seen.add(m.group(1))
+    return len(seen)
+
+
+# -- names: one function per CLI game, each writes <out> / NAMES_FILES[game]
+def _names_bh3(game: str, g: dict, install: str, cache: str, target: Path, out: Path, status: Status, stop) -> Path:
+    status("Naming pictures from the game's data cache…")
+    _run_tool(TOOLS / "bh3_names" / "bh3_names.py", [cache, target / SPRITES, out], status, stop, "Names")
+    return out / NAMES_FILES["BH3"]
+
+
+def _design_files(design: Path) -> tuple[Path, list[Path]]:
+    """In SR's DesignData: the English text map (the largest file of its en sub-folder) and the tables holding
+    avatar round icon paths, most paths first. Found by content: the file names are hashes that change."""
+    en = design / "en"
+    texts = [f for f in en.iterdir() if f.is_file()] if en.is_dir() else []
+    if not texts:
+        raise GameLibError(f"Star Rail's English text map not found (no files in {en}). Start the game once so it "
+                           "downloads its data, or check the Star Rail folder in Settings › Folders.")
+    textmap = max(texts, key=lambda f: f.stat().st_size)
+    tables = []
+    for f in design.iterdir():
+        if not f.is_file() or f.stat().st_size == 0:
+            continue
+        with open(f, "rb") as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as m:
+            n, i = 0, m.find(SR_ROUND_ICON)
+            while i >= 0 and n < 10000:
+                n, i = n + 1, m.find(SR_ROUND_ICON, i + 1)
+        if n:
+            tables.append((n, f))
+    if not tables:
+        raise GameLibError(f"Star Rail's avatar table not found: no file in {design} lists avatar icons.")
+    return textmap, [f for _, f in sorted(tables, key=lambda t: -t[0])]
+
+
+def _sr_named_rows(names_txt: Path) -> int:
+    """Rows build_library.py names characters from (main table masks, with a name)."""
+    n = 0
+    for l in names_txt.read_text(encoding="utf-8").splitlines():
+        r = l.split("\t")
+        if len(r) >= 3 and r[2] in ("mask=0x3f", "mask=0x37") and r[1] not in ("?", ""):
+            n += 1
+    return n
+
+
+def _names_sr(game: str, g: dict, install: str, cache: str, target: Path, out: Path, status: Status, stop) -> Path:
+    design = game_root(game, install) / g.get("design_data", "")
+    if not g.get("design_data") or not design.is_dir():
+        raise GameLibError(f"Star Rail's DesignData folder not found: {design}. Check the Star Rail folder in "
+                           "Settings › Folders.")
+    textmap, tables = _design_files(design)
+    status(f"Reading the text map ({textmap.stat().st_size >> 20} MB)…")
+    tm = out / "sr_textmap.json"
+    _run_tool(TOOLS / "sr_names" / "sr_textmap.py", [textmap, tm], status, stop, "Text map")
+    # several tables list round icons: the avatar table is the one that names the most characters
+    names = out / NAMES_FILES["SR"]
+    best = (0, None)
+    for i, table in enumerate(tables):
+        _check_stop(stop)
+        tmp = out / f"sr_names.try{i}.txt"
+        _run_tool(TOOLS / "sr_names" / "sr_roundicon_names.py", [tm, table, tmp], status, stop, "Names")
+        n = _sr_named_rows(tmp) if tmp.is_file() else 0
+        if n > best[0]:
+            if best[1] is not None:
+                best[1].unlink()
+            best = (n, tmp)
+        elif tmp.is_file():
+            tmp.unlink()
+    if best[1] is None:
+        raise GameLibError(f"No Star Rail character names found in {design} (the game's data layout may have "
+                           "changed).")
+    os.replace(best[1], names)
+    status(f"Names: avatar table found ({best[0]} names).")
+    return names
+
+
+NAMERS = {"BH3": _names_bh3, "SR": _names_sr}
+
+
+# -- the staging library: what is new, per game
+def _keep_prev(prefix: str) -> None:
+    """index.prev.json = for the game being updated, its entries of the current index; for the other games,
+    what the file already kept for them (their own update before), so their "new" pictures stay new."""
+    current = _read_json(LIBRARY / "index.json", None)
+    if current is None:
+        return
+    old = _read_json(PREV_INDEX, [])
+    keep = [e for e in old if not (e.get("library") or "").startswith(prefix)]
+    keep += [e for e in current if (e.get("library") or "").startswith(prefix)]
+    PREV_INDEX.write_text(json.dumps(keep, ensure_ascii=False), encoding="utf-8")
+
+
+def last_update(game: str) -> float:
+    """When the game's pictures were last updated (0: never)."""
+    return float(_read_json(UPDATED, {}).get(game, 0) or 0)
+
+
 def update_from_game(game: str, install: str | None = None, cache: str | None = None, *,
                      status: Status | None = None, progress: Callable[[int, int], None] | None = None,
                      stop: Callable[[], bool] | None = None) -> dict:
     """Extract the game's pictures, name them and rebuild the staging library. Returns a summary dict.
 
-    install / cache default to the Settings › Folders values (or the detected ones). status(text) gets each
-    step and the tools' output lines; progress(done, total) the CLI download, then the bundles opened by the export;
-    stop() cancels (cli.Cancelled).
+    install / cache default to the Settings › Folders values (or the detected ones); cache only for games whose
+    names come from a data cache (games.json "cache"). status(text) gets each step and the tools' output lines;
+    progress(done, total) the CLI download, the asset map build, then the bundles opened by the export;
+    stop() cancels (cli.Cancelled). The other game's pictures in the staging library are kept.
     """
     status = status or (lambda s: None)
     g = game_info(game)
-    script = NAMES_SCRIPTS.get(game)
-    if script is None:
-        raise GameLibError(f"No names script for {game} yet (only {', '.join(NAMES_SCRIPTS)}).")
+    namer = NAMERS.get(g.get("cli_game"))
+    if namer is None:
+        raise GameLibError(f"No names step for {game} yet (only {', '.join(supported())}).")
     install = install or folder(game, "game")
-    cache = cache or folder(game, "cache")
+    needs_cache = "cache" in folder_kinds(game)
+    cache = (cache or folder(game, "cache")) if needs_cache else ""
     if not install:
         raise GameLibError(f"{g['title']} folder not found: set it in Settings › Folders.")
-    if not cache:
+    if needs_cache and not cache:
         raise GameLibError(f"{g['title']} data cache not found: set it in Settings › Folders "
                            "(start the game once so it fills it).")
     bundles = bundle_dir(game, install)
     if not bundles.is_dir():
         raise GameLibError(f"{g['title']} bundle folder not found: {bundles}")
-    if not Path(cache).is_dir():
+    if needs_cache and not Path(cache).is_dir():
         raise GameLibError(f"{g['title']} data cache not found: {cache}")
     t0 = time.time()
     WORK.mkdir(parents=True, exist_ok=True)
@@ -229,11 +428,20 @@ def update_from_game(game: str, install: str | None = None, cache: str | None = 
                 status(f"Downloading AnimeStudio… {done * 100 // total} %  ({done >> 20} / {total >> 20} MB)")
         ensure_installed(dl)
 
-    # 2. export the pictures (only this game's target is replaced)
-    target = EXTRACT / cli.LIBRARY_TARGETS[g["cli_game"]]
-    _clear(target)
+    # 2. the asset map (SR), then the export (only this game's target is replaced)
+    map_path, map_built, t_map = None, False, 0.0
+    if g.get("asset_map"):
+        map_path, map_built = _asset_map(g, bundles, status, progress, stop)
+        t_map = time.time() - t0
+    _check_stop(stop)
+    # export + names go to work/pending first: the game's extract and names are replaced only once both
+    # succeeded, so a stopped or failed update leaves the pictures from before (and the next rebuild uses them)
+    _clear(PENDING)
+    target_name = cli.LIBRARY_TARGETS[g["cli_game"]]
+    target = PENDING / "extract" / target_name
     status(f"Extracting {g['title']} pictures from {bundles}…")
-    total = sum(1 for f in bundles.rglob("*") if f.is_file() and f.suffix.lower() != ".meta")
+    total = _map_bundles(map_path) if map_path else \
+        sum(1 for f in bundles.rglob("*") if f.is_file() and f.suffix.lower() != ".meta")
     loaded = 0
 
     def line(l: str):
@@ -243,45 +451,61 @@ def update_from_game(game: str, install: str | None = None, cache: str | None = 
             if progress:
                 progress(min(loaded, total), total)
         status(f"AnimeStudio ({loaded}/{total}): {l}")
-    cli.export_for_library(g["cli_game"], bundles, EXTRACT, None, on_line=line, stop=stop)
+    cli.export_for_library(g["cli_game"], bundles, PENDING / "extract", map_path, on_line=line, stop=stop)
     pictures = _count_png(target)
     if not pictures:
         raise GameLibError(f"AnimeStudio exported no pictures from {bundles}: is it the right folder?")
-    t_export = time.time() - t0
+    t_export = time.time() - t0 - t_map
 
-    # 3. names (from the data cache)
-    if stop is not None and stop():
-        raise cli.Cancelled("stopped")
-    NAMES.mkdir(parents=True, exist_ok=True)
-    status("Naming pictures from the game's data cache…")
-    _run_tool(script, [cache, target / SPRITES, NAMES], status, stop, "Names")
-    names = NAMES / "bh3_names.json"
+    # 3. names
+    _check_stop(stop)
+    pnames = PENDING / "names"
+    pnames.mkdir(parents=True, exist_ok=True)
+    names = namer(game, g, install, cache, target, pnames, status, stop)
     if not names.is_file():
-        raise GameLibError(f"The names script wrote no {names.name}.")
+        raise GameLibError(f"The names step wrote no {names.name}.")
+    _check_stop(stop)
+    # both succeeded: they replace this game's extract and names (the other game's stay)
+    final = EXTRACT / target_name
+    _clear(final)
+    EXTRACT.mkdir(parents=True, exist_ok=True)
+    os.replace(target, final)
+    NAMES.mkdir(parents=True, exist_ok=True)
+    for f in pnames.iterdir():
+        os.replace(f, NAMES / f.name)
+    _clear(PENDING)
 
-    # 4. the staging library (deleted and rebuilt by build_library.py: only ever our own folder)
-    if stop is not None and stop():
-        raise cli.Cancelled("stopped")
+    # 4. the staging library (deleted and rebuilt by build_library.py: only ever our own folder), from every
+    #    game's extract that is there, so the other game's pictures stay. A few seconds, not stoppable: stopped
+    #    half-way it would leave the library empty.
     if LIBRARY.resolve() != (WORK / "library").resolve() or not _inside_work(LIBRARY):
         raise GameLibError(f"Refusing to rebuild {LIBRARY}: not the app's staging library.")
-    index = LIBRARY / "index.json"
-    if index.is_file():
-        shutil.copy2(index, PREV_INDEX)
-    args = ["--bh3-names", names]
-    sr_names = NAMES / "sr_names.txt"
-    if sr_names.is_file():
-        args += ["--sr-names", sr_names]
+    prefix = LIBRARY_PREFIX[g["cli_game"]]
+    _keep_prev(prefix)
+    args = []
+    for cg, flag in (("BH3", "--bh3-names"), ("SR", "--sr-names")):
+        f = NAMES / NAMES_FILES[cg]
+        if f.is_file():
+            args += [flag, f]
     status("Sorting the library…")
-    _run_tool(TOOLS / "library" / "build_library.py", [*args, EXTRACT, LIBRARY], status, stop, "Library")
+    _run_tool(TOOLS / "library" / "build_library.py", [*args, EXTRACT, LIBRARY], status, None, "Library")
+    index = LIBRARY / "index.json"
     try:
         entries = json.loads(index.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         raise GameLibError(f"The library has no readable index.json: {e}") from e
-    prefix = {"BH3": "bh3/", "SR": "sr/"}[g["cli_game"]]
-    in_game = sum(1 for e in entries if e.get("library", "").startswith(prefix))
+    mine = [e for e in entries if e.get("library", "").startswith(prefix)]
+    named = {(e.get("meta") or {}).get("character") or (e.get("meta") or {}).get("name") for e in mine
+             if "/characters/" in e.get("library", "") or "/battlesuits/" in e.get("library", "")}
+    named.discard(None)
+    done = _read_json(UPDATED, {})
+    done[game] = time.time()
+    UPDATED.write_text(json.dumps(done), encoding="utf-8")
     summary = {"game": game, "bundles": str(bundles), "cache": str(cache), "pictures": pictures,
-               "library": str(LIBRARY), "library_files": len(entries), "game_files": in_game,
+               "library": str(LIBRARY), "library_files": len(entries), "game_files": len(mine),
+               "named_characters": len(named), "asset_map": str(map_path) if map_path else "",
+               "asset_map_built": map_built, "map_seconds": round(t_map, 1),
                "seconds": round(time.time() - t0, 1), "export_seconds": round(t_export, 1)}
-    status(f"{g['title']}: {pictures} pictures extracted, {in_game} in the library "
-           f"({summary['seconds']:.0f} s).")
+    status(f"{g['title']}: {pictures} pictures extracted, {len(mine)} in the library, {len(named)} characters "
+           f"named ({summary['seconds']:.0f} s).")
     return summary

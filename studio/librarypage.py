@@ -276,8 +276,11 @@ class LibraryPage(CanvasPage, tk.Frame):
         if self.upd or not self.stg:
             return
         game, title = self.game, self.stg.info.get("title", self.game)
-        install, cache = gamelib.folder(game, "game"), gamelib.folder(game, "cache")
-        missing = [w for w, f in ((f"{title} folder", install), ("its data cache", cache)) if not f]
+        kinds = gamelib.folder_kinds(game)           # Star Rail: no data cache (names come from its install)
+        install = gamelib.folder(game, "game")
+        cache = gamelib.folder(game, "cache") if "cache" in kinds else ""
+        missing = [w for w, f in ((f"{title} folder", install), ("its data cache", cache))
+                   if not f and (w != "its data cache" or "cache" in kinds)]
         if missing:
             self.need_settings = True
             self.message = f"⚠ {' and '.join(missing).capitalize()} not found: set {'them' if len(missing) > 1 else 'it'}" \
@@ -1067,13 +1070,20 @@ class LibraryPage(CanvasPage, tk.Frame):
         title = st.info.get("title", self.game)
         p.text(X, y, "Pictures from the game", 14, "semi")
         y += 34
-        p.text(X, y, f"Update from game reads {title}'s own files (with AnimeStudio, downloaded once), names each "
-                     "picture from the game's data and sorts them: battlesuits, stigmata, weapons, boss icons… It "
-                     "takes a few minutes. Nothing goes into your library until you add a picture to an entry.",
+        sorts = ", ".join(st.label(c).lower() for c in st.cats if c != "_unsorted")
+        p.text(X, y, f"Update from game reads {title}'s own files (with AnimeStudio, downloaded once), names "
+                     f"pictures from the game's data and sorts them: {sorts}. It takes a few minutes (longer the "
+                     "first time). Nothing goes into your library until you add a picture to an entry.",
                10, fill=DIM, width=X1 - X, lines=5)
         y += 5 * 20 + 6
         missing = False
+        try:
+            kinds = gamelib.folder_kinds(self.game)
+        except Exception:
+            kinds = ["game"]
         for kind, label in (("game", f"{title} folder"), ("cache", "Data cache")):
+            if kind not in kinds:
+                continue
             try:
                 path = gamelib.folder(self.game, kind)
             except Exception:

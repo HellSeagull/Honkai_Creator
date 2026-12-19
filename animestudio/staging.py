@@ -1,7 +1,7 @@
 """The staging library (work/library, built by update_from_game), read for browsing: Library mode › From game.
 
     st = Staging.load("HI3")         # None if the game has no "staging" in games.json
-    st.ready                         # False until a first Update from game
+    st.ready                         # False until a first Update from game (of this game: both share work/library)
     st.categories                    # [(key, label, count)] in folder order (games.json can rename / map them)
     st.pictures(category, search)    # [Pic]; category "new" = not in the previous update
     st.matches(name, short)          # pictures whose character / name / set fits a library entry
@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from .gamelib import LIBRARY, PREV_INDEX, games
+from .gamelib import LIBRARY, PREV_INDEX, games, last_update
 
 UNSORTED = "_unsorted"
 
@@ -60,7 +60,7 @@ class Staging:
         self.cats: dict = self.conf.get("categories") or {}
         self.pics: list[Pic] = []
         self.has_prev = False
-        self.updated = 0.0                     # index.json time (0: never)
+        self.updated = 0.0                     # this game's last update (0: never)
         self.categories: list[tuple] = []
 
     # ------------------------------------------------------------ loading
@@ -88,17 +88,18 @@ class Staging:
         self.pics, self.categories = [], []
         try:
             entries = json.loads(self.index.read_text(encoding="utf-8"))
-            self.updated = self.index.stat().st_mtime
         except (OSError, ValueError):
             self.updated = 0.0
             return
+        prefix = self.folder + "/"
+        # this game's pictures before its last update (index.prev.json keeps them per game): none = first update
         prev = None
         try:
-            prev = {e.get("library") for e in json.loads(PREV_INDEX.read_text(encoding="utf-8"))}
-        except (OSError, ValueError):
+            prev = {e.get("library") for e in json.loads(PREV_INDEX.read_text(encoding="utf-8"))
+                    if (e.get("library") or "").startswith(prefix)} or None
+        except (OSError, ValueError, AttributeError):
             pass
         self.has_prev = prev is not None
-        prefix = self.folder + "/"
         counts: dict[str, int] = {}
         for e in entries:
             rel = e.get("library") or ""
@@ -117,6 +118,7 @@ class Staging:
             self.pics.append(Pic(rel, cat, name, sub if norm(sub) != norm(name) else "", meta,
                                  prev is not None and rel not in prev, words.casefold()))
             counts[cat] = counts.get(cat, 0) + 1
+        self.updated = (last_update(self.game) or self.index.stat().st_mtime) if self.pics else 0.0
         order = list(self.cats) + sorted(c for c in counts if c not in self.cats and c != UNSORTED) + [UNSORTED]
         self.categories = [(c, self.label(c), counts[c]) for c in dict.fromkeys(order) if counts.get(c)]
 
