@@ -28,7 +28,8 @@ Placeholders in a layout:
   {date}        today, as 2026-12-08
   {week}        week of the year (ISO, Monday to Sunday), or the game's own "week" in
                 "Values" when it has one (HI3)
-  {version} {round} {king} {cycle}  from "Values" (edited at the top of the YouTube page)
+  {version} {round} {king} {cycle}  from "Values" (edited at the top of the YouTube page; one never set:
+                                     the game's suggestion, from games/<GAME>/gamedata.json patch dates)
   {channel}     your channel's link: "channel_url" in Honkai Studio's user_settings.json
                 (kept out of this file so it can be shared); a line holding it is left out
                 when it is not set
@@ -269,10 +270,25 @@ def _vars(data, spec, cfg):
     if found:
         kept.update(found)
         save(data)
+    sug = suggested(spec["game"]) if any(not kept.get(k) for k in VALUE_KEYS) else {}
     for k in VALUE_KEYS:
-        if kept.get(k) or k not in OWN_DEFAULT:
-            v.setdefault(k, kept.get(k, ""))
+        if kept.get(k) or sug.get(k) or k not in OWN_DEFAULT:
+            v.setdefault(k, kept.get(k) or sug.get(k, ""))
     return v
+
+
+def suggested(game):
+    """The game's suggested values (Honkai Studio's videomaker/gamedata.py: patch dates in games/<GAME>/gamedata.json)
+    for the ones never typed; {} when it can't be read (this program alone)."""
+    try:
+        import sys
+        root = os.path.dirname(HERE)
+        if root not in sys.path:
+            sys.path.append(root)
+        from videomaker import gamedata
+        return gamedata.suggest(game)
+    except Exception:
+        return {}
 
 
 def char_name(data, game, key):

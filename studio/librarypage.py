@@ -8,6 +8,12 @@ it has, per style (how it looks in each template). What it can do:
 Every change is saved to Template_Generator/games/<GAME>/library.json at once; edits made to that file outside
 the app are read again by themselves. Nothing is deleted for good: pictures go to the Recycle Bin.
 
+A character / boss / King has everything the other pages need in one place (New, or New entry from a game picture,
+pre-filled from the game's names): name and short name, other names ("aliases": OCR boss titles, card texts), hashtags
+(also its descriptions.json line, made when it is named, so descriptions and character cards know it) and YouTube
+tags (videomaker/gamedata.py: shared games/<GAME>/gamedata.json "tag_names", yours saved in user_settings.json
+"game_data").
+
 Entries | From game (toggle next to the title): From game browses the pictures taken from the game's own files
 (animestudio/work/library, see animestudio/staging.py): Update from game (runs animestudio.gamelib in a Job, with
 Cancel), one tab per category (games.json "staging"), a ★ tab with the pictures that fit the chosen entry, a New
@@ -38,6 +44,9 @@ from animestudio.staging import Staging, norm
 from Template_Generator.library.lib import Library, games
 from studio.look import SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band
 from videomaker.launcher import Recordings
+from videomaker.cardstep import generator
+from videomaker import gamedata
+from videomaker.description import fold
 from videomaker.tgpage import PANEL_TINT
 
 PICS = [("Pictures", "*.png *.jpg *.jpeg *.webp *.bmp"), ("All files", "*.*")]
@@ -45,6 +54,9 @@ GAME_NAMES = {"HI3": "Honkai Impact 3rd", "HSR": "Star Rail"}
 DETAIL_W = 430
 TILE_W, TILE_H, TILE_PIC, GAP = 124, 156, 116, 12
 FIELD_BG, FIELD_EDGE, FIELD_FOCUS = "#231d4e", "#4b4385", "#f6d77a"
+LABELS = {"name": "Name", "short": "Short name", "aliases": "Other names", "tags": "Hashtags",
+          "youtube": "YouTube tags"}
+DESC_GROUPS = {"character": "Characters", "boss": "Bosses", "king": "Bosses"}   # kinds known to descriptions.json
 SS = 3
 
 
@@ -78,6 +90,8 @@ class LibraryPage(CanvasPage, tk.Frame):
         self.scroll = 0
         self.max_scroll = 0
         self.sel: dict | None = None
+        self.dirty: set = set()                # (entry, field) typed in but not saved yet (saved on leaving it)
+        self.fresh: dict | None = None         # the entry just made with New (its short name follows its name)
         self.pic: tuple | None = None          # (style, rel) shown big
         self.add_style = ""
         self.picker: dict | None = None        # Merge into… / default weapon…: the grid picks instead
@@ -267,9 +281,14 @@ class LibraryPage(CanvasPage, tk.Frame):
         if same:
             return self.add_staging(same, pic, msg=f"{same['name']} was already there: {pic.name} added to it.")
         it = self.lib.new_item(kind, name)
+        other = [str(pic.meta.get(f) or "").strip() for f in self.stg.alias_fields(pic)]
+        other = [o for o in dict.fromkeys(other) if o and norm(o) != norm(name)]
+        if other:                                   # its other names, from the game's own data (a battlesuit's)
+            it["aliases"] = other
         self.kind = kind
         self.add_staging(it, pic, (self.lib.styles(kind) or ["default"])[0],
-                         msg=f"New {self.lib.one(kind).lower()} {name}: check its short name and type.")
+                         msg=f"New {self.lib.one(kind).lower()} {name}: check its short name, other names, "
+                             "tags and type.")
 
     # -- Update from game (a Job: the extraction runs in a thread, its news comes back here)
     def start_update(self):
@@ -459,13 +478,111 @@ class LibraryPage(CanvasPage, tk.Frame):
         def apply(text, done):
             text = text.strip()
             if (it.get(field) or "") == text:
+                if done and (id(it), field) in self.dirty:     # typed live, saved when the field is left
+                    self.dirty.discard((id(it), field))
+                    self.describe(it, it.get("tags", "") if field == "tags" else None)
+                    self.changed(f"{it.get('name')}: {LABELS.get(field, field).lower()} saved.")
                 return
+            if not done:
+                self.dirty.add((id(it), field))
+            if field == "name" and it is self.fresh and it.get("short") == it.get("name") and text:
+                it["short"] = text                  # a new entry's short name follows its name until set
+                self.redraw_later()
             if text:
                 it[field] = text
             else:
                 it.pop(field, None)
             if done:
-                self.changed(f"{it.get('name')}: {field} saved.")
+                self.dirty.discard((id(it), field))
+                self.describe(it, it.get("tags", "") if field == "tags" else None)
+                self.changed(f"{it.get('name')}: {LABELS.get(field, field).lower()} saved.")
+        return apply
+
+    # -- a character / boss in one place: the Library entry, its descriptions.json entry (description names and
+    #    hashtags), its YouTube tags (games/<GAME>/gamedata.json + yours in user_settings.json "game_data")
+    def group(self, it) -> str:
+        """The descriptions.json group of an entry's kind ("Characters" / "Bosses"), "" for weapons, logos…"""
+        return DESC_GROUPS.get(it.get("kind", ""), "")
+
+    def desc_key(self, it, data=None) -> str:
+        """The entry's key in descriptions.json (spelled as that file has it), "" if it has none yet."""
+        grp = self.group(it)
+        if not grp:
+            return ""
+        yd = generator().yd
+        data = yd.load() if data is None else data
+        for n in (it.get("short"), it.get("name"), it.get("id")):
+            for k in (yd.key_for(n, grp), n) if n else ():
+                got = yd.find(data, self.game, grp, k)
+                if got:
+                    return got
+        return ""
+
+    def describe(self, it, tags: str | None = None):
+        """A named character / boss gets its line in descriptions.json (so descriptions, tags and character cards
+        know it); tags = its hashtags typed here. Never renames or removes a line."""
+        grp = self.group(it)
+        name = (it.get("name") or "").strip()
+        if not grp or not name or name == "New":
+            return
+        try:
+            yd = generator().yd
+            data = yd.load()
+            short = (it.get("short") or "").strip()
+            key = self.desc_key(it, data) or (short if short and short != "New" else name)
+            e = data.setdefault(self.game, {}).setdefault(grp, {}).get(key)
+            changed = e is None
+            e = data[self.game][grp].setdefault(key, {"label": "", "tags": ""})
+            if grp == "Characters" and not e.get("name") and name != key:
+                e["name"], changed = name, True
+            if tags is not None and " ".join(tags.split()) != e.get("tags", ""):
+                e["tags"], changed = " ".join(tags.split()), True
+            if changed:
+                yd.save(data)
+        except Exception as err:
+            self.message = f"⚠ descriptions.json could not be saved: {err}"
+
+    def yt_tags(self, it) -> str:
+        """Its YouTube tags as the descriptions will use them (shared + yours), "" if none are set."""
+        names = gamedata.tag_names(self.game)
+        f = {fold(k): v for k, v in names.items()}
+        for n in (self.desc_key(it), it.get("short"), it.get("name")):
+            if n and fold(n) in f:
+                return f[fold(n)]
+        return ""
+
+    def set_yt(self, it):
+        def apply(text, done):
+            if not done or " ".join(text.split()) == " ".join(self.yt_tags(it).split()):
+                return
+            self.describe(it)
+            key = self.desc_key(it) or (it.get("short") or it.get("name") or "").strip()
+            if not key or key == "New":
+                return
+            try:
+                gamedata.set_youtube_tags(self.game, key, text)
+                self.message = f"{it.get('name')}: YouTube tags saved (yours, in user_settings.json)."
+            except Exception as err:
+                self.message = f"⚠ YouTube tags could not be saved: {err}"
+            self.redraw_later()
+        return apply
+
+    def set_aliases(self, it):
+        def apply(text, done):
+            names = [n.strip() for n in text.split(",") if n.strip()]
+            if names == list(it.get("aliases") or []):
+                if done and (id(it), "aliases") in self.dirty:
+                    self.dirty.discard((id(it), "aliases"))
+                    self.changed(f"{it.get('name')}: other names saved.")
+                return
+            if not done:
+                self.dirty.add((id(it), "aliases"))
+            if names:
+                it["aliases"] = names
+            else:
+                it.pop("aliases", None)
+            if done:
+                self.changed(f"{it.get('name')}: other names saved.")
         return apply
 
     def set_search(self, text, final):
@@ -481,10 +598,14 @@ class LibraryPage(CanvasPage, tk.Frame):
         self.changed(f"{it['name']}: type {it.get('type') or 'cleared'}.")
 
     def new_entry(self):
-        it = self.lib.new_item(self.kind, "New")
+        it = self.fresh = self.lib.new_item(self.kind, "New")
         self.select(it)
         self.search = ""
-        self.changed("New entry: name it, then Add picture… or paste one (Ctrl+V).")
+        if self.group(it):
+            self.changed(f"New {self.lib.one(self.kind).lower()}: its name, short name, other names, hashtags and "
+                         "YouTube tags on the right, then Add picture… or Ctrl+V (or From game › Add to).")
+        else:
+            self.changed("New entry: name it, then Add picture… or paste one (Ctrl+V).")
 
     def pick_for(self, title, kind, on_pick, allow_none=False, exclude=None):
         self.picker = {"title": title, "kind": kind, "on_pick": on_pick, "none": allow_none, "exclude": exclude,
@@ -889,7 +1010,16 @@ class LibraryPage(CanvasPage, tk.Frame):
         pic_h = len(rows) * (TH + 8) + (40 if self.pic else 0) + 22
         y_pics = y - 10 - pic_h
         # fields
-        fields_h = 3 * 36 + (34 if kinfo.get("typed") and self.lib.types else 0) + 46 * bool(kinfo.get("defaults"))
+        if self.group(it):            # a character / boss: everything the other pages need, in one place
+            fields = [("name", it.get("name", ""), self.set_field(it, "name", False)),
+                      ("short", it.get("short", ""), self.set_field(it, "short", False)),
+                      ("aliases", ", ".join(it.get("aliases") or []), self.set_aliases(it)),
+                      ("tags", it.get("tags", ""), self.set_field(it, "tags", False)),
+                      ("youtube", self.yt_tags(it), self.set_yt(it))]
+        else:
+            fields = [(f, it.get(f, ""), self.set_field(it, f, False)) for f in ("name", "short", "tags")]
+        fields_h = len(fields) * 36 + (34 if kinfo.get("typed") and self.lib.types else 0) \
+            + 46 * bool(kinfo.get("defaults"))
         y_fields = y_pics - 6 - fields_h
         prev_h = max(0, y_fields - 10 - (py0 + 20))
         yy = py0 + 20
@@ -903,10 +1033,10 @@ class LibraryPage(CanvasPage, tk.Frame):
             p.text((X + X1) / 2, yy + prev_h / 2, "No picture yet: Add picture… or Ctrl+V", 9, fill=FAINT,
                    anchor="center")
         y = y_fields
-        for field, label in (("name", "Name"), ("short", "Short name"), ("tags", "YouTube tags")):
-            p.text(X, y + 15, label, 9, fill=DIM, anchor="w")
-            self.entry(f"f:{field}", (X + 100, y + 1, X1, y + 29), it.get(field, ""),
-                       self.set_field(it, field, False), ident)
+        for field, value, apply in fields:
+            label = LABELS[field] if self.group(it) or field != "tags" else "Tags"
+            p.text(X, y + 15, self.fit(label, 9, "", 96), 9, fill=DIM, anchor="w")
+            self.entry(f"f:{field}", (X + 100, y + 1, X1, y + 29), value, apply, ident)
             y += 36
         if kinfo.get("typed") and self.lib.types:
             p.text(X, y + 13, "Type", 9, fill=DIM, anchor="w")

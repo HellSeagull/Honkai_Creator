@@ -384,7 +384,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         return runs
 
     def fight_order(self, boss: str) -> tuple:
-        """Anomaly: the rotation's Knights in the order of the preset's "knights" (rules.json), then the King
+        """Anomaly: the rotation's Knights in the order of games/HSR/gamedata.json "knights", then the King
         (the Template Generator's HSR "king"). Others keep their recording order."""
         first = min((r.mtime for r in self.recs.values() if r.ident and boss_name(r.ident) == boss),
                     default=0)
@@ -394,9 +394,21 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
             king = json.loads(Path(self.dj).read_text(encoding="utf-8"))["Values"]["HSR"]["king"]
         except Exception:
             king = ""
+        if not king:                         # never typed: this rotation's King (gamedata.json)
+            try:
+                from . import gamedata
+                king = gamedata.suggest("HSR").get("king", "")
+            except Exception:
+                pass
         if king and idf.similar(boss, king) >= 0.9:
             return (2, first)
-        knights = self.book.description("ANOMALY")[0].get("knights", [])
+        knights = self.book.description("ANOMALY")[0].get("knights") or []
+        if not knights:                      # this rotation's Knights: games/HSR/gamedata.json "values" (+ yours)
+            try:
+                from . import gamedata
+                knights = [k.strip() for k in gamedata.suggest("HSR").get("knights", "").split(",") if k.strip()]
+            except Exception:
+                knights = []
         knight = next((i for i, k in enumerate(knights) if idf.similar(boss, k) >= 0.9), None)
         return (0, knight, first) if knight is not None else (1, first)
 

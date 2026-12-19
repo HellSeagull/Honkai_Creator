@@ -338,7 +338,7 @@ _titles: dict[str, dict[str, dict]] = {}
 def boss_titles(game: str) -> dict[str, dict]:
     """The bosses' on-screen titles of a game -> their Library entry: games/<GAME>/library.json, each boss's
     "titles" (as the game writes them above the life bar, e.g. "The Giver, Master of Legions, Lance of Fury"
-    for Nikador) and its own name. Read once per run."""
+    for Nikador), its other names ("aliases", Library > the entry > Other names) and its own name. Read once per run."""
     if game not in _titles:
         out: dict[str, dict] = {}
         try:
@@ -347,7 +347,7 @@ def boss_titles(game: str) -> dict[str, dict]:
             lib = {}
         for it in lib.get("items", []):
             if it.get("kind") == "boss":
-                for t in [*it.get("titles", []), it.get("name", "")]:
+                for t in [*it.get("titles", []), *it.get("aliases", []), it.get("name", "")]:
                     if t:
                         out.setdefault(t, it)
         _titles[game] = out

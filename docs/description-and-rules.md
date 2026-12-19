@@ -34,9 +34,9 @@ How a video is cut and described: card and character-card sections, codec and fi
   6. The card's hashtags.
   7. After a `===== TAGS … =====` line: the video's **YouTube tags** for the Tags box (don't paste this part into the description). **🏷 Copy tags** puts them on the clipboard without writing anything.
 - **YouTube tags** (max 500 characters, counted like YouTube does; over that, the other names go first, then the characters/bosses):
-  1. The preset's fixed `"tags"` (placeholders work: SUPERSTRING's `{2}` = the boss of the card name, ANOMALY's `{king}` `{cycle}` `HSR {version}`), plus STARWARD's `"mode_tags"` for the mode in the card name (`Pure Fiction, PF`…). ANOMALY's Knights aren't in the card's `.txt`: when the rotation changes, update its `"knights"` (`["Yabuli", "Graphia", "Banacademic"]`, in fight order; the Recordings window orders the fights by it, the King last) and its `"tags"` (which also hold `Voracity`, an enemy state).
+  1. The preset's fixed `"tags"` (placeholders work: SUPERSTRING's `{2}` = the boss of the card name, ANOMALY's `{king}` `{cycle}` `HSR {version}`), plus STARWARD's `"mode_tags"` for the mode in the card name (`Pure Fiction, PF`…). ANOMALY's Knights aren't in the card's `.txt`: its tags hold `{knights}`, this rotation's Knights from `Template_Generator\games\HSR\gamedata.json` `"values"` (in fight order; the Recordings window orders the fights by it, the King last). A list placeholder gives one tag per name.
   2. Every character and boss of the video, from the card's team and `►` fight lines and the character cards, matched with the Template Generator's entries (`"tags_game"`: HI3 for SUPERSTRING/MEMORIAL).
-  3. Their other names, from `"tag_names"` at the top of rules.json (`"Acheron": "Acheron, Raiden Mei"`, `"FoV": "Fu Hua, Garuda, Fenghuang of Vicissitude, FoV"`). A character without one gets its name, label and key; a name shared by several battlesuits (`Mei`, `Kiana`) is tagged as written. Add a line there for each new character you want tagged with its other names.
+  3. Their other names, from `"tag_names"` in each game's `Template_Generator\games\<GAME>\gamedata.json` (`"Acheron": "Acheron, Raiden Mei"`, `"FoV": "Fu Hua, Garuda, Fenghuang of Vicissitude, FoV"`), with yours over them (Library › a character › **YouTube tags**, saved in `user_settings.json` `"game_data"`). A character without one gets its name, label and key; a name shared by several battlesuits (`Mei`, `Kiana`) is tagged as written. A name in the Library's **Other names** (or gamedata `"aliases"`) finds its character too. An old `"tag_names"` block in rules.json is still read (under yours).
 - **STARWARD / ANOMALY teams** (`"team_size": 4`): the character cards make the teams, 4 cards each in list order. Each chapter line with `►` gets the next full team (`Knight 1 ► Acheron, Cipher, Robin, Gallagher - 0 Cycle`); in ANOMALY, with fewer than 16 cards the King keeps `...`. The cards' hashtags are added to the hashtags, each once. A card's character is the longest start of its name that is an HSR character in the Template Generator's `descriptions.json` (`SW 999` → SW999, `Yao Guang`), using its name/label and tags there; otherwise the first part split by `_`, or the first word (`Acheron_Eagle.png`, `Rin DPS.png` → Acheron, Rin). Set the labels and tags in the Template Generator's YouTube page.
 - **STARWARD title**, one per mode (chosen by the card's name, `Memory of Chaos_Starward_1`): `Pure Fiction Starward 4.7 Week 4 | Acheron, Cyrene, Aha | 120000 pts | Honkai Star Rail 4.7` (Apocalyptic Shadow the same), `MoC 12 Starward 4.7 Week 6 | Himeko, SW999, Phainon | 0 Cycles | Honkai Star Rail`. `{version}`/`{week}` are the Template Generator's HSR values (top of its YouTube page), `{mains}` the characters on the thumbnail, `{total}`/`{cycles}` the sum of the chapters' scores.
 - **ANOMALY title**: `Anomaly Arbitration : King Asat Pramad | Platinum 0 Cycle | Honkai Star Rail v4.7`, with the King, cycle and version from the Template Generator's HSR values.
@@ -96,3 +96,26 @@ Rule fields: `match` / `regex`, `section`, `start`, `end` (negative = from the e
 - See SUPERSTRING in rules.json for an example.
 
 Uses the ffmpeg on PATH if there is one, otherwise the copy bundled with `imageio-ffmpeg`.
+
+## Game data that keeps up with patches
+
+One shared file per game, `Template_Generator\games\<GAME>\gamedata.json` (tracked: a `git pull` brings the new patch, the
+new Knights, new characters' tags). Never edit it for yourself: what you change in the app goes to `user_settings.json`
+`"game_data": {"<GAME>": {…}}` (same shape, laid over it: dicts key by key, `versions` by name, dated values by date).
+Read by `videomaker/gamedata.py`.
+
+- `"versions": [{"name": "4.7", "start": "2026-11-11"}]`, `"days": 42`, `"at": "04:00"`, `"check": true`: the patches
+  (server dates). Past the last one, a new patch is guessed every `days` (4.7 → 4.8); `check` = not confirmed.
+- `"counters": {"week": {"resets": "Mon 04:00", "first": 1}}`: a number counted from the patch start (`first`, + 1 at each
+  reset, server time). Hi3rd's `"round"` (Memorial Arena) has `"first": 0`: its first round opens on the first Tuesday after
+  the patch; before that, the last round of the patch before goes on.
+- `"values": {"king": [{"from": "2026-11-11", "value": "IronTomb"}], "knights": [...]}`: values that change on a date.
+- `"tag_names"`, `"aliases"`: YouTube tags and other spellings of characters / bosses (see Tags above).
+
+**Suggestions, never silent changes.** From this the app works out `{version}` `{week}` `{round}` `{king}` for today. Where
+they are typed (Template Generator › *Version & …* row, Card page) a gold chip **new 4.8 · Use** (or **suggested … · Use**)
+shows next to a stored value that is older or empty; one click takes it. **This week › THIS PATCH** shows the patch on, when the
+next one is expected, the suggested values and **Use suggestions** when yours are behind; **Edit calendar › <GAME>: the patch**
+corrects the dates (saved as yours). A value never typed (a new user) uses the suggestion directly, so titles and cards
+are filled from the first video. Stored values (`descriptions.json` `"Values"`) are only changed by you.
+

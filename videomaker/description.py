@@ -5,7 +5,9 @@ The title comes from the card image's name, split by "_":
 Templates (the preset's "description" block in rules.json) use:
     {1} {2} ...      parts of the card name (1 = first)
     {3:cap}          filter: cap (Bleed), upper (BLEED), lower (bleed), title (Deliverance Kevin)
-    {version} {week} ... values from "description_vars" at the top of rules.json
+    {version} {week} ... the game's values (descriptions.json "Values", typed or accepted from the app's
+                     suggestions: videomaker/gamedata.py; an empty one is the suggestion), else "description_vars"
+                     at the top of rules.json
     {pair}           in the content label: the n-th "word word" pair of the card name
                      (content 1 -> {1} {2}, content 2 -> {3} {4}...), or the clip's name if the card has none left
     {clip}           in the content label: the clip's file name without extension
@@ -234,12 +236,27 @@ def fight_values(cfg: dict, card_path: str | None, parts: list[str]) -> dict:
     return out
 
 
+def stored_values(cfg: dict, game: str | None) -> dict:
+    """A game's {version} {round} {week} {king}…: descriptions.json "Values" (what the user typed or accepted); one
+    never set (or empty) is the game's suggestion (gamedata.json patch dates), so a new user doesn't type them."""
+    if not game:
+        return {}
+    out = {k: v for k, v in tg_data(cfg).get("Values", {}).get(game, {}).items() if v}
+    try:
+        from . import gamedata
+        for k, v in gamedata.suggest(game).items():
+            out.setdefault(k, v)
+    except Exception:
+        pass
+    return out
+
+
 def game_values(cfg: dict, card_path: str | None = None) -> dict:
     """{version} {round} {week}… as the Card page sets them (its Version / Round boxes): the card's own
-    (card.json, the values its .txt used), else the game's current ones in descriptions.json "Values"
-    (game = the preset's "game", else its "tags_game"). They win over rules.json's "description_vars"."""
+    (card.json, the values its .txt used), else the game's current ones in descriptions.json "Values", else its
+    suggestions (game = the preset's "game", else its "tags_game"). They win over rules.json's "description_vars"."""
     game = cfg.get("game") or cfg.get("tags_game")
-    out = {k: v for k, v in tg_data(cfg).get("Values", {}).get(game, {}).items() if v} if game else {}
+    out = stored_values(cfg, game)
     out.update({k: v for k, v in (card_data(card_path).get("values") or {}).items() if v})
     return out
 
@@ -283,7 +300,7 @@ def title_values(cfg: dict, team_line: str, chapters: str) -> dict:
     {cycles}              the sum of the chapters' cycles ("- 0 Cycle" x 3 -> 0)"""
     if not cfg.get("game"):
         return {}
-    out = {k: v for k, v in tg_data(cfg).get("Values", {}).get(cfg["game"], {}).items() if v}
+    out = stored_values(cfg, cfg["game"])
     out["mains"] = ", ".join(p.strip() for l in team_line.split("\n") for p in l.split("|") if p.strip())
     pts = [int(re.sub(r"\D", "", m[1])) for l in chapters.split("\n") if (m := POINTS.search(l))]
     out["total"] = str(sum(pts)) if pts else ""
@@ -408,10 +425,11 @@ def split_tags(text) -> list[str]:
 
 
 class TagNames:
-    """Characters and bosses of a game: the Template Generator's entries (key, label, name) and the
-    "tag_names" of rules.json (other names to tag them with, e.g. "Acheron": "Acheron, Raiden Mei")."""
+    """Characters and bosses of a game: the Template Generator's entries (key, label, name), their "tag_names"
+    (other names to tag them with, e.g. "Acheron": "Acheron, Raiden Mei": gamedata.json + yours) and aliases
+    (other spellings that find an entry: {"Raiden Mei": ["Acheron"]})."""
 
-    def __init__(self, data: dict, game: str, other: dict):
+    def __init__(self, data: dict, game: str, other: dict, aliases: dict | None = None):
         other = {fold(k): split_tags(v) for k, v in (other or {}).items()}
         self.exact: dict[str, list[str]] = {}
         by_name: dict[str, list[list[str]]] = {}
@@ -432,6 +450,10 @@ class TagNames:
                 self.exact[f] = lst[0]
         for f, tags in other.items():   # names known only to tag_names
             self.exact.setdefault(f, tags)
+        for alias, keys in (aliases or {}).items():   # another spelling: the tags of the first name it stands for
+            got = next((self.exact[fold(k)] for k in keys if fold(k) in self.exact), None)
+            if got:
+                self.exact.setdefault(fold(alias), got)
 
     def find(self, phrase: str) -> tuple[list[str] | None, bool]:
         """(tags, whole phrase matched). A typed name can hold an entry: Meteoroid Epernay -> Epernay."""
@@ -479,9 +501,14 @@ def video_tags(card: list[str], clips, cfg: dict, parts: list[str], values: dict
       1. the preset's "tags" ({1} {version} {king}... filled in; one whose placeholder has no value is
          dropped) and its "mode_tags" for the card name's first part (Pure Fiction_Starward -> "Pure Fiction, PF")
       2. each character / boss of the video (card's team and fight lines, character cards): its first name
-      3. their other names (Template Generator label / key, "tag_names" of rules.json)."""
+      3. their other names (Template Generator label / key, "tag_names" of the game's gamedata.json + yours)."""
     game = cfg.get("tags_game") or cfg.get("game", "HSR")
-    names = TagNames(tg_data(cfg), game, (cfg.get("tag_names") or {}).get(game, {}))
+    try:
+        from . import gamedata
+        aliases = gamedata.aliases(game)
+    except Exception:
+        aliases = {}
+    names = TagNames(tg_data(cfg), game, (cfg.get("tag_names") or {}).get(game, {}), aliases)
     items: list[tuple[str, int]] = []
 
     def entity(phrase: str, prio: int):
@@ -497,6 +524,9 @@ def video_tags(card: list[str], clips, cfg: dict, parts: list[str], values: dict
     for t in split_tags(cfg.get("tags")):
         filled = fill(t, parts, values).strip()
         if not filled or TOKEN.search(filled):
+            continue
+        if TOKEN.fullmatch(t.strip()) and "," in filled:     # a list value ({knights}): each one a tag of its own
+            items += [(x, 0) for x in split_tags(filled)]
             continue
         if TOKEN.search(t):      # a value (boss of the card name, the King...): may be a known name
             entity(filled, 0)

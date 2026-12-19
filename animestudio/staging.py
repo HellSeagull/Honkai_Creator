@@ -135,6 +135,10 @@ class Staging:
         f = (self.cats.get(pic.category) or {}).get("name", "name")
         return pic.meta.get(f) or pic.name
 
+    def alias_fields(self, pic: Pic) -> list[str]:
+        """The picture info fields that are other names of the entry made from it (games.json "aliases")."""
+        return list((self.cats.get(pic.category) or {}).get("aliases") or [])
+
     def new_count(self) -> int:
         return sum(1 for p in self.pics if p.new)
 

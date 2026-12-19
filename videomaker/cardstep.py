@@ -430,6 +430,12 @@ def _fill_anomaly(d: Draft):
 def _anomaly_values(d: Draft):
     vals = generator().yd.load().get("Values", {}).get("HSR", {})
     king, cycle = vals.get("king", ""), vals.get("cycle", "")
+    if not king:                                    # never typed: this rotation's King from gamedata.json
+        try:
+            from . import gamedata
+            king = gamedata.suggest("HSR").get("king", "")
+        except Exception:
+            pass
     if d.fights:
         last = re.split(r"[:：]", d.fights[-1].name or d.fights[-1].boss)[0].strip(" \"'")
         if last and not same_boss(last, king):
@@ -455,7 +461,8 @@ def _fill_json(d: Draft):
     """A template.json card filled from the recordings: its texts with a "fill" pattern ("{score}", "HSR {version}
     · WEEK {week}"; a list = the first that can be filled) and its slots with a "fill" name (a boss: the Library
     entry of that name). Values: the fight of the layer's "fight" (0 = first: {boss}, {score}, {mode}, {cycles}),
-    then descriptions.json "Values" of the template's game ({version}, {week}, {king}, {cycle}…). A pattern with
+    then descriptions.json "Values" of the template's game ({version}, {week}, {king}, {cycle}…; one never typed: the
+    game's suggestion, videomaker/gamedata.py). A pattern with
     a value missing leaves the text as it was (typed last time, or the template's)."""
     from Template_Generator import jsontemplate as jt
     t = jt.load(d.stem)
@@ -464,6 +471,11 @@ def _fill_json(d: Draft):
         vals = dict(generator().yd.load().get("Values", {}).get(game, {}))
     except Exception:
         vals = {}
+    try:                                            # a value never typed: the game's suggestion (patch dates)
+        from . import gamedata
+        vals = {**gamedata.suggest(game), **{k: v for k, v in vals.items() if v}}
+    except Exception:
+        pass
     if d.preset == "ANOMALY":                       # {king} / {cycle} from the fights, for the description too
         _anomaly_values(d)
         vals.update({k: v for k, v in d.values.items() if v})

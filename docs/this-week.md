@@ -14,6 +14,12 @@ and is closed in between: the page then shows *next opens in*) or turn every N d
 **Check**. Edit everything with **Edit calendar** (a round with no start date has a link to it): nothing to type for the days and times (a weekday + time picker for when a round ends, a month grid for a round start, ‹ › for the hour); the page follows the file and
 counts down once a minute.
 
+**THIS PATCH** (top of each game's panel): the patch on and since when, the next one's expected date, the King / Knights
+of the rotation, and the values the app suggests for it (version, week, round). When the stored ones (Template Generator
+values) are older, **Use suggestions** takes them in one click; nothing changes by itself. The dates come from
+`Template_Generator\games\<GAME>\gamedata.json` (shared, updated with the repo); fix them in **Edit calendar → <GAME>: the
+patch** (saved as yours in `user_settings.json`). See [game data](description-and-rules.md#game-data-that-keeps-up-with-patches).
+
 **New-round reminders**: when a round has been open for 30 minutes (Superstring resetting at 18:00 → 18:30), or as soon as the
 PC wakes up after that, Honkai Studio opens its **New round** panel over the app, or centred on the screen from the background
 watcher (see Start with Windows), and the Recorder's tray menu lists the round. The Recorder shows a plain Windows notification

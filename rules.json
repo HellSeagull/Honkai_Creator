@@ -71,7 +71,8 @@
     "                  (0:00 - Intro / ?:?? - ...: Memorial Arena, Starward, Anomaly), each ?:?? becomes the start of",
     "                  its video segment, in order (intro, card, each content clip, character cards, outro; intro + card",
     "                  share the first line when the chapters have one line less), and intro/content/outro above are unused.",
-    "   description_vars (top of the file): version / week fallback when the Card page has none.",
+    "   description_vars (top of the file): version / week fallback when the Card page has none (the app suggests",
+    "                  version / week / round / king from Template_Generator/games/<GAME>/gamedata.json: patch dates).",
     "   team_size    : (STARWARD, ANOMALY) the character cards make the teams, team_size cards each, in list order:",
     "                  each chapter line with ► gets the next full team (fewer than 16 cards in ANOMALY: the King stays ...),",
     "                  and the cards' hashtags are added to the card's hashtags. A card's character: the longest start of",
@@ -96,8 +97,10 @@
     "   tags_game  : HI3 / HSR, whose Template Generator characters and bosses to use (default: \"game\", else HSR).",
     "   (2) every character / boss of the video: team lines, fight lines (►) of the card's .txt, character cards,",
     "       matched with the Template Generator's entries (key, label, name).",
-    "   tag_names (top of the file): (3) the names to tag a character / boss with, per game, by its Template",
-    "       Generator key or label: \"Acheron\": \"Acheron, Raiden Mei\". Without one: its name, label and key.",
+    "   tag_names: (3) the names to tag a character / boss with, by its Template Generator key or label:",
+    "       \"Acheron\": \"Acheron, Raiden Mei\". Without one: its name, label and key. They live in each game's",
+    "       Template_Generator/games/<GAME>/gamedata.json (shared, updated with the repo); yours (Library > a character >",
+    "       YouTube tags) go to user_settings.json \"game_data\". A \"tag_names\" block here still works (read under yours).",
     "",
     "PHASES (🔍 Study video): \"phases\" in a preset = the phase names you tag in its recordings, in fight order,",
     "   e.g. [\"Phase 1\", \"Transition\", \"Phase 2\", \"Mobs\"]. Keys 1-9 in the Study window follow this order.",
@@ -109,45 +112,6 @@
     "week": "6"
   },
   "descriptions_json": "Template_Generator/descriptions.json",
-  "tag_names": {
-    "HI3": {
-      "HLE": "Elysia, Hi Love Elf, HLE",
-      "HoH": "Elysia, Herrscher of Human, HoH",
-      "FDD": "Coralie, Fate-Defying Dragon, FDD",
-      "FoV": "Fu Hua, Garuda, Fenghuang of Vicissitude, FoV",
-      "WoP": "Seele, Seele Vollerei, Wings of Panacea, WoP",
-      "MPS": "Thelema, MPS",
-      "Thelema": "Thelema, MPS",
-      "DA:FL": "Senadina, DAFL",
-      "Sena": "Senadina, DAFL",
-      "God Senadina": "Senadina",
-      "SIM": "Theresa, Theresa Apocalypse, SIM",
-      "Theresa": "Theresa, Theresa Apocalypse",
-      "PS": "Sushang, Li Sushang, Peregrine Sword, PS",
-      "Sushang": "Sushang, Li Sushang, Peregrine Sword, PS",
-      "LV": "Luna, Lunar Vow, LV",
-      "Luna": "Luna, Lunar Vow, LV",
-      "Epernay": "Meteoroid Epernay, Epernay",
-      "Rimestar": "Herrscher of the Rimestar, Shadow of Rimestar",
-      "Shadow Rimestar": "Shadow of Rimestar, Herrscher of the Rimestar"
-    },
-    "HSR": {
-      "Acheron": "Acheron, Raiden Mei",
-      "Mortenax": "Mortenax, Blade, Mortenax Blade",
-      "SW999": "SW 999, Silver Wolf",
-      "Cyrene": "Cyrene, Elysia",
-      "Robin": "Robin, Robin Summeretto",
-      "Phainon": "Phainon, Kevin Kaslana, Khaslana",
-      "Khaslana": "Khaslana, Phainon, Kevin Kaslana",
-      "Aha": "Aha, Nihilux",
-      "3B": "Tribbie, 3B",
-      "March": "March 7th",
-      "Evanescia": "Evanescia, Yae Sakura",
-      "EMC": "EMC, Stelle",
-      "E9": "Evernight, E9",
-      "Fulwish": "Fulwish, Illwish"
-    }
-  },
   "presets": {
     "SUPERSTRING": {
       "description": {
@@ -514,13 +478,8 @@
         "content": "{pair}",
         "characters": "Characters",
         "outro": "Outro",
-        "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Chrysos Heir, Amphoreus, Flame Chaser, Honkai Impact 3rd, Hi3rd, Hi3, Anomaly Arbitration, AA, Platinum, {cycle}, HSR {version}, {king}, Yabuli, Graphia, Banacademic, Voracity",
-        "knights": [
-          "Yabuli",
-          "Graphia",
-          "Banacademic"
-        ],
-        "_tags_note": "knights = this rotation's Knights in fight order (the King comes last, from the Template Generator); the Recordings window orders the fights by it. Voracity is an enemy state, only a tag. Update both when the rotation changes (the Knights aren't in the card's .txt)"
+        "tags": "Honkai Star Rail, HSR, Honkai, 虚构叙事, 虚構叙事, 崩坏星穹铁道, 崩壊スターレイル, Chrysos Heir, Amphoreus, Flame Chaser, Honkai Impact 3rd, Hi3rd, Hi3, Anomaly Arbitration, AA, Platinum, {cycle}, HSR {version}, {king}, {knights}, Voracity",
+        "_tags_note": "{knights} = this rotation's Knights in fight order (the King comes last), from Template_Generator/games/HSR/gamedata.json \"values\" (shared, updated with the repo; yours: user_settings.json \"game_data\"); the Recordings window orders the fights by it. A \"knights\" list here still works. Voracity is an enemy state, only a tag"
       },
       "short": {
         "per_fight": true,

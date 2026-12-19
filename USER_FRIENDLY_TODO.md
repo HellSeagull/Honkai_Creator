@@ -57,11 +57,16 @@ than its author. From a customer-side review on 2026-12-15. Most important first
       Presets, saved in user_settings.json `preset_texts` over rules.json's defaults).
 
 ## 6. Game data that keeps up with patches
-- [ ] Version / week (`description_vars`) found or suggested by itself (from the calendar or the recordings), not typed
-      every patch.
-- [ ] Anomaly Knights, `tag_names` for new characters: one shared data file per game that can be updated (pulled from
-      the repo) without touching your own settings.
-- [ ] A "new character" flow from the app: name, other names, tags, picture, all in one place.
+- [x] Version / week (`description_vars`) found or suggested by itself (from the calendar or the recordings), not typed
+      every patch. *(patch dates in each game's `gamedata.json`: version / week / round / King suggested for today, gold
+      **Use** chip in the Template Generator values row, **This week › THIS PATCH › Use suggestions**, dates fixed in Edit
+      calendar; a value never typed uses the suggestion. Not done: suggesting from a recording's own date.)*
+- [x] Anomaly Knights, `tag_names` for new characters: one shared data file per game that can be updated (pulled from
+      the repo) without touching your own settings. *(`Template_Generator/games/<GAME>/gamedata.json`; yours in
+      `user_settings.json` `"game_data"`. Still in tracked `descriptions.json`: the boss / character lists and your
+      current `"Values"`.)*
+- [x] A "new character" flow from the app: name, other names, tags, picture, all in one place. *(Library › New: name,
+      short name, other names, hashtags, YouTube tags, type, picture.)*
 
 ## 7. Simple and Advanced
 - [ ] A **Simple** mode list: Recordings → Card → Clips / Music → Render → Done / Publish, This week.

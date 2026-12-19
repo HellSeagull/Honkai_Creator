@@ -7,8 +7,10 @@ The Library mode and the AnimeStudio-based "From game" view in detail. The short
 One picture library per game: `Template_Generator\games\<GAME>\library.json` lists the entries, their pictures are in
 `pictures\<kind>\<style>\` (a style = how the picture looks in one template: card portrait, Memorial tile, thumbnail…).
 The Library mode shows one tab per kind and a grid of entries (search box at the top). Click an entry to:
-- set its **name**, **short name** and **YouTube tags** (saved when you leave the field), its **type** (QUA, MECH…; Star Rail:
+- set its **name**, **short name** and **tags** (saved when you leave the field), its **type** (QUA, MECH…; Star Rail:
   Physical, Fire…) and, for Hi3rd characters, its **default weapon and stigmata** (click, then pick one in the grid);
+- a **character, boss or King** has everything the other pages need in one place (see *A new character* below):
+  **Other names**, **Hashtags** and **YouTube tags**;
 - sort its **pictures**: click one to show it, then **Make default** (★ = the first of that style), **Own entry** (it becomes
   an entry of its own) or **Recycle picture**;
 - **Add picture…** (or Ctrl+V to paste one) into the style shown next to *Add / paste as* (‹ › to change it);
@@ -18,6 +20,20 @@ The Library mode shows one tab per kind and a grid of entries (search box at the
 A boss entry can also list its **`"titles"`**: its name as the game writes it above the life bar (`"titles": ["Alloy
 Mechatron: King Pom-Pom"]`, edited in `library.json`). Recordings are matched with them word by word, so a half-read
 title still finds its boss and stray OCR text is never used as a name.
+
+### A new character
+
+**+ New** in the Characters (or Bosses / Kings) tab, or **New entry** on a game picture in **From game** (named from the
+game's own data; a Hi3rd battlesuit also brings its battlesuit name as an other name). Then, in the panel on the right:
+- **Name** / **Short name** (a new entry's short name follows the name until you change it);
+- **Other names**, comma-separated (`"aliases"` in `library.json`): other spellings written on cards and in titles. They find
+  the character for the YouTube tags, and a boss's other names also match the name read on a recording (like `"titles"`);
+- **Hashtags** (`#acheron #raidenmei`): also written to its line in the Template Generator's `descriptions.json` (made when
+  the entry gets its name, never renamed or removed), so descriptions, team lines and character cards know it;
+- **YouTube tags** (`Acheron, Raiden Mei`): the names the video is tagged with. Saved as yours in `user_settings.json`
+  `"game_data"`, over the shared list of `games\<GAME>\gamedata.json` (see [game data](description-and-rules.md#game-data-that-keeps-up-with-patches));
+- **Type**, and its picture: **Add picture…**, Ctrl+V, or From game › **Add to**.
+The Card page lists it at once (it reads the Library).
 
 Every change is saved at once; editing `library.json` by hand works too (it is read again by itself). Nothing is deleted
 for good: pictures go to the Recycle Bin. Small copies for the grid are cached in `games\<GAME>\.thumbs` (safe to delete).

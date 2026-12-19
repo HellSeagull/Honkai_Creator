@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageTk
 from studio.canvaspage import ScrollDrag, Slider, hue_track
 
 from . import cardstep as cs
+from . import gamedata as gd
 from .slotform import SlotForm
 from studio.look import (GOLD, GOLD_HEX, ICONS, UI, UI_SEMI, WHITE, DIM, FAINT, YELLOW, YELLOW_HI, YELLOW_INK, IC,
                           SS, rr_mask, rr_outline)
@@ -432,6 +433,28 @@ class TemplatePage(SlotForm):
             cx += 8
         p.text(cx, (box[1] + box[3]) / 2, label, 9, "semi", anchor="center")
         self.hits.append((box, fn, key))
+
+    def _chip(self, p, box, label, fn, key):
+        """A gold-rimmed suggestion next to a value ("new 4.8 · Use"): click = take it."""
+        if not self._vis(box[1], box[3]):
+            return
+        hot = self.hover_key == key
+        p.pill(box, (246, 215, 122, 70 if hot else 34), False)
+        p.outline(box, (box[3] - box[1]) / 2, GOLD + (170,), 1)
+        p.text((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, label, 8, "semi", fill=GOLD_HEX, anchor="center")
+        self.hits.append((box, fn, key))
+
+    def _suggestions(self, game: str) -> dict:
+        """The game's suggested values now (videomaker/gamedata.py), worked out at most once a minute."""
+        import time
+        got = getattr(self, "_sug", {}).get(game)
+        if got is None or time.time() - got[0] > 60:
+            try:
+                got = (time.time(), gd.suggest(game))
+            except Exception:
+                got = (time.time(), {})
+            self.__dict__.setdefault("_sug", {})[game] = got
+        return got[1]
 
     def _check(self, p, box, label, on, fn, key, size=9):
         if not self._vis(box[1], box[3]):
@@ -1190,12 +1213,16 @@ class TemplatePage(SlotForm):
         rewrites the .txt of the card already generated, so the video's description gets it."""
         yd = cs.generator().yd
         game = d.profile["description"]["game"]
+        sug = self._suggestions(game)
         fx = x
         for k, v in self._free_values(d):
             v = d.values.get(k, v)
             ew = {"king": 170, "cycle": 90}.get(k, 64)
             lw = 14 + p.tw(k.capitalize(), 10)
-            if fx + lw + ew > x + w:
+            say = gd.offer(v, sug.get(k))                   # "new" / "suggested" / "" (gamedata.json patch dates)
+            chip = f"{say} {sug.get(k)}  ·  Use" if say else ""
+            cw = p.tw(chip, 8, "semi") + 20 if chip else 0
+            if fx + lw + ew + (cw + 6 if cw else 0) > x + w:
                 fx, y = x, y + ROW + 8
             self._t(p, fx, y + ROW / 2, k.capitalize(), 10, fill=DIM, anchor="w")
 
@@ -1208,6 +1235,11 @@ class TemplatePage(SlotForm):
                 self.tg_changed(d)
                 self.tg_rewrite_txt(d, f"{k.capitalize()} {t}")
             self.tg_entry(f"{d.stem}|val|{k}", (fx + lw, y, fx + lw + ew, y + ROW), v, setv)
+            if chip:      # never changed by itself: one click takes the suggestion
+                cx = fx + lw + ew + 6
+                self._chip(p, (cx, y + 3, cx + cw, y + ROW - 3), chip,
+                           lambda k=k, t=sug[k], f=setv: (f(t), self.redraw_later()), f"{d.stem}|sug|{k}")
+                fx += cw + 6
             fx += lw + ew + 16
         # "value_checks" (mode.json): a form field's layer as a tick box here (Anomaly: Logo)
         for c in (self.sf_active(d) or {}).get("value_checks", []):

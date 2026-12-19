@@ -604,7 +604,11 @@ class SlotForm:
             return d.values[key]
         try:
             game = d.profile["description"]["game"]
-            return cs.generator().yd.load().get("Values", {}).get(game, {}).get(key, "")
+            got = cs.generator().yd.load().get("Values", {}).get(game, {}).get(key, "")
+            if not got:                             # never typed: the game's suggestion (gamedata.json)
+                from . import gamedata
+                got = gamedata.suggest(game).get(key, "")
+            return got
         except Exception:
             return ""
 

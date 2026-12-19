@@ -1,7 +1,9 @@
 """This week mode: per game, each recurring content (calendar.json at the root), the time left until its round
 ends or resets, and whether a video of the current round is already finished (videomaker/history.py).
 
-Left bar: the games. Panel: one row per content. calendar.json is edited in the app (Edit calendar: the JSON
+Left bar: the games. Panel: the patch on (videomaker/gamedata.py: games/<GAME>/gamedata.json patch dates) with the
+version / week / round / King it suggests next to the stored ones (Use suggestions: one click, never by itself), then
+one row per content. calendar.json is edited in the app (Edit calendar: the JSON
 settings sheet, studio/sheet.py) and watched (studio/watch.py), like history.json: no reload button. The
 countdown is repainted once a minute.
 
@@ -28,12 +30,18 @@ from studio.watch import watch, touch_seen
 from studio import appearance as ap
 from studio import sheet as sh
 from videomaker import history
+from videomaker import gamedata as gd
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
 from studio.rounds import (FILE, RULES, WEEKDAYS, load, save, parse_hm, parse_end, round_of, run_time, posted, left, local, presets)  # noqa: F401
 
 YELLOW = (255, 225, 74)
+
+
+def _srv(game: str, t: dt.datetime) -> dt.datetime:
+    """A naive server time of a game (gamedata.py) -> an aware time."""
+    return t.replace(tzinfo=dt.timezone(dt.timedelta(hours=gd.utc_offset(game))))
 
 
 # ------------------------------------------------------------ the page
@@ -65,6 +73,11 @@ class WeekPage(CanvasPage, tk.Frame):
         self.init_canvas_page()
         watch(self, FILE, self.reload)
         watch(self, history.FILE, self.redraw_later)
+        from videomaker.cardstep import generator
+        self.yd = generator().yd                       # descriptions.json "Values": the stored version / week…
+        watch(self, Path(self.yd.JSON_FILE), self.redraw_later)
+        for g in gd.games():
+            watch(self, gd.file(g), self.redraw_later)
         self.tick()
 
     def save(self):
@@ -157,6 +170,7 @@ class WeekPage(CanvasPage, tk.Frame):
                      hint="30 = Superstring resetting at 18:00 reminds at 18:30 (or when the PC wakes up after)"),
             sh.Field("every_minutes", "Again every (minutes)", "num", 60,
                      hint="until you answer Got it")]))
+        patch_forms: dict = {}
         for key, g in games.items():
             rows = []
             for c in g.get("contents", []):
@@ -177,6 +191,13 @@ class WeekPage(CanvasPage, tk.Frame):
                 sh.Field("label", "Name", "text", 240),
                 sh.Field("utc_offset", "Server time zone", "num", 60, hint="hours from UTC (Europe = 1, America = -5, "
                                                                           "Asia = 8): every time below is server time")]))
+            pt = patch_forms.setdefault(key, self.patch_form(key))
+            groups.append(sh.Form(f"{key}: the patch", pt, [
+                sh.Field("name", "Version on now", "text", 80),
+                sh.Field("start", "It came out on", "date", 150),
+                sh.Field("days", "A patch lasts (days)", "num", 60,
+                         hint="the next one is guessed after that (4.7 -> 4.8); saved as yours, over gamedata.json"),
+                sh.Field("check", "Check", "bool", 46, hint="dates nobody confirmed yet")]))
             groups.append(sh.Rows(f"{key}: contents", rows, [
                 sh.Field("label", "Content", "text", 150), sh.Field("preset", "Preset", "choice", 120, opts),
                 sh.Field("every", "Every", "choice", 76, ("week", "days")),
@@ -265,6 +286,8 @@ class WeekPage(CanvasPage, tk.Frame):
                     watcher.set_with_windows(startup)
                 except Exception as e:
                     raise ValueError(f"Start with Windows: {type(e).__name__}: {e}") from None
+            for key, pt in patch_forms.items():
+                self.save_patch(key, pt)
             self.startup_note = ("  Starts with Windows: the reminder watcher is running." if startup else "")
             rem.pop("_startup", None)                     # the user's Run key, not calendar.json
             try:
@@ -277,6 +300,110 @@ class WeekPage(CanvasPage, tk.Frame):
         self.sheet = sh.Sheet("Edit calendar", "When each content's round ends or resets, per game. Saved in "
                               "calendar.json (the page follows it).", groups, save_cal)
         self.redraw_later()
+
+    # ------------------------------------------------------------ the patch (gamedata.json)
+    def patch_form(self, game: str) -> dict:
+        """The sheet's patch fields of a game: the patch on now as the data says (maybe guessed)."""
+        d = gd.load(game)
+        pt = gd.patch(game, data=d)
+        return {"name": pt["name"] if pt else "", "start": pt["start"].date().isoformat() if pt else "",
+                "days": d.get("days", 42), "check": bool(d.get("check")), "_was": pt, "_days": d.get("days", 42),
+                "_check": bool(d.get("check"))}
+
+    def save_patch(self, game: str, pt: dict):
+        """What was changed in the sheet goes to your layer (user_settings.json "game_data"), never gamedata.json."""
+        name, start = str(pt.get("name") or "").strip(), str(pt.get("start") or "").strip()[:10]
+        was = pt.get("_was")
+        if name and start:
+            try:
+                dt.date.fromisoformat(start)
+            except ValueError:
+                raise ValueError(f"{game} · patch: “{start}” is not a date like 2026-11-11") from None
+            if not was or name != was["name"] or start != was["start"].date().isoformat():
+                mine = [v for v in gd.user(game).get("versions") or [] if v.get("name") != name]
+                gd.set_user(game, ("versions",), mine + [{"name": name, "start": start}])
+        try:
+            days = int(float(pt.get("days") or 0))
+        except (TypeError, ValueError):
+            raise ValueError(f"{game} · patch: how many days does a patch last?") from None
+        if days < 1:
+            raise ValueError(f"{game} · patch: how many days does a patch last?")
+        if days != pt.get("_days"):
+            gd.set_user(game, ("days",), days)
+        if bool(pt.get("check")) != pt.get("_check"):
+            gd.set_user(game, ("check",), bool(pt.get("check")))
+
+    def stored(self, game: str) -> dict:
+        try:
+            return dict(self.yd.load().get("Values", {}).get(game, {}))
+        except Exception:
+            return {}
+
+    def offers(self, game: str, sug: dict) -> dict:
+        """{key: (stored, suggested, "new" | "suggested")} for the stored values the data would change."""
+        have = self.stored(game)
+        out = {}
+        for k in self.yd.VALUE_KEYS:
+            say = gd.offer(have.get(k, ""), sug.get(k))
+            if say:
+                out[k] = (have.get(k, ""), sug[k], say)
+        return out
+
+    def use_suggestions(self, game: str):
+        """One click: the suggested values become the stored ones (descriptions.json "Values")."""
+        got = self.offers(game, gd.suggest(game))
+        try:
+            for k, (_, v, _) in got.items():
+                self.yd.set_value(game, k, v)
+            self.message = f"{game}: " + ", ".join(f"{k} {v}" for k, (_, v, _) in got.items()) + \
+                " saved (Template Generator values: descriptions, titles, cards)."
+        except Exception as e:
+            self.message = f"⚠ descriptions.json could not be saved: {e}"
+        self.redraw_later()
+
+    def layout_patch(self, p, X, Y, X1) -> float:
+        """THIS PATCH: the patch on, its suggested values next to the stored ones. Returns the height used."""
+        try:
+            d = gd.load(self.game)
+            pt = gd.patch(self.game, data=d)
+            sug = gd.suggest(self.game)
+        except Exception:
+            return 0
+        if not pt and not sug:
+            return 0
+        p.text(X, Y, "THIS PATCH", 10, "semi", fill=GOLD_HEX)
+        offers = self.offers(self.game, sug)
+        # right: Use suggestions (or up to date)
+        bw = 0
+        if offers:
+            label = "Use suggestions"
+            bw = p.tw(label, 9, "semi") + 30
+            b = (X1 - bw, Y + 18, X1, Y + 46)
+            p.pill(b, YELLOW + (255,) if self.hover_key == "usesug" else YELLOW + (225,))
+            p.text((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, label, 9, "semi", fill="#1c1a12", anchor="center")
+            self.hits.append((b, lambda g=self.game: self.use_suggestions(g), "usesug"))
+        lw = (X1 - X) - bw - 20
+        head = [f"Version {pt['name']}"] if pt else []
+        head += [f"{k} {sug[k]}" for k in (d.get("counters") or {}) if sug.get(k)]
+        hl = self.fit("  ·  ".join(head) or "No patch dates", 13, "semi", lw - 130)
+        p.text(X, Y + 20, hl, 13, "semi")
+        if pt and pt.get("check"):
+            self.tag(p, X + p.tw(hl, 13, "semi") + 10, Y + 23, "guessed" if pt["guessed"] else "check the dates")
+        line = ""
+        if pt:
+            st, en = local(_srv(self.game, pt["start"])), local(_srv(self.game, pt["end"]))
+            line = f"since {st.split(' · ')[0]}  ·  {pt['next']} expected {en.split(' · ')[0]}"
+        named = [f"{k.capitalize()} {sug[k]}" for k in (d.get("values") or {}) if sug.get(k)]
+        if named:
+            line += ("  ·  " if line else "") + "  ·  ".join(named)
+        p.text(X, Y + 46, self.fit(line, 9, "", lw), 9, fill=DIM)
+        if offers:
+            yours = "  ·  ".join(f"{k} {a or '—'} → {b}" for k, (a, b, _) in offers.items())
+            p.text(X1, Y + 52, self.fit(f"yours: {yours}", 8, "", (X1 - X) * 0.45), 8, fill=GOLD_HEX, anchor="ne")
+        else:
+            p.text(X1, Y + 22, self.fit("✓  your values match", 9, "", (X1 - X) * 0.4), 9, fill=FAINT, anchor="ne")
+        p.rect((X, Y + 70, X1, Y + 71), (255, 255, 255, 22))
+        return 84
 
     def close_sheet(self, saved=False):
         if self.sheet is None:
@@ -372,6 +499,7 @@ class WeekPage(CanvasPage, tk.Frame):
         X, Y, X1 = px0 + 28, py0 + 22, px1 - 28
         off = float(g.get("utc_offset", 0) or 0)
         srv = now.astimezone(dt.timezone(dt.timedelta(hours=off)))
+        Y += self.layout_patch(p, X, Y, X1)
         p.text(X, Y, "EACH CONTENT", 10, "semi", fill=GOLD_HEX)
         zone = f"UTC{'+' if off >= 0 else '−'}{abs(off):g}" if off else "UTC"
         p.text(X1, Y, self.fit(f"server time {srv:%a %H:%M} ({zone})  ·  dates below in your time", 9, "",

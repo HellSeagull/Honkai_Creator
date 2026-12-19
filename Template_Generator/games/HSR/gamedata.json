@@ -1,0 +1,66 @@
+{
+  "_help": [
+    "Game data that changes with the patches, shared by everyone (updated from the repo: git pull). Your own additions and",
+    "changes made in the app go to user_settings.json \"game_data\" (same shape, laid over this file): never edit it for",
+    "yourself. Read by videomaker/gamedata.py.",
+    "versions  : the patches and the day each came out (server date). Past the last one, a new patch is guessed every",
+    "            \"days\" days (4.7 -> 4.8). at = server time a patch starts. check = dates nobody confirmed yet.",
+    "counters  : numbers counted from the patch start ({week}, {round}): \"first\", + 1 at each \"resets\" (server time).",
+    "            first 0 = the first round opens at the first reset after the patch.",
+    "values    : a value that changes on a date ({king}): the last entry whose \"from\" is passed.",
+    "tag_names : a character's / boss's YouTube tags, by its descriptions.json key or label (the first one = its name).",
+    "aliases   : other names a character / boss is written with on cards: they find its entry (and its tags).",
+    "The app suggests version / week / round / king from this (Template Generator values, This week); it never",
+    "changes your values by itself."
+  ],
+  "versions": [
+    {
+      "name": "4.7",
+      "start": "2026-11-11"
+    }
+  ],
+  "days": 42,
+  "at": "04:00",
+  "check": true,
+  "counters": {
+    "week": {
+      "resets": "Mon 04:00",
+      "first": 1
+    }
+  },
+  "values": {
+    "king": [
+      {
+        "from": "2026-11-11",
+        "value": "IronTomb"
+      }
+    ],
+    "knights": [
+      {
+        "from": "2026-11-11",
+        "value": [
+          "Yabuli",
+          "Graphia",
+          "Banacademic"
+        ]
+      }
+    ]
+  },
+  "tag_names": {
+    "Acheron": "Acheron, Raiden Mei",
+    "Mortenax": "Mortenax, Blade, Mortenax Blade",
+    "SW999": "SW 999, Silver Wolf",
+    "Cyrene": "Cyrene, Elysia",
+    "Robin": "Robin, Robin Summeretto",
+    "Phainon": "Phainon, Kevin Kaslana, Khaslana",
+    "Khaslana": "Khaslana, Phainon, Kevin Kaslana",
+    "Aha": "Aha, Nihilux",
+    "3B": "Tribbie, 3B",
+    "March": "March 7th",
+    "Evanescia": "Evanescia, Yae Sakura",
+    "EMC": "EMC, Stelle",
+    "E9": "Evernight, E9",
+    "Fulwish": "Fulwish, Illwish"
+  },
+  "aliases": {}
+}

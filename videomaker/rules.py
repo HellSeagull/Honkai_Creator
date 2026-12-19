@@ -282,7 +282,7 @@ class PresetBook:
         self.fallback_rules = data.get("fallback_rules", [])
         self.presets: dict[str, dict] = data.get("presets", {})
         self.description_vars: dict = data.get("description_vars", {})
-        self.tag_names: dict = data.get("tag_names", {})
+        self.tag_names: dict = data.get("tag_names", {})     # old place: now games/<GAME>/gamedata.json
         self.data_descriptions_json: str = data.get("descriptions_json",
                                                     "Template_Generator/descriptions.json")
         if not self.presets:
@@ -324,7 +324,8 @@ class PresetBook:
             cfg = layered(cfg, text_overrides(preset).get("description", {}))
         dj = Path(self.data_descriptions_json)
         cfg["descriptions_json"] = str(dj if dj.is_absolute() else self.path.parent / dj)
-        cfg["tag_names"] = self.tag_names
+        from . import gamedata          # each game's gamedata.json, rules.json's old tag_names, then yours
+        cfg["tag_names"] = gamedata.all_tag_names()
         return cfg, {**self.description_vars, "server_tag": server_tag()}
 
     def short(self, preset: str, own: bool = True) -> dict:

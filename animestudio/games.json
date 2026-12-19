@@ -8,10 +8,10 @@
     "install_names": ["Honkai Impact 3rd game", "Honkai Impact 3rd glb/Games", "Honkai Impact 3rd/Games"],
     "cache": "AppData/LocalLow/miHoYo/Honkai Impact 3rd/Data/data",
     "staging": {
-      "_help": "Library mode › From game: folder = this game's top folder in work/library; categories = its sub-folders (label: shown name, kind: the library.json kind a picture goes to, name: the picture info field a new entry is named after).",
+      "_help": "Library mode › From game: folder = this game's top folder in work/library; categories = its sub-folders (label: shown name, kind: the library.json kind a picture goes to, name: the picture info field a new entry is named after, aliases: the info fields that are its other names).",
       "folder": "bh3",
       "categories": {
-        "battlesuits": {"label": "Battlesuits", "kind": "character", "name": "character"},
+        "battlesuits": {"label": "Battlesuits", "kind": "character", "name": "character", "aliases": ["battlesuit"]},
         "stigmata": {"label": "Stigmata", "kind": "stigmata", "name": "set"},
         "weapons": {"label": "Weapons", "kind": "weapon", "name": "name"},
         "astra": {"label": "Astral Ops", "kind": "astral"},

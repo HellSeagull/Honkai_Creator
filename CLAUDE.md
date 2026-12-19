@@ -82,9 +82,12 @@ videomaker/             # launcher.py (Recordings: the wizard's shell — loadin
                         # rules.py, description.py (YouTube .txt), identify.py (Windows OCR), phases.py + studypage.py
                         # (Phase Study mode),
                         # cardstep.py / tgpage.py / tgmode.py (Template Generator as a page), charsheet.py,
-                        # cleanup.py (Done), youtube.py (Publish), musicpicker.py (UserConfig: user_settings.json), theme.py (app id, title bar)
+                        # gamedata.py (games/<GAME>/gamedata.json + your layer: suggest() version/week/round/king, never writes
+                        #  "Values" by itself), cleanup.py (Done), youtube.py (Publish), musicpicker.py (UserConfig: user_settings.json), theme.py (app id, title bar)
 Template_Generator/     # GIMP 3 templates (.xcf), profiles.py, template_engine.py, descriptions.json, output\,
-                        # games/<GAME>/ (library.json + pictures/<kind>/<style>/), library/ (lib.py, extract.py),
+                        # games/<GAME>/ (library.json + pictures/<kind>/<style>/; gamedata.json = shared patch data:
+                        #  versions/counters/dated values (king, knights), tag_names, aliases, read by
+                        #  videomaker/gamedata.py, user layer = user_settings.json "game_data"), library/ (lib.py, extract.py),
                         # modes/<MODE>/mode.json (Card page slot columns, read by videomaker/slotform.py),
                         # template_gui.py (old GTK program, still works), tools\realesrgan,
                         # templates/<Name>/template.json + jsontemplate.py: templates without GIMP or profiles.py
