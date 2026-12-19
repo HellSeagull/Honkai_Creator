@@ -199,7 +199,8 @@
      "character/thumbnail_ma/HoTi.png"
     ]
    },
-   "tags": "#entropy #dreamseeker #herrscheroftime"
+   "tags": "#entropy #dreamseeker #herrscheroftime",
+   "type": "IMG"
   },
   {
    "id": "rs",
@@ -1619,7 +1620,8 @@
      "boss/thumbnail_ma/HoD.png"
     ]
    },
-   "tags": "#herrscherofdomination"
+   "tags": "#herrscherofdomination",
+   "type": "IMG"
   },
   {
    "id": "hoice",
@@ -3190,22 +3192,6 @@
    }
   },
   {
-   "id": "godsenadina",
-   "kind": "astral",
-   "name": "God Senadina",
-   "short": "God Senadina",
-   "pictures": {
-    "card": [
-     "astral/card/God Senadina.png"
-    ],
-    "memorial": [
-     "astral/memorial/God Senadina B.png",
-     "astral/memorial/God Senadina M.png",
-     "astral/memorial/God Senadina T.png"
-    ]
-   }
-  },
-  {
    "id": "serapeum",
    "kind": "astral",
    "name": "Serapeum",
@@ -3509,6 +3495,23 @@
      "prop/thumbnail_ma/Vita Sparkle.png"
     ]
    }
+  },
+  {
+   "id": "new",
+   "kind": "astral",
+   "name": "Senadina",
+   "short": "Senadina",
+   "pictures": {
+    "card": [
+     "astral/card/AstraMate_08.png"
+    ],
+    "memorial": [
+     "astral/memorial/AstraMate_08.png",
+     "astral/memorial/AstraMate_08 (2).png",
+     "astral/memorial/AstraMate_08 (3).png"
+    ]
+   },
+   "tags": "#senadina"
   }
  ]
 }
