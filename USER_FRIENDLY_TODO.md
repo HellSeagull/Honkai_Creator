@@ -25,11 +25,13 @@ than its author. From a customer-side review on 2026-12-15. Most important first
       title tag is still in rules.json (section 5).
 
 ## 3. README for newcomers
-- [ ] A **Getting started in 10 minutes** section: install → first recording → first card → first video.
-- [ ] Screenshots of each step, and a short GIF or video of the full Recordings → Publish flow.
-- [ ] Move the very detailed parts (pixel sizes, shadow values, face ratios) to `docs/` and keep the README about
+- [x] A **Getting started in 10 minutes** section: install → first recording → first card → first video.
+- [ ] Screenshots of each step, and a short GIF or video of the full Recordings → Publish flow. Needs captures
+      without game art (plain backdrop, starter templates, empty Library): placeholders
+      (`<!-- screenshot: ... -->`) are in README's Getting started.
+- [x] Move the very detailed parts (pixel sizes, shadow values, face ratios) to `docs/` and keep the README about
       what to click.
-- [ ] Mark YouTube upload as **optional** early on (the `.txt` + Copy tags work for uploading by hand).
+- [x] Mark YouTube upload as **optional** early on (the `.txt` + Copy tags work for uploading by hand).
 
 ## 4. First-run setup in the app
 - [ ] A first-run panel: which games, Recorder folders, channel link, intro / outro links, music folder, render
