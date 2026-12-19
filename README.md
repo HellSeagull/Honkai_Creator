@@ -5,6 +5,8 @@ Record your Honkai runs, and Honkai Studio turns them into a score card and a fi
 
 ![Honkai Studio: the Video Maker with the mode switcher open](docs/images/hero.png)
 
+![From recordings to a finished video: Recordings, Card, Clips, Music, Render, Done](docs/images/flow.gif)
+
 ## What it does
 - **Records your fights** in the background and keeps the last two minutes ready to save.
 - **Reads your score** from the recording: boss, team, score and cycles.

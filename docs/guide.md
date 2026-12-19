@@ -2,6 +2,8 @@
 
 The full guide. The short version is the [README](../README.md); every page of the documentation is listed in the [docs index](README.md). What you need to run it: [requirements](requirements.md).
 
+![The whole flow, Recordings to Done](images/flow.gif)
+
 ## The modes
 
 One window for every Honkai tool. The icon at the **top left** opens the mode switcher. A new user sees the **Simple** list (Video Maker, This week, Settings); the other modes

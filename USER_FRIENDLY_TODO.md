@@ -28,7 +28,7 @@ than its author. From a customer-side review on 2026-12-15. Most important first
 - [x] A **Getting started in 10 minutes** section: install → first recording → first card → first video.
 - [x] Screenshots of each step (README's Getting started and docs/guide.md, `docs/images/`): plain backdrop,
       starter template, empty Library, example clips and `H:\` paths, no game art.
-- [ ] A short GIF or video of the full Recordings → Publish flow (same rules: no game art, no personal paths).
+- [x] A short GIF or video of the full Recordings → Publish flow (same rules: no game art, no personal paths).
 - [x] Move the very detailed parts (pixel sizes, shadow values, face ratios) to `docs/` and keep the README about
       what to click.
 - [x] Mark YouTube upload as **optional** early on (the `.txt` + Copy tags work for uploading by hand).
