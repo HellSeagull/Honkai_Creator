@@ -11,12 +11,18 @@ than its author. From a customer-side review on 2026-12-15. Most important first
 - [x] Explain how to fill the Library from your own pictures when you have no `.xcf` to extract from.
 
 ## 2. Requirements said clearly
-- [ ] One "What you need" list at the top of the README: Windows 10/11, Python 3.12, ffmpeg (Recorder), GIMP 3
+- [x] One "What you need" list at the top of the README: Windows 10/11, Python 3.12, ffmpeg (Recorder), GIMP 3
       (optional: what it adds), NVIDIA RTX 40+ for AV1 (otherwise x264), game language for the OCR.
-- [ ] Check for GIMP in the app and say "GIMP not found: Fast renderer only" instead of failing later.
-- [ ] Check that the OCR works with the game / Windows in other languages (French, German, Chinese…), and say which
+- [x] Check for GIMP in the app and say "GIMP not found: Fast renderer only" instead of failing later.
+      (Card page Output + Settings › Folders › GIMP 3 row; found in Program Files, LOCALAPPDATA, PATH or that folder.)
+- [x] Check that the OCR works with the game / Windows in other languages (French, German, Chinese…), and say which
       ones are supported.
-- [ ] Say which servers (EU / NA / Asia…) and screen sizes are supported.
+      Documented only: English game text + the en-US Windows OCR are required (Windows UI can be any language);
+      Recordings says so when English OCR is missing. Reading other game languages (per-language words in JSON,
+      translated boss names) is not done.
+- [x] Say which servers (EU / NA / Asia…) and screen sizes are supported.
+      Documented: 16:9 recordings at any size; This week = one server time zone per game (Europe shipped). The `[EU]`
+      title tag is still in rules.json (section 5).
 
 ## 3. README for newcomers
 - [ ] A **Getting started in 10 minutes** section: install → first recording → first card → first video.

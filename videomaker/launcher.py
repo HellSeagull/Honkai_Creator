@@ -404,7 +404,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         cols, loose = self.slots()
         missing = [s.title for c in cols for s in c if not s.takes]
         if not cols:
-            return "Nothing recognised yet. Is this the recorder's folder?"
+            return idf.ocr_problem() or "Nothing recognised yet. Is this the recorder's folder?"
         if missing:
             return "Missing: " + ", ".join(missing)
         if not any(s.chosen for c in cols for s in c):

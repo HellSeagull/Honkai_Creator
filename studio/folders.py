@@ -204,6 +204,39 @@ def _game_folder(game: str, kind: str) -> Folder:
                   lambda shell: gamelib.folder(game, kind), set_, detect, reads=True)
 
 
+# ------------------------------------------------------------------ GIMP 3 (user_settings.json "gimp_folder")
+def _gimp():
+    from Template_Generator import template_engine as eng
+    return eng
+
+
+def _get_gimp(shell) -> str:
+    return _gimp().gimp_folder()
+
+
+def _gimp_default() -> str:
+    eng = _gimp()
+    return eng.gimp_folder(eng.detect_gimp() or "")
+
+
+def _set_gimp(shell, folder: str) -> str:
+    eng = _gimp()
+    if folder and not eng.gimp_in(folder):
+        return f"⚠ No gimp-console-3.exe in {Path(folder)} (or its bin folder): GIMP 3 wasn't changed."
+    cfg = UserConfig()
+    if folder:
+        cfg.data["gimp_folder"] = str(Path(folder))
+    else:
+        cfg.data.pop("gimp_folder", None)
+    cfg.save()
+    for key in ("video", "templates"):           # the Card step / Template Generator show the renderer choice again
+        v = shell.views.get(key)
+        if v is not None and hasattr(v, "redraw_later"):
+            v.redraw_later()
+    now = eng.gimp_folder()
+    return f"GIMP 3: {now}." if now else f"{eng.GIMP_MISSING} (.xcf templates need GIMP 3)."
+
+
 FOLDERS = [
     Folder("recs", "Recordings", "The Recorder's clips, one sub-folder per game (BH3, StarRail). "
            "Video Maker's Recordings step opens it.",
@@ -227,4 +260,6 @@ FOLDERS = [
     _game_folder("HI3", "game"),
     _game_folder("HI3", "cache"),
     _game_folder("HSR", "game"),             # no cache: Star Rail's names are read from its install folder
+    Folder("gimp", "GIMP 3 (optional)", "Only for .xcf templates (reading their layers, preparing them for the fast "
+           "renderer). template.json templates never need it.", _get_gimp, _set_gimp, _gimp_default, reads=True),
 ]

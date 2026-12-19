@@ -59,7 +59,7 @@ def export(stem: str, progress=lambda m: None) -> dict:
     import template_engine as eng
     gimp = eng.find_gimp()
     if not gimp:
-        return {"ok": False, "error": "gimp-console-3.exe not found (is GIMP 3 installed?)"}
+        return {"ok": False, "error": eng.GIMP_NOT_FOUND}
     xcf = xcf_of(stem)
     if not xcf.exists():
         return {"ok": False, "error": f"{xcf.name} not found"}

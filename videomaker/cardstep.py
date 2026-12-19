@@ -1042,7 +1042,14 @@ def output_path(d: Draft) -> Path:
     return next_numbered(out) if d.profile.get("numbered") else out
 
 
-GIMP_PYTHON = r"C:\Program Files\GIMP 3\bin\python.exe"
+def gimp_found() -> bool:
+    """GIMP 3 is installed (Template_Generator.template_engine.find_gimp): .xcf templates can be read and prepared."""
+    try:
+        return bool(generator().eng.find_gimp())
+    except Exception:
+        return False
+
+
 # Runs in GIMP's Python (it has GdkPixbuf, needed by the AI upscaler and the .jpg copy), exactly the
 # Template Generator's Generate: render, optional .jpg, then the description .txt.
 RUNNER = r"""
@@ -1095,10 +1102,12 @@ def render(d: Draft, progress=lambda m: None) -> dict:
     write_values(d)
     if is_json(d.stem):
         return _render_json(d, g, out, size)
-    if s.get("renderer", "auto") != "gimp" and pillow_ready(d.stem):
-        return _render_pillow(d, g, acts, out, size, upscaler, progress)
-    if not Path(GIMP_PYTHON).exists():
-        return {"ok": False, "error": f"GIMP 3's Python was not found: {GIMP_PYTHON}"}
+    gimp_py = eng.gimp_python()
+    if (s.get("renderer", "auto") != "gimp" or not gimp_py) and pillow_ready(d.stem):
+        return _render_pillow(d, g, acts, out, size, upscaler, progress)     # without GIMP: always the fast one
+    if not gimp_py:
+        return {"ok": False, "error": eng.GIMP_MISSING + ": this .xcf template isn't prepared for it yet. Install "
+                                      "GIMP 3 once to prepare it, or choose a template.json template."}
     job = {"dir": str(g.dir), "xcf": eng.template_path(d.stem), "actions": acts, "out": str(out),
            "size": size, "upscaler": upscaler, "also_jpg": bool(d.profile.get("also_jpg")),
            "stem": d.stem, "cfg": described_cfg(d)}
@@ -1107,7 +1116,7 @@ def render(d: Draft, progress=lambda m: None) -> dict:
     job_file.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
     runner.write_text(RUNNER, encoding="utf-8")
     res = {"ok": False, "error": "GIMP's Python gave no result."}
-    proc = subprocess.Popen([GIMP_PYTHON, str(runner), str(job_file)], cwd=str(g.dir), stdout=subprocess.PIPE,
+    proc = subprocess.Popen([gimp_py, str(runner), str(job_file)], cwd=str(g.dir), stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
                             creationflags=0x08000000, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     tail = []

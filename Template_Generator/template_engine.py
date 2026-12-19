@@ -957,21 +957,77 @@ def _styled_parts(markup):
 
 
 # ------------------------------------------------------- run GIMP (from GUI)
-GIMP_CANDIDATES = [
-    r"C:\Program Files\GIMP 3\bin\gimp-console-3.exe",
-    r"C:\Program Files\GIMP 3\bin\gimp-console-3.0.exe",
-]
+GIMP_EXES = ("gimp-console-3.exe", "gimp-console-3.0.exe")
+# GIMP is optional: template.json templates and prepared kits render with Pillow. Only .xcf templates need it
+# (reading their layers, preparing their kit, rendering them before that).
+GIMP_MISSING = "GIMP not found: Fast renderer only"
+GIMP_NOT_FOUND = ("GIMP 3 not found: .xcf templates need it (Settings › Folders › GIMP 3 to pick its folder). "
+                  "template.json templates render without it.")
+USER_SETTINGS = os.path.join(os.path.dirname(HERE), "user_settings.json")   # Honkai Studio's, key "gimp_folder"
+
+
+def gimp_in(folder):
+    """gimp-console-3.exe in a GIMP install folder (or its bin folder), else None."""
+    if not folder:
+        return None
+    if os.path.isfile(folder) and folder.lower().endswith(".exe"):
+        return folder
+    for sub in ("bin", ""):
+        for exe in GIMP_EXES:
+            p = os.path.join(folder, sub, exe)
+            if os.path.isfile(p):
+                return p
+    return None
+
+
+def detect_gimp():
+    """GIMP 3 where its installer puts it (for all users or just this one), or on PATH. None if not found."""
+    roots = [os.environ.get(k) for k in ("ProgramFiles", "ProgramW6432", "ProgramFiles(x86)")]
+    roots = [os.path.join(r, "GIMP 3") for r in roots if r]
+    if os.environ.get("LOCALAPPDATA"):
+        roots.append(os.path.join(os.environ["LOCALAPPDATA"], "Programs", "GIMP 3"))
+    for r in roots:
+        if (p := gimp_in(r)):
+            return p
+    import shutil
+    return next((p for p in map(shutil.which, GIMP_EXES) if p), None)
 
 
 def find_gimp():
-    return next((p for p in GIMP_CANDIDATES if os.path.exists(p)), None)
+    """gimp-console-3.exe, or None. HONKAI_GIMP (a folder or the .exe) overrides everything (empty value =
+    unset), then the folder picked in Settings › Folders, then the usual install places."""
+    env = os.environ.get("HONKAI_GIMP")
+    if env:
+        return gimp_in(env)
+    try:
+        with open(USER_SETTINGS, encoding="utf-8") as f:
+            chosen = json.load(f).get("gimp_folder", "")
+    except (OSError, ValueError, AttributeError):
+        chosen = ""
+    return gimp_in(chosen) or detect_gimp()
+
+
+def gimp_folder(exe=None):
+    """The GIMP install folder (the one holding bin\\) of exe / the GIMP found, "" if none."""
+    exe = exe if exe is not None else find_gimp()
+    if not exe:
+        return ""
+    d = os.path.dirname(exe)
+    return os.path.dirname(d) if os.path.basename(d).lower() == "bin" else d
+
+
+def gimp_python():
+    """GIMP 3's own python.exe (next to gimp-console), or None."""
+    exe = find_gimp()
+    p = exe and os.path.join(os.path.dirname(exe), "python.exe")
+    return p if p and os.path.isfile(p) else None
 
 
 def run_gimp(job, timeout=600):
     """Run a job ({'mode': 'catalog'|'render', ...}) in gimp-console. Returns result dict."""
     gimp = find_gimp()
     if not gimp:
-        return {"ok": False, "error": "gimp-console-3.exe not found (is GIMP 3 installed?)"}
+        return {"ok": False, "error": GIMP_NOT_FOUND}
     job_file = os.path.join(HERE, ".job.json")
     result_file = os.path.join(HERE, ".result.json")
     job["result"] = result_file

@@ -145,7 +145,7 @@ def run(only: str = "", index_only: bool = False, full: bool = False):
         import template_engine as eng
         gimp = eng.find_gimp()
         if not gimp:
-            sys.exit("gimp-console-3.exe not found (is GIMP 3 installed?)")
+            sys.exit(eng.GIMP_NOT_FOUND)
         for t in spec["templates"]:
             if only and only.lower() not in t["template"].lower():
                 continue

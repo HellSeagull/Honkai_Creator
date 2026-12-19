@@ -605,12 +605,17 @@ class TemplatePage(SlotForm):
         except Exception as e:
             p.text((x0 + x1) / 2, (y0 + y1) / 2, f"Template Generator not found: {e}", 12, fill=DIM, anchor="center")
             return
-        # tabs
-        tx = x0 + 20
+        # tabs: wrap onto more rows when they don't fit (the first row leaves room for "View picture")
+        last = cs.last_output(d) if d is not None else None
+        tx, ty = x0 + 20, y0 + 16
+        right = x1 - 20 - (148 + 10 if last else 0)
         for s in tabs:
             title = g.profiles.profile_for(s).get("title", s)
             tw = 34 + p.tw(title, 10, "semi")
-            b = (tx, y0 + 16, tx + tw, y0 + 48)
+            if tx > x0 + 20 and tx + tw > right:
+                tx, ty = x0 + 20, ty + 38
+                right = x1 - 20
+            b = (tx, ty, tx + tw, ty + 32)
             on = s == stem
             hot = self.hover_key == f"tg-tab:{s}"
             p.pill(b, (255, 255, 255, 235) if on else (255, 255, 255, 58 if hot else 24), False)
@@ -618,29 +623,27 @@ class TemplatePage(SlotForm):
                    anchor="center")
             self.hits.append((b, lambda s=s: self.tg_set_tab(s), f"tg-tab:{s}"))
             tx += tw + 8
-        if tabs_label:
-            p.text(tx + 8, y0 + 32, tabs_label, 9, fill=FAINT, anchor="w")
-        # view the picture of this template, right of the tabs
-        if d is not None:
-            last = cs.last_output(d)
-            if last:
-                b = (x1 - 20 - 148, y0 + 16, x1 - 20, y0 + 48)
-                self._small_pill(p, b, "View picture", lambda: self.tg_view(cs.last_output(d)), "tg-view", "watch")
-        fb = (x0 + 18, y0 + 62, x1 - 14, y1 - 12)
+        if tabs_label and p.tw(tabs_label, 9) + 16 <= right - tx:
+            p.text(tx + 8, ty + 16, tabs_label, 9, fill=FAINT, anchor="w")
+        if last:                                # view the picture of this template, right of the first row
+            b = (x1 - 20 - 148, y0 + 16, x1 - 20, y0 + 48)
+            self._small_pill(p, b, "View picture", lambda: self.tg_view(cs.last_output(d)), "tg-view", "watch")
+        ex = ty - (y0 + 16)                     # height the extra tab rows take
+        fb = (x0 + 18, y0 + 62 + ex, x1 - 14, y1 - 12)
         self._tg_form_box = fb
         if self.tg_pick is not None:
-            return self._picker(p, (x0 + 10, y0 + 58, x1 - 10, y1 - 8))
+            return self._picker(p, (x0 + 10, y0 + 58 + ex, x1 - 10, y1 - 8))
         if d is None:
             msg = (f"Reading the layers of {stem} in GIMP…" if self.tg_reading == stem
                    else self.tg_failed.get(stem) or ("No template here." if not stem else "…"))
             p.text((x0 + x1) / 2, (y0 + y1) / 2, msg, 12, "semi", fill=DIM, anchor="center", width=x1 - x0 - 80)
-            if stem in self.tg_failed:
+            if stem in self.tg_failed and cs.gimp_found():      # without GIMP, reading again can't help
                 b = ((x0 + x1) / 2 - 80, (y0 + y1) / 2 + 30, (x0 + x1) / 2 + 80, (y0 + y1) / 2 + 60)
                 self._small_pill(p, b, "Read the layers again", lambda: self.tg_read_layers(stem), "tg-reread")
             return
         spec = self.sf_active(d)
         if spec and self.sf_pick is not None and self.sf_pick["stem"] == d.stem:
-            return self.sf_picker(p, (x0 + 10, y0 + 58, x1 - 10, y1 - 8), d, spec)
+            return self.sf_picker(p, (x0 + 10, y0 + 58 + ex, x1 - 10, y1 - 8), d, spec)
         self._form(p, fb, d)
 
     def _form(self, p, box, d):
@@ -1358,6 +1361,15 @@ class TemplatePage(SlotForm):
                     width=w - LW, lines=2)
             y += ROW + 8
             rend = "json"
+        elif not cs.gimp_found():                   # an .xcf template, no GIMP: only its kit can draw it
+            self._label(p, x, y, "Renderer")
+            ready = cs.pillow_ready(d.stem)
+            hint = (f"{eng.GIMP_MISSING}. " + ("This template is prepared: cards render in a few seconds." if ready
+                    else "This template isn't prepared for it: install GIMP 3 once (or pick its folder in "
+                         "Settings › Folders) to prepare it, or use a template.json template."))
+            self._t(p, x + LW, y + 6, hint, 8, fill=GOLD_HEX if not ready else FAINT, width=w - LW, lines=3)
+            y += max(ROW, p.text_h(hint, 8, "", w - LW, 3) + 6) + 8
+            rend = "json"                           # nothing more to choose or prepare here
         else:
             self._label(p, x, y, "Renderer")
             y = self._pills(p, x + LW, y + 1, w - LW, [("auto", "Fast (no GIMP)"), ("gimp", "GIMP")], rend,
@@ -1398,7 +1410,7 @@ class TemplatePage(SlotForm):
                  ("Reset to template", lambda: self.tg_reset(d), "refresh"),
                  ("Load preset…", lambda: self.tg_load_preset(d), None),
                  ("Save preset…", lambda: self.tg_save_preset(d), None)]
-        if not cs.is_json(d.stem):
+        if not cs.is_json(d.stem) and cs.gimp_found():
             pills.append(("Re-read layers", lambda: self.tg_read_layers(d.stem), None))
         cols = 2 if w < 560 else 3
         bw = (w - 8 * (cols - 1)) / cols

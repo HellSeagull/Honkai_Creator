@@ -150,16 +150,36 @@ class Word:
     h: float
 
 
+OCR_LANGUAGE = "en-US"     # the words matched below (HUD, results screen, boss names) are the game's English text
+OCR_NO_ENGLISH = ("Windows OCR has no English: recordings are read badly or not at all. Add English (United States) "
+                  "in Windows Settings › Time & language › Language & region (the game's text language must be English).")
+_ocr_problem: str | None = None
+
+
+def ocr_problem() -> str:
+    """"" when the English Windows OCR is installed, else what to do about it (checked once, cheap)."""
+    global _ocr_problem
+    if _ocr_problem is None:
+        try:
+            from winrt.windows.globalization import Language
+            from winrt.windows.media.ocr import OcrEngine
+            _ocr_problem = "" if OcrEngine.is_language_supported(Language(OCR_LANGUAGE)) else OCR_NO_ENGLISH
+        except Exception:
+            _ocr_problem = ("The Windows OCR libraries are missing: start Honkai Studio with Honkai Studio.bat "
+                            "(it installs them).")
+    return _ocr_problem
+
+
 class Ocr:
     """Windows.Media.Ocr, English. One engine, one event loop for the whole run."""
 
     def __init__(self):
         from winrt.windows.globalization import Language
         from winrt.windows.media.ocr import OcrEngine
-        self.engine = OcrEngine.try_create_from_language(Language("en-US")) or \
+        self.engine = OcrEngine.try_create_from_language(Language(OCR_LANGUAGE)) or \
             OcrEngine.try_create_from_user_profile_languages()
         if self.engine is None:
-            raise RuntimeError("Windows OCR is not available (Settings > Language: add English).")
+            raise RuntimeError(OCR_NO_ENGLISH)
         self.loop = asyncio.new_event_loop()
 
     def lines(self, img: Image.Image, box=None, scale=1.0) -> list[list[Word]]:
