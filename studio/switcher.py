@@ -5,6 +5,7 @@ Flyout is the panel itself (a borderless window over the side bar, closed by a c
 """
 from __future__ import annotations
 
+import json
 import tkinter as tk
 
 from PIL import Image, ImageDraw, ImageFilter, ImageGrab, ImageTk
@@ -25,9 +26,13 @@ MODES = {
     "settings": ("Settings", "", "Look, folders, Recorder hotkeys, setup"),
 }
 MODE_KEYS = list(MODES)
+SIMPLE = ("video", "week")           # the Simple list (Settings is always shown, after the rest); every other mode is Advanced
+ADVANCED = [k for k in MODES if k not in SIMPLE and k != "settings"]
 DIVIDER_BEFORE = "settings"          # a line between the tools and Settings
+FOLD_ROW = 44
+ADV_ROW = 34                         # an Advanced mode: one compact line (icon + name)
 TOOLS = {   # separate programs, started from the panel
-    "recorder": ("Recorder", "", "Tray recorder (hotkeys: Settings › Recorder)"),
+    "recorder": ("Recorder", "", "Tray recorder"),
 }
 CHEVRON = ""
 ICONS = "Segoe Fluent Icons"
@@ -51,6 +56,40 @@ def draw_switch(view, p, mode: str):
     p.icon(cx, cy + 24, CHEVRON, 8, DIM if hot else FAINT)
     if shell is not None:
         view.hits.append(((6, 8, SIDE_W - 6, 80), lambda: shell.open_switcher(view), "mode-switch"))
+
+
+def _state() -> dict:
+    from studio.appearance import STATE
+    try:
+        d = json.loads(STATE.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def advanced_open() -> bool:
+    """Whether the Advanced modes are unfolded (studio.json "advanced_open"). Not set yet: decided once, here, and
+    saved: unfolded for someone who already uses the app (settings in use, or the last mode is an advanced one),
+    folded for a new user. Call it before first-run Setup writes anything."""
+    st = _state()
+    if "advanced_open" in st:
+        return bool(st["advanced_open"])
+    try:
+        from studio import firstrun
+        used = firstrun.existing_user()
+    except Exception:
+        used = False
+    val = used or st.get("mode") in ADVANCED
+    set_advanced_open(val)
+    return val
+
+
+def set_advanced_open(val: bool):
+    from studio.appearance import STATE
+    try:
+        STATE.write_text(json.dumps({**_state(), "advanced_open": bool(val)}, indent=2), encoding="utf-8")
+    except OSError:
+        pass
 
 
 def _rounded(size, r) -> Image.Image:
@@ -97,7 +136,9 @@ class Flyout(tk.Toplevel):
         self.hover = None
         self.rows: list[tuple[tuple, str, str]] = []           # (box, kind, key)
         k = self.k
-        h = self.TOP + len(MODES) * self.ROW + 14 + 40 + len(TOOLS) * self.TOOL_ROW + 14
+        self.open = advanced_open()
+        self.layout = self.build_layout()
+        h = self.height()
         self.w, self.h = round(self.W * k), round(h * k)
         x = shell.winfo_rootx() + round((SIDE_W - 6) * k)
         y = shell.winfo_rooty() + round(12 * k)
@@ -112,6 +153,22 @@ class Flyout(tk.Toplevel):
         self.bind("<FocusOut>", lambda e: self.after(80, self.lost_focus))
         self.draw()
         self.after(10, self.focus_force)
+
+    def height(self) -> int:
+        rows = {"mode": self.ROW, "adv": ADV_ROW, "fold": FOLD_ROW, "rule": 14}
+        return self.TOP + sum(rows[kind] for kind, _ in self.layout) + 8 + 32 + len(TOOLS) * self.TOOL_ROW + 14
+
+    def build_layout(self) -> list[tuple[str, str]]:
+        """Rows top to bottom: Simple modes, the Advanced fold (+ its modes when unfolded; folded, only the current
+        mode if it is an advanced one), a rule, Settings."""
+        rows = [("mode", k) for k in SIMPLE]
+        rows.append(("fold", ""))
+        if self.open:
+            rows += [("adv", k) for k in ADVANCED]
+        elif self.shell.active in ADVANCED:
+            rows.append(("adv", self.shell.active))
+        rows += [("rule", ""), ("mode", DIVIDER_BEFORE)]
+        return rows
 
     def backdrop(self, x, y) -> Image.Image:
         """What is under the panel, blurred (frosted glass)."""
@@ -145,11 +202,45 @@ class Flyout(tk.Toplevel):
         self.rows = []
         texts.append((K(20), K(24), "HONKAI STUDIO", (UI_SEMI, 8), FAINT, "w"))
         y = self.TOP
-        for key, (name, glyph, line) in MODES.items():
-            if key == DIVIDER_BEFORE:
+        for kind, key in self.layout:
+            if kind == "rule":
                 rule = Image.new("RGBA", (K(self.W - 40), max(1, K(1))), (255, 255, 255, 40))
                 img.alpha_composite(rule, (K(20), K(y + 4)))
                 y += 14
+                continue
+            if kind == "fold":
+                box = (8, y, self.W - 8, y + FOLD_ROW - 6)
+                self.rows.append((box, "fold", ""))
+                hot = self.hover == "fold"
+                if hot:
+                    _tint(img, tuple(K(v) for v in box), (255, 255, 255, 30), K(10))
+                cy = y + (FOLD_ROW - 6) / 2
+                texts.append((K(40), K(cy), "\ue70d" if not self.open else "\ue70e", (ICONS, 11),
+                              YELLOW_HEX if hot else DIM, "center"))
+                texts.append((K(72), K(cy), "ADVANCED", (UI_SEMI, 8), WHITE if hot else FAINT, "w"))
+                n = len(ADVANCED)
+                texts.append((K(self.W - 22), K(cy), f"{n} more modes" if not self.open else "fold",
+                              (UI, 8), DIM if hot else FAINT, "e"))
+                y += FOLD_ROW
+                continue
+            name, glyph, line = MODES[key]
+            if kind == "adv":
+                box = (8, y, self.W - 8, y + ADV_ROW - 4)
+                self.rows.append((box, "mode", key))
+                active, hot = key == self.shell.active, self.hover == key
+                if hot or active:
+                    _tint(img, tuple(K(v) for v in box), (255, 255, 255, 30 if hot else 16), K(10))
+                cy = y + (ADV_ROW - 4) / 2
+                d = K(26)
+                img.alpha_composite(_circle(d, (255, 255, 255, 40) if hot else (255, 255, 255, 22)),
+                                    (K(40) - d // 2, K(cy) - d // 2))
+                if active:
+                    img.alpha_composite(_ring(d, GOLD + (255,), 2), (K(40) - d // 2, K(cy) - d // 2))
+                    img.alpha_composite(Image.new("RGBA", (K(3), K(18)), GOLD + (255,)), (K(8), K(cy - 9)))
+                texts.append((K(40), K(cy), glyph, (ICONS, 11), YELLOW_HEX if hot else WHITE, "center"))
+                texts.append((K(66), K(cy), name, (UI_SEMI, 10), WHITE, "w"))
+                y += ADV_ROW
+                continue
             box = (8, y, self.W - 8, y + self.ROW - 6)
             self.rows.append((box, "mode", key))
             active = key == self.shell.active
@@ -215,7 +306,25 @@ class Flyout(tk.Toplevel):
         if not hit:
             return
         kind, key = hit
-        if kind == "mode":
+        if kind == "fold":
+            set_advanced_open(not self.open)
+            self.open = not self.open
+            self.relayout()
+        elif kind == "mode":
             self.shell.switch(key)
         else:
             self.shell.run_tool(key)
+
+    def relayout(self):
+        """Fold / unfold: the panel grows or shrinks in place (same top left corner), then is redrawn."""
+        self.layout = self.build_layout()
+        self.h = round(self.height() * self.k)
+        x, y = self.winfo_x(), self.winfo_y()
+        self.geometry(f"{self.w}x{self.h}+{x}+{y}")
+        self.withdraw()                                  # so the blurred backdrop does not capture the old panel
+        self.update_idletasks()
+        self.bg = self.backdrop(x, y)
+        self.cv.configure(height=self.h)
+        self.draw()
+        self.deiconify()
+        self.after(10, self.focus_force)

@@ -69,6 +69,7 @@ class Shell(BaseTk):
         self._bound: list[str] = []
         self.flyout: switcher.Flyout | None = None
         self.protocol("WM_DELETE_WINDOW", self.close)
+        switcher.advanced_open()                          # decided once, before Setup writes anything (new user: folded)
         first = not mode and _first_run()
         mode = mode if mode in switcher.MODE_KEYS else read_state().get("mode", "video")
         self.switch("settings" if first else mode if mode in switcher.MODE_KEYS else "video", **opts)

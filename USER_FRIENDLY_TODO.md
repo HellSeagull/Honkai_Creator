@@ -69,9 +69,11 @@ than its author. From a customer-side review on 2026-12-15. Most important first
       short name, other names, hashtags, YouTube tags, type, picture.)*
 
 ## 7. Simple and Advanced
-- [ ] A **Simple** mode list: Recordings → Card → Clips / Music → Render → Done / Publish, This week.
-- [ ] **Advanced** (folded): Phase Study, Looks, Template Editor, Library, Card Maker, BG Remover, Music Video,
-      Score History.
+- [x] A **Simple** mode list: Recordings → Card → Clips / Music → Render → Done / Publish, This week. *(Video Maker, This
+      week, Settings; `SIMPLE` in `studio/switcher.py`, the only list.)*
+- [x] **Advanced** (folded): Phase Study, Looks, Template Editor, Library, Card Maker, BG Remover, Music Video,
+      Score History. *(+ Template Generator; every mode not in `SIMPLE`. Folded for a new user, unfolded for an existing
+      one; state in `studio.json` `advanced_open`.)*
 
 ## 8. More games (later)
 - [ ] Use the per-game JSON design to add Genshin Impact and Zenless Zone Zero presets (the Recorder already records

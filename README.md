@@ -1,7 +1,9 @@
 # Honkai Studio
 
-One window for every Honkai tool. The icon at the **top left** opens the mode switcher:
-- **Video Maker**: Recordings → Card → Clips → Music → Render → Done (below).
+One window for every Honkai tool. The icon at the **top left** opens the mode switcher. A new user sees the **Simple** list (Video Maker, This week, Settings); the other modes
+are folded under **ADVANCED** (one click unfolds them, and it is remembered). If you already use the app, Advanced
+starts unfolded. Folding only hides rows: the mode you are in always stays listed.
+- **Video Maker** (Simple): Recordings → Card → Clips → Music → Render → Done (below).
 - **BG Remover**: cuts a character out of its background, transparent PNG up to 4K (`BG_Remover\README.md`).
 - **Card Maker**: Star Rail character cards from HoYoLAB or by hand (`Card_Maker\README.md`).
 - **Template Generator**: the Card step's page with **every** template (cards and thumbnails), nothing pre-filled. Same settings,

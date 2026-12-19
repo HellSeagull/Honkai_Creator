@@ -141,6 +141,7 @@ def tile_picture(pic: Image.Image, size, R, dim=False) -> Image.Image:
 @_cached
 def ribbon_band(w, h, fade) -> Image.Image:
     """The violet band under the title ribbon, fading out at both ends."""
+    w, h = max(1, w), max(1, h)                      # a transient tiny window must not raise
     band = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     bd = ImageDraw.Draw(band)
     for x in range(w):
