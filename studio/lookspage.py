@@ -251,24 +251,40 @@ class LooksPage(CanvasPage, tk.Frame):
         got = self._prev_cache.get(key)
         if got is not None:
             return got
-        try:
-            im = Image.open(path).convert("RGBA")
-        except OSError:
+
+        def make():
+            try:
+                im = Image.open(path).convert("RGBA")
+            except OSError:
+                return None
+            im.thumbnail((WORK, WORK), Image.LANCZOS)
+            im = F.apply(im, cols)
+            arr = np.asarray(im, np.float32) / 255
+            if shs:
+                from Template_Generator import piltext
+                for sh in shs:
+                    sh = dict(sh)
+                    sh["grow-radius"] = sh.pop("grow_radius", 0)
+                    arr, _, _ = piltext.drop_shadow(arr, sh)
+            out = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
+            out.thumbnail((box_w, box_h), Image.LANCZOS)
+            return out
+
+        def keep(out):
+            if len(self._prev_cache) > 24:
+                self._prev_cache.clear()
+            self._prev_cache[key] = out
+        if not getattr(self, "_prev_once", False):   # the first one (a big Library picture, a second or so): in the
+            def done(out):                               # background, the page shown meanwhile
+                self._prev_once = True
+                if out is not None:
+                    keep(out)
+                    self.redraw_later()
+            self.in_background("preview", make, done)
             return None
-        im.thumbnail((WORK, WORK), Image.LANCZOS)
-        im = F.apply(im, cols)
-        arr = np.asarray(im, np.float32) / 255
-        if shs:
-            from Template_Generator import piltext
-            for sh in shs:
-                sh = dict(sh)
-                sh["grow-radius"] = sh.pop("grow_radius", 0)
-                arr, _, _ = piltext.drop_shadow(arr, sh)
-        out = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
-        out.thumbnail((box_w, box_h), Image.LANCZOS)
-        if len(self._prev_cache) > 24:
-            self._prev_cache.clear()
-        self._prev_cache[key] = out
+        out = make()
+        if out is not None:
+            keep(out)
         return out
 
     # ------------------------------------------------------------ events
@@ -377,7 +393,7 @@ class LooksPage(CanvasPage, tk.Frame):
         self.begin_paint()
         p = Paint(self.base(W, H), self.k, self._base[0] if self._base else None)
         self.layout(p, W / self.k, H / self.k)
-        self.present(p)
+        self.present(p, self._base[1] if self._base else None)
 
     def button(self, p, box, label, fn, key, on=False, enabled=True):
         hot = self.hover_key == key

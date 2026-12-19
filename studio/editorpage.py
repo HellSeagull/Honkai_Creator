@@ -394,12 +394,24 @@ class EditorPage(CanvasPage, tk.Frame):
         key = (self.stem, json.dumps(self.t, sort_keys=True), json.dumps(cfg, sort_keys=True), pw, ph, jt.mtime(self.stem))
         if self._preview and self._preview[0] == key:
             return self._preview[1]
-        jt._cache[self.stem] = (float("inf"), self.t)        # draw what's on screen, saved or not
-        try:
-            card = jt.compose(self.stem, cfg)
-        finally:
-            jt._cache.pop(self.stem, None)
-        card.thumbnail((pw, ph), Image.LANCZOS)
+        stem, t = self.stem, copy.deepcopy(self.t)
+
+        def make():
+            jt._cache[stem] = (float("inf"), t)              # draw what's on screen, saved or not
+            try:
+                card = jt.compose(stem, cfg)
+            finally:
+                jt._cache.pop(stem, None)
+            card.thumbnail((pw, ph), Image.LANCZOS)
+            return card
+        if self._preview is None:       # the first one opens the Library pictures (seconds): made in the background
+            def done(card):
+                if card is not None and self._preview is None:
+                    self._preview = (key, card)
+                    self.redraw_later()
+            self.in_background("preview", make, done)
+            return None
+        card = make()
         self._preview = (key, card)
         return card
 
@@ -651,7 +663,7 @@ class EditorPage(CanvasPage, tk.Frame):
         self.begin_paint()
         p = Paint(self.base(W, H), self.k, self._base[0] if self._base else None)
         self.layout(p, W / self.k, H / self.k)
-        self.present(p)
+        self.present(p, self._base[1] if self._base else None)
 
     def layout(self, p: Paint, w: float, h: float):
         draw_switch(self, p, "editor")
@@ -752,6 +764,8 @@ class EditorPage(CanvasPage, tk.Frame):
         im = self.preview(p.K(W * s), p.K(H * s))
         if im is not None:
             p.paste(im, ox, oy)
+        else:
+            p.text(ox + W * s / 2, oy + H * s / 2, "Drawing the preview…", 10, fill=DIM, anchor="center")
         area = (ox - HANDLE - 4, oy - HANDLE - 4, ox + W * s + HANDLE + 4, oy + H * s + HANDLE + 4)
         self.drags.append((area, BoxDrag(self, area)))
         k = self.k

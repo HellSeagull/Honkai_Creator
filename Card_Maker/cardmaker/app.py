@@ -724,6 +724,7 @@ class CardMaker(CanvasPage, tk.Frame):
             sw = round(SIDE_W * self.k)
             img.alpha_composite(Image.new("RGBA", (sw, H), SIDEBAR), (0, 0))
             img.alpha_composite(Image.new("RGBA", (1, H), (255, 255, 255, 30)), (sw, 0))
+            self._bare = img.copy()                   # without the panels: what a mode change slides them over
             k = self.k
             for name, (x0, y0, x1, y1) in self.panels(W / k, H / k).items():
                 tint = (10, 8, 30, 110) if name == "notes" else (18, 14, 48, 120)
@@ -739,8 +740,9 @@ class CardMaker(CanvasPage, tk.Frame):
         W, H = max(self.cv.winfo_width(), 400), max(self.cv.winfo_height(), 300)
         self.begin_paint()
         p = Paint(self.base(W, H), self.k)
+        p.glass_boxes = [tuple(round(v * self.k) for v in b) for b in self.panels(W / self.k, H / self.k).values()]
         self.layout(p, W / self.k, H / self.k)
-        self.present(p)
+        self.present(p, getattr(self, "_bare", None))
 
     def rrect(self, p: Paint, box, r, color):
         x0, y0, x1, y1 = p.B(box)

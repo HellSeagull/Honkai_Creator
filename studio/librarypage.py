@@ -67,6 +67,7 @@ def _rr(w, h, r, color) -> Image.Image:
 
 
 class LibraryPage(CanvasPage, tk.Frame):
+    preload = False      # not built ahead: its first picture opens every thumbnail on screen, repainting as they come
     round_button = Recordings.round_button
     fit = Recordings.fit
 

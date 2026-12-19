@@ -8,7 +8,9 @@ fields over it. Doing that again for every mouse move was what made the app feel
   hover             a light overlay drawn on the canvas over the hot spot: moving the mouse never repaints
   double clicks     a quick second click is a click (Tk would otherwise eat it as a double-click)
   sliders           drag a value: only the knob and its preview move while dragging, one repaint at the end
-  slide()           the next present() slides the new page in from the side
+  slide()           the next present() slides the new page in from the side; slide_in() slides the page as it is
+                    (the shell, on a mode change: from below / above)
+  in_background()   a slow picture (a template preview…) made in a thread, the page shown meanwhile
 
 A page using it keeps self.cv (the canvas), self.k (screen scaling), self.hits [(box, fn, key)] in 96-dpi
 units, and redraw() / redraw_later(). It calls init_canvas_page() after making its canvas.
@@ -16,6 +18,7 @@ units, and redraw() / redraw_later(). It calls init_canvas_page() after making i
 from __future__ import annotations
 
 import colorsys
+import threading
 import time
 import tkinter as tk
 from types import SimpleNamespace
@@ -107,19 +110,30 @@ class CanvasPage:
     def present(self, p, base=None):
         """Show p: refill the picture, place its text and the entry fields. base = the backdrop alone (the
         page's base picture), needed for the slide."""
+        going = self._anim if self._anim is not None and self._anim.get("mode") else None
         if self._anim is not None:
             self._cp_finish_anim()
-        if self._slide and base is not None and self._prev is not None and self._prev.size == p.img.size:
+        same = base is not None and self._prev is not None and self._prev.size == p.img.size
+        if self._slide and same:
             direction, self._slide = self._slide, 0
             self._cp_show(p.img)
             self._cp_place(p)
             self._cp_start_slide(p, base, direction)
+        elif going is not None and same:            # repainted while a mode slides in: the new picture goes on sliding
+            self._cp_show(p.img)
+            self._cp_place(p)
+            self._cp_start_slide(p, base, going["dir"], going["axis"], t0=going["t0"], mode=True)
         else:
             self._slide = 0
             self._cp_show(p.img)
             self._cp_place(p)
         self._prev = p.img
+        self._shown = (p.img, list(getattr(p, "glass_boxes", [])), base) if base is not None else None
         self._cp_rehover()
+        done = self.__dict__.get("_after_present")
+        if done is not None and p.img.size == (self.cv.winfo_width(), self.cv.winfo_height()):
+            del self._after_present                 # the shell waits for a picture of the right size before showing
+            done()                                  # the mode
 
     def _cp_rehover(self):
         """After a repaint the thing under the mouse may have changed (a picker opened over the button clicked):
@@ -271,10 +285,29 @@ class CanvasPage:
         """The next present() slides the page in: 1 from the right (a later step), -1 from the left."""
         self._slide = 1 if direction > 0 else -1
 
-    def _cp_start_slide(self, p, base: Image.Image, direction: int):
+    def slide_in(self, direction: int, axis: str = "y") -> bool:
+        """Slide the page's panels in as they are now, without a repaint (the shell, on a mode change: 1 from
+        below, -1 from above). False when there is nothing to slide (no picture yet, or no backdrop given)."""
+        shown = getattr(self, "_shown", None)
+        if self._anim is not None:
+            self._cp_finish_anim()
+        if not shown or shown[0] is not self._prev:
+            return False
+        img, boxes, base = shown
+        return self._cp_start_slide(SimpleNamespace(img=img, glass_boxes=boxes), base, 1 if direction > 0 else -1,
+                                    axis, mode=True)
+
+    def end_slide(self):
+        """Stop a slide at once (its picture shown in place)."""
+        if self._anim is not None:
+            self._cp_finish_anim()
+
+    def _cp_start_slide(self, p, base: Image.Image, direction: int, axis: str = "x", t0: float | None = None,
+                        mode: bool = False) -> bool:
         """Each outer panel of the new page becomes its own opaque picture that slides in (with the text and
         fields over it); the backdrop, the title and the buttons stay. (No see-through picture: Tk is very
-        slow with those at this size.)"""
+        slow with those at this size.) axis "x": from the side (a page of a mode), "y": from below / above (a
+        mode change). t0: carry on a slide started then (the page was repainted meanwhile)."""
         k = self.k
         img = p.img
         boxes = [b for b in getattr(p, "glass_boxes", []) if (b[2] - b[0]) * (b[3] - b[1]) > (200 * k) ** 2]
@@ -282,17 +315,18 @@ class CanvasPage:
                                              and o[3] >= b[3] for o in boxes)]
         outer = list(dict.fromkeys(outer))
         if not outer or base.size != img.size:
-            return
+            return False
         under = img.copy()
         for b in outer:
             under.paste(base.crop(b), b[:2])
         self._cp_show(under)
-        dx = round(SLIDE_PX * k) * direction
+        d = round(SLIDE_PX * k) * direction
+        dx, dy = (d, 0) if axis == "x" else (0, d)
         items, photos = [], []
         for b in outer:
             ph = ImageTk.PhotoImage(img.crop(b).convert("RGB"))
             photos.append(ph)
-            it = self.cv.create_image(b[0] + dx, b[1], image=ph, anchor="nw", tags=("slide",))
+            it = self.cv.create_image(b[0] + dx, b[1] + dy, image=ph, anchor="nw", tags=("slide",))
             self.cv.tag_raise(it, self._img_item)
             items.append(it)
         # the sidebar stays on top: a panel sliding in from the left passes under it, not over it
@@ -313,12 +347,15 @@ class CanvasPage:
         def inside(i):
             c = self.cv.coords(i)
             return c and any(b[0] <= c[0] <= b[2] and b[1] <= c[1] <= b[3] for b in outer)
-        moving = [i for i in self.cv.find_withtag("t") + self.cv.find_withtag("w") if inside(i)]
+        skip = {self._img_item, still, *items}             # text, fields, knobs, previews… over a panel move with it
+        moving = [i for i in self.cv.find_all() if i not in skip and inside(i)]
         for i in moving:
-            self.cv.move(i, dx, 0)
-        self._anim = {"t0": time.perf_counter(), "dx": dx, "at": dx, "items": items, "moving": moving, "still": still,
-                      "img": img, "job": None}
+            self.cv.move(i, dx, dy)
+        self._anim = {"t0": t0 if t0 is not None else time.perf_counter(), "dx": dx, "dy": dy, "at": (dx, dy),
+                      "items": items, "moving": moving, "still": still, "img": img, "job": None, "mode": mode,
+                      "dir": direction, "axis": axis}
         self._cp_anim_step()
+        return True
 
     def _cp_anim_step(self):
         a = self._anim
@@ -326,13 +363,13 @@ class CanvasPage:
             return
         t = min(1.0, (time.perf_counter() - a["t0"]) * 1000 / SLIDE_MS)
         ease = 1 - (1 - t) ** 3
-        at = round(a["dx"] * (1 - ease))
-        step = at - a["at"]
-        if step:
+        at = (round(a["dx"] * (1 - ease)), round(a["dy"] * (1 - ease)))
+        sx, sy = at[0] - a["at"][0], at[1] - a["at"][1]
+        if sx or sy:
             for i in a["items"]:
-                self.cv.move(i, step, 0)
+                self.cv.move(i, sx, sy)
             for i in a["moving"]:
-                self.cv.move(i, step, 0)
+                self.cv.move(i, sx, sy)
             a["at"] = at
         if t >= 1.0:
             return self._cp_finish_anim()
@@ -347,13 +384,41 @@ class CanvasPage:
                 self.after_cancel(a["job"])
             except tk.TclError:
                 pass
-        if a["at"]:
+        if any(a["at"]):
             for i in a["moving"]:
-                self.cv.move(i, -a["at"], 0)
+                self.cv.move(i, -a["at"][0], -a["at"][1])
         for i in a["items"] + [a["still"]]:
             self.cv.delete(i)
         self._layer_photo = None
         self._cp_show(a["img"])
+
+    # ------------------------------------------------------------ slow work off the window's thread
+    def in_background(self, key, work, done):
+        """Run work() in a thread (Pillow only: no Tk there) and done(result) back in the window's thread, for a
+        picture that can take seconds (the page shows without it meanwhile). One at a time per key; an error is
+        printed and gives done(None)."""
+        running = self.__dict__.setdefault("_bg_running", set())
+        if key in running:
+            return
+        running.add(key)
+        box: list = []
+
+        def run():
+            try:
+                box.append(work())
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                box.append(None)
+        th = threading.Thread(target=run, daemon=True)
+        th.start()
+
+        def check():
+            if th.is_alive():
+                return self.after(40, check)
+            running.discard(key)
+            done(box[0] if box else None)
+        self.after(40, check)
 
 
 class AreaDrag:

@@ -164,7 +164,7 @@ class HistoryPage(CanvasPage, tk.Frame):
         self.begin_paint()
         p = Paint(self.base(W, H), self.k, self._base[0] if self._base else None)
         self.layout(p, W / self.k, H / self.k)
-        self.present(p)
+        self.present(p, self._base[1] if self._base else None)
 
     def layout(self, p: Paint, w: float, h: float):
         draw_switch(self, p, "history")

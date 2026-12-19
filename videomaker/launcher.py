@@ -55,6 +55,7 @@ from .pages.done import PublishDialog  # noqa: F401
 class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, DonePage, ProjectPage, TemplatePage,
                  CanvasPage, tk.Frame):
     """Video Maker mode of Honkai Studio (studio.shell): Recordings -> Card -> Clips -> Music -> Render -> Done."""
+    preload = False      # not built ahead: it scans the Recordings folder, reads every take (OCR) and watches it
     def __init__(self, master, folder: str | None = None):
         super().__init__(master, bg="#120e30")
         self.shell = master

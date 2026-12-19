@@ -38,7 +38,7 @@ User-facing docs: `README.md` (short, for casual users; keeps a "Publish on YouT
     `Card_Maker/secrets/`), game art, `.xcf` templates or user settings/caches.
 14. **Canvas pages share `studio/canvaspage.py`** (CanvasPage): repaint = `begin_paint()` → Paint → `present(p, base)`.
     Hover is an overlay (`set_hover`), never a repaint: page code must not repaint on mouse moves. Values dragged
-    live use `Slider` (`self.drags`; an area drawn on a picture: `AreaDrag`); `slide(direction)` before a page change animates it. Settings files are
+    live use `Slider` (`self.drags`; an area drawn on a picture: `AreaDrag`); `slide(direction)` before a page change animates it (`slide_in()` = the shell's mode change: pass `present(p, base)` so panels can slide). A picture that takes seconds (first template preview…) goes through `in_background()`, never in a first paint. Settings files are
     watched with `studio/watch.py` (no reload buttons). In-app JSON editing uses `studio/sheet.py`.
 15. **Text never leaves its box**: measure with `p.tw()` / `p.wrap()` / `p.text(..., width=, lines=)` / `self.fit()`.
     No `7.2 * len(text)` width guesses, no wrapped text without a reserved height.
@@ -61,7 +61,9 @@ apply here. Typical tiers in this project:
 ```
 main.py                 # entry: shell (no args) + Video Maker CLI (--study, --phases, --inbox, --identify…)
 Honkai Studio.bat      # launcher: creates .venv, installs libs, starts pythonw main.py
-studio/                # shell.py (window + modes), switcher.py, settings.py, appearance.py (backdrop), folders.py,
+studio/                # shell.py (window + modes: VIEWS table; a warm-up thread imports them, idle modes are built + painted
+                        #  ahead hidden, class attr `preload = False` opts out (Recordings, Music Video, Library: they scan
+                        #  folders); a mode change waits for the new mode's picture, then CanvasPage.slide_in), switcher.py, settings.py, appearance.py (backdrop), folders.py,
                         # canvaspage.py (shared page base), sheet.py (JSON settings sheet), watch.py (file watcher), librarypage.py,
                         # (librarypage.py "From game" view: animestudio/staging.py reads work/library read-only, Update runs gamelib
                         #  in a studio/jobs.py Job; pictures enter library.json only by lib.add_picture copies)

@@ -51,20 +51,55 @@ def _cached(fn):
     return wrap
 
 
-@_cached
-def rr_mask(size, r) -> Image.Image:
+def _rr_mask_ss(size, r) -> Image.Image:
     w, h = size
     m = Image.new("L", (w * SS, h * SS), 0)
     ImageDraw.Draw(m).rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), r * SS, fill=255)
     return m.resize((w, h), Image.LANCZOS)
 
 
-@_cached
-def rr_outline(size, r, color, width=1) -> Image.Image:
+def _rr_outline_ss(size, r, color, width=1) -> Image.Image:
     w, h = size
     m = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
     ImageDraw.Draw(m).rounded_rectangle((0, 0, w * SS - 1, h * SS - 1), r * SS, outline=color, width=width * SS)
     return m.resize((w, h), Image.LANCZOS)
+
+
+def _corners(full: Image.Image, w, h, c):
+    """full: a small finished shape (2c × 2c); its four c × c corners and where they go in a w × h one."""
+    return [(full.crop((0, 0, c, c)), (0, 0)), (full.crop((c, 0, 2 * c, c)), (w - c, 0)),
+            (full.crop((0, c, c, 2 * c)), (0, h - c)), (full.crop((c, c, 2 * c, 2 * c)), (w - c, h - c))]
+
+
+# A big panel's shape drawn 3× bigger took most of a page's first paint: only the corners need the smooth edge, so a
+# small shape is drawn that way and its corners (and edges) are spread to the full size (the same pixels).
+@_cached
+def rr_mask(size, r) -> Image.Image:
+    w, h = size
+    c = r + 3                                      # the rounded part, plus the filter's reach
+    if r <= 0 or 2 * c >= min(w, h):
+        return _rr_mask_ss(size, r)
+    m = Image.new("L", (w, h), 255)
+    for im, at in _corners(_rr_mask_ss((2 * c, 2 * c), r), w, h, c):
+        m.paste(im, at)
+    return m
+
+
+@_cached
+def rr_outline(size, r, color, width=1) -> Image.Image:
+    w, h = size
+    c = r + width + 3
+    if r <= 0 or 2 * c >= min(w, h):
+        return _rr_outline_ss(size, r, color, width)
+    full = _rr_outline_ss((2 * c, 2 * c), r, color, width)
+    m = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    m.paste(full.crop((c, 0, c + 1, c)).resize((w - 2 * c, c)), (c, 0))             # top and bottom edges
+    m.paste(full.crop((c, c, c + 1, 2 * c)).resize((w - 2 * c, c)), (c, h - c))
+    m.paste(full.crop((0, c, c, c + 1)).resize((c, h - 2 * c)), (0, c))             # left and right edges
+    m.paste(full.crop((c, c, 2 * c, c + 1)).resize((c, h - 2 * c)), (w - c, c))
+    for im, at in _corners(full, w, h, c):
+        m.paste(im, at)
+    return m
 
 
 def glass(bg: Image.Image, box, r=18, tint=GLASS, edge=GLASS_EDGE, blur=16):
@@ -218,8 +253,24 @@ def _wall_key() -> tuple:
         return ()
 
 
+_backdrops: dict = {}
+
+
 def backdrop(size, picture: Image.Image | None, wallpaper=False) -> Image.Image:
-    """The wallpaper (icons/background.*) or a recording frame, washed in violet, darker on the left where the text is."""
+    """The wallpaper (icons/background.*) or a recording frame, washed in violet, darker on the left where the text is.
+    The last few are kept: every mode paints the same one, and making it is most of a page's first paint."""
+    pic = None if picture is None else (picture.size, picture.mode, picture.resize((16, 9), Image.BOX).tobytes())
+    key = (tuple(size), bool(wallpaper), _strength() if picture is not None and wallpaper else None, pic)
+    got = _backdrops.get(key)
+    if got is None:
+        got = _make_backdrop(size, picture, wallpaper)
+        if len(_backdrops) >= 3:
+            _backdrops.pop(next(iter(_backdrops)), None)
+        _backdrops[key] = got
+    return got.copy()
+
+
+def _make_backdrop(size, picture: Image.Image | None, wallpaper=False) -> Image.Image:
     w, h = size
     base = sky(size)
     if picture is not None:

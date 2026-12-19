@@ -72,6 +72,7 @@ def safe_name(s: str) -> str:
 
 
 class MusicVideoPage(CanvasPage, tk.Frame):
+    preload = False      # not built ahead: it analyses the last song and studies every chosen video in the background
     round_button = Recordings.round_button
     big_button = Recordings.big_button
     notices = Recordings.notices

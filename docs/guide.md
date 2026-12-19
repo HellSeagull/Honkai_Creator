@@ -8,7 +8,9 @@ The full guide. The short version is the [README](../README.md); every page of t
 
 One window for every Honkai tool. The icon at the **top left** opens the mode switcher. A new user sees the **Simple** list (Video Maker, This week, Settings); the other modes
 are folded under **ADVANCED** (one click unfolds them, and it is remembered). If you already use the app, Advanced
-starts unfolded. Folding only hides rows: the mode you are in always stays listed.
+starts unfolded. Folding only hides rows: the mode you are in always stays listed. While you are idle, the modes of the
+list get ready in the background (Video Maker, Music Video and Library wait for your first visit: they read your
+folders), so changing mode slides the new one in at once.
 - **Video Maker** (Simple): Recordings → Card → Clips → Music → Render → Done (below).
 - **BG Remover**: cuts a character out of its background, transparent PNG up to 4K ([`BG_Remover/README.md`](../BG_Remover/README.md)).
 - **Card Maker**: Star Rail character cards from HoYoLAB or by hand ([`Card_Maker/README.md`](../Card_Maker/README.md)).
