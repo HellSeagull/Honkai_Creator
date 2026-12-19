@@ -6,7 +6,11 @@
     "Template_Thumbnail": "{teams}\n\n{tags} #honkaiimpact3rd #hi3",
     "Template_HSR_Starward": "Honkai Star Rail : {mode} Starward {version} Week {week}\n\n{teams}\n\nS5 DDD counts as +1 like BP Lightcones for me.\n\nChannel : {channel}\n\n{chapters}\n\n#honkaistarrail {mode_tags} #starward #starwardmode #honkaistarrailgameplay #hsr #崩坏星穹铁道 #崩壊スターレイル {tags}",
     "HSR_Anomaly": "Honkai Star Rail : Anomaly Arbitration v{version}\n\n{teams}\n\nChannel : {channel}\n\n{chapters}\n\n#honkaistarrail #anomalyarbitration #aa #虚构叙事 #虚構叙事 #honkaistarrailgameplay #hsr #崩坏星穹铁道 #崩壊スターレイル {tags}",
-    "Template_Thumbnail_MA": "{teams}\n\n{tags} #honkaiimpact3rd #hi3"
+    "Template_Thumbnail_MA": "{teams}\n\n{tags} #honkaiimpact3rd #hi3",
+    "Starter_Anomaly": "{teams}\n\n{tags} #honkaistarrail #hsr",
+    "Starter_Memorial": "{teams}\n\n{tags} #honkaiimpact3rd #hi3",
+    "Starter_Starward": "{teams}\n\n{tags} #honkaistarrail #hsr",
+    "Starter_Superstring": "{teams}\n\n{tags} #honkaiimpact3rd #hi3"
   },
   "Values": {"HSR": {"version": "4.7", "week": "6", "king": "IronTomb", "cycle": "0 Cycle"}, "HI3": {"version": "9.1", "round": "8", "week": "9"}},
   "HI3": {
