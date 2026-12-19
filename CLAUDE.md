@@ -110,6 +110,8 @@ Recorder/               # separate tray recorder (own .venv), writes <clip>.json
 animestudio/            # AnimeStudio CLI fork: version.py (pin), install.py, cli.py (wrapper), filters/, tools/ (names + library scripts),
                         # gamelib.py + games.json (game folders detection, update_from_game pipeline), work/ (staging, gitignored)
 rules.json              # presets SUPERSTRING / MEMORIAL / STARWARD / ANOMALY: cuts, music, description, tags
+LICENSE, THIRD_PARTY_NOTICES.md, requirements.txt (root .venv), CONTRIBUTING.md, docs/releasing.md,
+tools/make_release.py   # release zip from tracked files only (refuses never-ship paths); dist/ is ignored
 study/                  # phase library, cycles digits, cache (cache is safe to delete)
 calendar.json           # tracked: per game, each recurring content's round end / rotation (This week mode, edited in-app)
 checks.json, history.json  # local: test files for tools/check.py (never recycled by Done), score history

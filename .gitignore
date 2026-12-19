@@ -97,3 +97,6 @@ reminders.json
 
 # AnimeStudio staging (extracted game pictures, names, staging library: game data)
 animestudio/work/
+
+# Release zips (tools/make_release.py)
+dist/

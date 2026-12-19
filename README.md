@@ -293,3 +293,8 @@ Details of both modes: [docs/editor-and-looks.md](docs/editor-and-looks.md).
 - Colours: top of `videomaker\theme.py` (same night/violet/gold palette as the Template Generator).
 - Icon: `.venv\Scripts\python tools\make_icon.py <picture.png>` writes `icons\video_maker.ico`, used by every window and the taskbar.
 - Shortcut: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` creates **Honkai Studio.lnk** here and in the Start menu (pin either one to the taskbar; `-Icon some.ico` uses your own icon). Run it again if the folder moves.
+
+## Contributing and licence
+See [CONTRIBUTING.md](CONTRIBUTING.md). Honkai Studio is released under the [MIT licence](LICENSE); third-party
+credits (including the nagadomi animeface cascade) and the game-content disclaimer are in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

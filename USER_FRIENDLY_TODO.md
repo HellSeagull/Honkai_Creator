@@ -75,14 +75,14 @@ than its author. From a customer-side review on 2026-12-15. Most important first
       Score History. *(+ Template Generator; every mode not in `SIMPLE`. Folded for a new user, unfolded for an existing
       one; state in `studio.json` `advanced_open`.)*
 
-## 8. More games (later)
-- [ ] Use the per-game JSON design to add Genshin Impact and Zenless Zone Zero presets (the Recorder already records
-      any game).
-- [ ] A **docs/adding-a-game.md** guide: game folder, presets, mode.json, calendar, OCR words.
+## 8. More games: left to forks
+Honkai Studio stays Honkai Impact 3rd + Honkai: Star Rail. Other games (Genshin Impact, Zenless Zone Zero…) are up to
+forks: the per-game JSON design is there for it, and `CONTRIBUTING.md` › *Add a game* outlines where each piece goes.
 
 ## 9. Public GitHub release
-- [ ] `LICENSE` file (and credit nagadomi's MIT animeface cascade in a notices file).
-- [ ] `requirements.txt` for the root `.venv` (the libraries are only listed in `Honkai Studio.bat` now).
-- [ ] Screenshots / banner in the README, a short project description and topics on GitHub.
-- [ ] `CONTRIBUTING.md`: how to run `tools\check.py`, how to add a preset or a game, what never to commit.
-- [ ] A release zip (or an installer) for people who don't use git.
+- [x] `LICENSE` file (MIT) + THIRD_PARTY_NOTICES.md (and credit nagadomi's MIT animeface cascade in a notices file).
+- [x] `requirements.txt` for the root `.venv` (the libraries are only listed in `Honkai Studio.bat` now).
+- [ ] Screenshots / banner in the README (need captures without game art). Description and topics are drafted in
+      `docs/releasing.md`, for the user to apply on GitHub.
+- [x] `CONTRIBUTING.md`: how to run `tools\check.py`, how to add a preset or a game, what never to commit.
+- [x] A release zip (`tools\make_release.py`, `docs/releasing.md`; the user makes the GitHub release) for people who don't use git.
