@@ -4,11 +4,11 @@ What a new user (a Honkai player and small content creator) needs before Honkai 
 than its author. From a customer-side review on 2026-12-15. Most important first.
 
 ## 1. Cards out of the box
-- [ ] Ship a **starter template pack with no game art** (frames, layout, picture slots, texts) as `template.json`
+- [x] Ship a **starter template pack with no game art** (frames, layout, picture slots, texts) as `template.json`
       templates, rendered with Pillow: one per preset (Superstring, Memorial, Starward, Anomaly) and one thumbnail.
-- [ ] Make the Card step say clearly what to do when a preset has no template yet (point to the starter pack or to
+- [x] Make the Card step say clearly what to do when a preset has no template yet (point to the starter pack or to
       the Template Editor) instead of showing an empty page.
-- [ ] Explain how to fill the Library from your own pictures when you have no `.xcf` to extract from.
+- [x] Explain how to fill the Library from your own pictures when you have no `.xcf` to extract from.
 
 ## 2. Requirements said clearly
 - [ ] One "What you need" list at the top of the README: Windows 10/11, Python 3.12, ffmpeg (Recorder), GIMP 3

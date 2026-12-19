@@ -83,6 +83,7 @@ Template_Generator/     # GIMP 3 templates (.xcf), profiles.py, template_engine.
                         # modes/<MODE>/mode.json (Card page slot columns, read by videomaker/slotform.py),
                         # template_gui.py (old GTK program, still works), tools\realesrgan,
                         # templates/<Name>/template.json + jsontemplate.py: templates without GIMP or profiles.py
+                        # (templates/Starter_*: the tracked starter pack, shapes + fonts only, "preset" = its mode)
                         # (Pillow; format in docs/template-format.md; listed after the .xcf ones on the Card page)
                         # kit.py (GIMP exports each template once to kits/<stem>/) + pilrender.py / piltext.py
                         # (cards rendered with Pillow from the kit, the GIMP actions ported; GIMP = fallback)

@@ -1,0 +1,2553 @@
+{
+ "title": "Starter Memorial",
+ "game": "HI3",
+ "preset": "MEMORIAL",
+ "size": [
+  1920,
+  1080
+ ],
+ "background": "#0b0920",
+ "output": {
+  "name": "{boss_T}_{score_T}_{boss_M}_{score_M}_{boss_B}_{score_B}",
+  "format": "png",
+  "numbered": false,
+  "jpg_copy": false
+ },
+ "description": true,
+ "layers": [
+  {
+   "id": "bg",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "gradient": {
+    "colors": [
+     "#0b0920",
+     "#1a1350",
+     "#0a0a24"
+    ],
+    "angle": 35
+   }
+  },
+  {
+   "id": "bg_glow1",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    -230,
+    -324,
+    1190,
+    972
+   ],
+   "fill": "#5d4dff",
+   "opacity": 0.42,
+   "soft": 173
+  },
+  {
+   "id": "bg_glow2",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    1114,
+    486,
+    1152,
+    864
+   ],
+   "fill": "#ff5fa8",
+   "opacity": 0.22,
+   "soft": 192
+  },
+  {
+   "id": "bg_glow3",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    691,
+    -270,
+    806,
+    648
+   ],
+   "fill": "#2fd3ff",
+   "opacity": 0.16,
+   "soft": 173
+  },
+  {
+   "id": "bg_stripe1",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    346,
+    0,
+    960,
+    1080
+   ],
+   "points": [
+    [
+     0.42,
+     0
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.08,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.035
+  },
+  {
+   "id": "bg_stripe2",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    998,
+    0,
+    960,
+    1080
+   ],
+   "points": [
+    [
+     0.44,
+     0
+    ],
+    [
+     0.47,
+     0
+    ],
+    [
+     0.03,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.05
+  },
+  {
+   "id": "bg_vignette",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "gradient": {
+    "type": "radial",
+    "colors": [
+     "#00000000",
+     "#00000000",
+     "#000000aa"
+    ],
+    "stops": [
+     0,
+     0.55,
+     1
+    ],
+    "center": [
+     0.5,
+     0.45
+    ],
+    "size": 0.78
+   }
+  },
+  {
+   "id": "title_bar",
+   "type": "shape",
+   "box": [
+    64,
+    50,
+    10,
+    74
+   ],
+   "radius": 5.0,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "title",
+   "type": "text",
+   "label": "Title",
+   "box": [
+    94,
+    44,
+    900,
+    56
+   ],
+   "text": "Memorial Arena",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 54,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 4,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "subtitle",
+   "type": "text",
+   "label": "Version / week",
+   "box": [
+    96,
+    100,
+    900,
+    34
+   ],
+   "text": "HI3 9.1  ·  ROUND 8",
+   "font": "Bahnschrift SemiBold",
+   "size": 26,
+   "color": "#c9c3ef",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 10,
+   "fill": "HI3 {version}  ·  ROUND {round}"
+  },
+  {
+   "id": "row_T",
+   "type": "shape",
+   "box": [
+    64,
+    160,
+    1792,
+    280
+   ],
+   "radius": 26,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_TL",
+   "type": "shape",
+   "box": [
+    80,
+    176,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_TL",
+   "type": "text",
+   "when_empty": "TL",
+   "box": [
+    80,
+    176,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "TL",
+   "type": "slot",
+   "label": "Left",
+   "kind": "character",
+   "row": "Fight 1",
+   "box": [
+    80,
+    176,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_TL"
+  },
+  {
+   "id": "shade_TL",
+   "type": "shape",
+   "box": [
+    80,
+    350,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_TL",
+   "type": "shape",
+   "box": [
+    80,
+    176,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_TL",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    92,
+    184,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "TL"
+  },
+  {
+   "id": "rank_TL",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    92,
+    366,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "TL"
+  },
+  {
+   "id": "plate_TM",
+   "type": "shape",
+   "box": [
+    340,
+    176,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_TM",
+   "type": "text",
+   "when_empty": "TM",
+   "box": [
+    340,
+    176,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "TM",
+   "type": "slot",
+   "label": "Middle",
+   "kind": "character",
+   "row": "Fight 1",
+   "box": [
+    340,
+    176,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_TM"
+  },
+  {
+   "id": "shade_TM",
+   "type": "shape",
+   "box": [
+    340,
+    350,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_TM",
+   "type": "shape",
+   "box": [
+    340,
+    176,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_TM",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    352,
+    184,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "TM"
+  },
+  {
+   "id": "rank_TM",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    352,
+    366,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "TM"
+  },
+  {
+   "id": "plate_TR",
+   "type": "shape",
+   "box": [
+    600,
+    176,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_TR",
+   "type": "text",
+   "when_empty": "TR",
+   "box": [
+    600,
+    176,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "TR",
+   "type": "slot",
+   "label": "Right",
+   "kind": "character",
+   "row": "Fight 1",
+   "box": [
+    600,
+    176,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_TR"
+  },
+  {
+   "id": "shade_TR",
+   "type": "shape",
+   "box": [
+    600,
+    350,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_TR",
+   "type": "shape",
+   "box": [
+    600,
+    176,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_TR",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    612,
+    184,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "TR"
+  },
+  {
+   "id": "rank_TR",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    612,
+    366,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "TR"
+  },
+  {
+   "id": "plate_aT",
+   "type": "shape",
+   "box": [
+    860,
+    176,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_aT",
+   "type": "text",
+   "when_empty": "aT",
+   "box": [
+    860,
+    176,
+    248,
+    248
+   ],
+   "text": "OP",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "aT",
+   "type": "slot",
+   "label": "Astral Op",
+   "kind": "astral",
+   "row": "Fight 1",
+   "box": [
+    860,
+    176,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16
+  },
+  {
+   "id": "shade_aT",
+   "type": "shape",
+   "box": [
+    860,
+    350,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "rank_aT",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    872,
+    366,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "aT"
+  },
+  {
+   "id": "fight_label_T",
+   "type": "text",
+   "label": "Fight 1",
+   "box": [
+    1130,
+    222,
+    330,
+    30
+   ],
+   "text": "FIGHT 1",
+   "font": "Bahnschrift SemiBold",
+   "size": 24,
+   "color": "#c9c3ef",
+   "align": "center",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 18,
+   "fixed": true
+  },
+  {
+   "id": "score_bar_T",
+   "type": "shape",
+   "box": [
+    1255,
+    258,
+    80,
+    5
+   ],
+   "radius": 2.5,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "score_T",
+   "type": "text",
+   "label": "Score",
+   "box": [
+    1130,
+    272,
+    330,
+    110
+   ],
+   "text": "40000",
+   "font": "Bahnschrift Bold",
+   "size": 104,
+   "color": "#ffe14a",
+   "align": "center",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "required": true,
+   "fill": "{score}",
+   "fight": 0,
+   "column": "bT"
+  },
+  {
+   "id": "plate_bT",
+   "type": "shape",
+   "box": [
+    1475,
+    176,
+    365,
+    178
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#3a1d5c",
+     "#140c30"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_bT",
+   "type": "text",
+   "when_empty": "bT",
+   "box": [
+    1475,
+    176,
+    365,
+    178
+   ],
+   "text": "BOSS",
+   "font": "Bahnschrift Bold",
+   "size": 39,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "bT",
+   "type": "slot",
+   "label": "Boss",
+   "kind": "boss",
+   "row": "Fight 1",
+   "box": [
+    1475,
+    176,
+    365,
+    178
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.3
+   ],
+   "radius": 16,
+   "name_to": "boss_T",
+   "fight": 0
+  },
+  {
+   "id": "boss_T",
+   "type": "text",
+   "label": "Boss name",
+   "box": [
+    1479,
+    362,
+    255,
+    62
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 30,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 2,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "bT",
+   "fill": "{boss}",
+   "fight": 0
+  },
+  {
+   "id": "brank_T",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    1740,
+    362,
+    100,
+    62
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 44,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "bT"
+  },
+  {
+   "id": "row_M",
+   "type": "shape",
+   "box": [
+    64,
+    460,
+    1792,
+    280
+   ],
+   "radius": 26,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_ML",
+   "type": "shape",
+   "box": [
+    80,
+    476,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_ML",
+   "type": "text",
+   "when_empty": "ML",
+   "box": [
+    80,
+    476,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "ML",
+   "type": "slot",
+   "label": "Left",
+   "kind": "character",
+   "row": "Fight 2",
+   "box": [
+    80,
+    476,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_ML"
+  },
+  {
+   "id": "shade_ML",
+   "type": "shape",
+   "box": [
+    80,
+    650,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_ML",
+   "type": "shape",
+   "box": [
+    80,
+    476,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_ML",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    92,
+    484,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "ML"
+  },
+  {
+   "id": "rank_ML",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    92,
+    666,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "ML"
+  },
+  {
+   "id": "plate_MM",
+   "type": "shape",
+   "box": [
+    340,
+    476,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_MM",
+   "type": "text",
+   "when_empty": "MM",
+   "box": [
+    340,
+    476,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "MM",
+   "type": "slot",
+   "label": "Middle",
+   "kind": "character",
+   "row": "Fight 2",
+   "box": [
+    340,
+    476,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_MM"
+  },
+  {
+   "id": "shade_MM",
+   "type": "shape",
+   "box": [
+    340,
+    650,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_MM",
+   "type": "shape",
+   "box": [
+    340,
+    476,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_MM",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    352,
+    484,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "MM"
+  },
+  {
+   "id": "rank_MM",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    352,
+    666,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "MM"
+  },
+  {
+   "id": "plate_MR",
+   "type": "shape",
+   "box": [
+    600,
+    476,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_MR",
+   "type": "text",
+   "when_empty": "MR",
+   "box": [
+    600,
+    476,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "MR",
+   "type": "slot",
+   "label": "Right",
+   "kind": "character",
+   "row": "Fight 2",
+   "box": [
+    600,
+    476,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_MR"
+  },
+  {
+   "id": "shade_MR",
+   "type": "shape",
+   "box": [
+    600,
+    650,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_MR",
+   "type": "shape",
+   "box": [
+    600,
+    476,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_MR",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    612,
+    484,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "MR"
+  },
+  {
+   "id": "rank_MR",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    612,
+    666,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "MR"
+  },
+  {
+   "id": "plate_aM",
+   "type": "shape",
+   "box": [
+    860,
+    476,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_aM",
+   "type": "text",
+   "when_empty": "aM",
+   "box": [
+    860,
+    476,
+    248,
+    248
+   ],
+   "text": "OP",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "aM",
+   "type": "slot",
+   "label": "Astral Op",
+   "kind": "astral",
+   "row": "Fight 2",
+   "box": [
+    860,
+    476,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16
+  },
+  {
+   "id": "shade_aM",
+   "type": "shape",
+   "box": [
+    860,
+    650,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "rank_aM",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    872,
+    666,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "aM"
+  },
+  {
+   "id": "fight_label_M",
+   "type": "text",
+   "label": "Fight 2",
+   "box": [
+    1130,
+    522,
+    330,
+    30
+   ],
+   "text": "FIGHT 2",
+   "font": "Bahnschrift SemiBold",
+   "size": 24,
+   "color": "#c9c3ef",
+   "align": "center",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 18,
+   "fixed": true
+  },
+  {
+   "id": "score_bar_M",
+   "type": "shape",
+   "box": [
+    1255,
+    558,
+    80,
+    5
+   ],
+   "radius": 2.5,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "score_M",
+   "type": "text",
+   "label": "Score",
+   "box": [
+    1130,
+    572,
+    330,
+    110
+   ],
+   "text": "40000",
+   "font": "Bahnschrift Bold",
+   "size": 104,
+   "color": "#ffe14a",
+   "align": "center",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "required": true,
+   "fill": "{score}",
+   "fight": 1,
+   "column": "bM"
+  },
+  {
+   "id": "plate_bM",
+   "type": "shape",
+   "box": [
+    1475,
+    476,
+    365,
+    178
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#3a1d5c",
+     "#140c30"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_bM",
+   "type": "text",
+   "when_empty": "bM",
+   "box": [
+    1475,
+    476,
+    365,
+    178
+   ],
+   "text": "BOSS",
+   "font": "Bahnschrift Bold",
+   "size": 39,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "bM",
+   "type": "slot",
+   "label": "Boss",
+   "kind": "boss",
+   "row": "Fight 2",
+   "box": [
+    1475,
+    476,
+    365,
+    178
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.3
+   ],
+   "radius": 16,
+   "name_to": "boss_M",
+   "fight": 1
+  },
+  {
+   "id": "boss_M",
+   "type": "text",
+   "label": "Boss name",
+   "box": [
+    1479,
+    662,
+    255,
+    62
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 30,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 2,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "bM",
+   "fill": "{boss}",
+   "fight": 1
+  },
+  {
+   "id": "brank_M",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    1740,
+    662,
+    100,
+    62
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 44,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "bM"
+  },
+  {
+   "id": "row_B",
+   "type": "shape",
+   "box": [
+    64,
+    760,
+    1792,
+    280
+   ],
+   "radius": 26,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_BL",
+   "type": "shape",
+   "box": [
+    80,
+    776,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_BL",
+   "type": "text",
+   "when_empty": "BL",
+   "box": [
+    80,
+    776,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "BL",
+   "type": "slot",
+   "label": "Left",
+   "kind": "character",
+   "row": "Fight 3",
+   "box": [
+    80,
+    776,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_BL"
+  },
+  {
+   "id": "shade_BL",
+   "type": "shape",
+   "box": [
+    80,
+    950,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_BL",
+   "type": "shape",
+   "box": [
+    80,
+    776,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_BL",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    92,
+    784,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "BL"
+  },
+  {
+   "id": "rank_BL",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    92,
+    966,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "BL"
+  },
+  {
+   "id": "plate_BM",
+   "type": "shape",
+   "box": [
+    340,
+    776,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_BM",
+   "type": "text",
+   "when_empty": "BM",
+   "box": [
+    340,
+    776,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "BM",
+   "type": "slot",
+   "label": "Middle",
+   "kind": "character",
+   "row": "Fight 3",
+   "box": [
+    340,
+    776,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_BM"
+  },
+  {
+   "id": "shade_BM",
+   "type": "shape",
+   "box": [
+    340,
+    950,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_BM",
+   "type": "shape",
+   "box": [
+    340,
+    776,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_BM",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    352,
+    784,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "BM"
+  },
+  {
+   "id": "rank_BM",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    352,
+    966,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "BM"
+  },
+  {
+   "id": "plate_BR",
+   "type": "shape",
+   "box": [
+    600,
+    776,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_BR",
+   "type": "text",
+   "when_empty": "BR",
+   "box": [
+    600,
+    776,
+    248,
+    248
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "BR",
+   "type": "slot",
+   "label": "Right",
+   "kind": "character",
+   "row": "Fight 3",
+   "box": [
+    600,
+    776,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16,
+   "name_to": "name_BR"
+  },
+  {
+   "id": "shade_BR",
+   "type": "shape",
+   "box": [
+    600,
+    950,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "shade_top_BR",
+   "type": "shape",
+   "box": [
+    600,
+    776,
+    248,
+    60
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#000000b0",
+     "#00000000"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "name_BR",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    612,
+    784,
+    224,
+    36
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 28,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "BR"
+  },
+  {
+   "id": "rank_BR",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    612,
+    966,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "BR"
+  },
+  {
+   "id": "plate_aB",
+   "type": "shape",
+   "box": [
+    860,
+    776,
+    248,
+    248
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_aB",
+   "type": "text",
+   "when_empty": "aB",
+   "box": [
+    860,
+    776,
+    248,
+    248
+   ],
+   "text": "OP",
+   "font": "Bahnschrift Bold",
+   "size": 55,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "aB",
+   "type": "slot",
+   "label": "Astral Op",
+   "kind": "astral",
+   "row": "Fight 3",
+   "box": [
+    860,
+    776,
+    248,
+    248
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "radius": 16
+  },
+  {
+   "id": "shade_aB",
+   "type": "shape",
+   "box": [
+    860,
+    950,
+    248,
+    74
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000cc"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "rank_aB",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    872,
+    966,
+    224,
+    50
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 40,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "aB"
+  },
+  {
+   "id": "fight_label_B",
+   "type": "text",
+   "label": "Fight 3",
+   "box": [
+    1130,
+    822,
+    330,
+    30
+   ],
+   "text": "FIGHT 3",
+   "font": "Bahnschrift SemiBold",
+   "size": 24,
+   "color": "#c9c3ef",
+   "align": "center",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 18,
+   "fixed": true
+  },
+  {
+   "id": "score_bar_B",
+   "type": "shape",
+   "box": [
+    1255,
+    858,
+    80,
+    5
+   ],
+   "radius": 2.5,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "score_B",
+   "type": "text",
+   "label": "Score",
+   "box": [
+    1130,
+    872,
+    330,
+    110
+   ],
+   "text": "40000",
+   "font": "Bahnschrift Bold",
+   "size": 104,
+   "color": "#ffe14a",
+   "align": "center",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "required": true,
+   "fill": "{score}",
+   "fight": 2,
+   "column": "bB"
+  },
+  {
+   "id": "plate_bB",
+   "type": "shape",
+   "box": [
+    1475,
+    776,
+    365,
+    178
+   ],
+   "radius": 16,
+   "gradient": {
+    "colors": [
+     "#3a1d5c",
+     "#140c30"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_bB",
+   "type": "text",
+   "when_empty": "bB",
+   "box": [
+    1475,
+    776,
+    365,
+    178
+   ],
+   "text": "BOSS",
+   "font": "Bahnschrift Bold",
+   "size": 39,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "bB",
+   "type": "slot",
+   "label": "Boss",
+   "kind": "boss",
+   "row": "Fight 3",
+   "box": [
+    1475,
+    776,
+    365,
+    178
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.3
+   ],
+   "radius": 16,
+   "name_to": "boss_B",
+   "fight": 2
+  },
+  {
+   "id": "boss_B",
+   "type": "text",
+   "label": "Boss name",
+   "box": [
+    1479,
+    962,
+    255,
+    62
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 30,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 2,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "bB",
+   "fill": "{boss}",
+   "fight": 2
+  },
+  {
+   "id": "brank_B",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    1740,
+    962,
+    100,
+    62
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 44,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "bB"
+  }
+ ]
+}

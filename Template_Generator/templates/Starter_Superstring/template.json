@@ -1,0 +1,1039 @@
+{
+ "title": "Starter Superstring",
+ "game": "HI3",
+ "preset": "SUPERSTRING",
+ "size": [
+  1920,
+  1080
+ ],
+ "background": "#0b0920",
+ "output": {
+  "name": "{level}_{boss_name}_{element}_{score}",
+  "format": "png",
+  "numbered": false,
+  "jpg_copy": false
+ },
+ "description": true,
+ "layers": [
+  {
+   "id": "bg",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "gradient": {
+    "colors": [
+     "#0b0920",
+     "#1a1350",
+     "#0a0a24"
+    ],
+    "angle": 35
+   }
+  },
+  {
+   "id": "bg_glow1",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    -230,
+    -324,
+    1190,
+    972
+   ],
+   "fill": "#7b4dff",
+   "opacity": 0.42,
+   "soft": 173
+  },
+  {
+   "id": "bg_glow2",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    1114,
+    486,
+    1152,
+    864
+   ],
+   "fill": "#2fd3ff",
+   "opacity": 0.22,
+   "soft": 192
+  },
+  {
+   "id": "bg_glow3",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    691,
+    -270,
+    806,
+    648
+   ],
+   "fill": "#ff4fd8",
+   "opacity": 0.16,
+   "soft": 173
+  },
+  {
+   "id": "bg_stripe1",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    346,
+    0,
+    960,
+    1080
+   ],
+   "points": [
+    [
+     0.42,
+     0
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.08,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.035
+  },
+  {
+   "id": "bg_stripe2",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    998,
+    0,
+    960,
+    1080
+   ],
+   "points": [
+    [
+     0.44,
+     0
+    ],
+    [
+     0.47,
+     0
+    ],
+    [
+     0.03,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.05
+  },
+  {
+   "id": "bg_vignette",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "gradient": {
+    "type": "radial",
+    "colors": [
+     "#00000000",
+     "#00000000",
+     "#000000aa"
+    ],
+    "stops": [
+     0,
+     0.55,
+     1
+    ],
+    "center": [
+     0.5,
+     0.45
+    ],
+    "size": 0.78
+   }
+  },
+  {
+   "id": "title_bar",
+   "type": "shape",
+   "box": [
+    64,
+    50,
+    10,
+    74
+   ],
+   "radius": 5.0,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "title",
+   "type": "text",
+   "label": "Title",
+   "box": [
+    94,
+    44,
+    900,
+    56
+   ],
+   "text": "Superstring Dimension",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 54,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 4,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "subtitle",
+   "type": "text",
+   "label": "Version / week",
+   "box": [
+    96,
+    100,
+    900,
+    34
+   ],
+   "text": "HI3 9.1  ·  WEEK 9",
+   "font": "Bahnschrift SemiBold",
+   "size": 26,
+   "color": "#c9c3ef",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 10,
+   "fill": "HI3 {version}  ·  WEEK {week}"
+  },
+  {
+   "id": "panel_L",
+   "type": "shape",
+   "box": [
+    64,
+    170,
+    392,
+    854
+   ],
+   "radius": 28,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_L",
+   "type": "shape",
+   "box": [
+    78,
+    184,
+    364,
+    640
+   ],
+   "radius": 20,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_L",
+   "type": "text",
+   "when_empty": "L",
+   "box": [
+    78,
+    184,
+    364,
+    640
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 80,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "L",
+   "type": "slot",
+   "label": "Left",
+   "kind": "character",
+   "row": "Team",
+   "box": [
+    78,
+    184,
+    364,
+    640
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.12
+   ],
+   "radius": 20,
+   "fade": [
+    0,
+    0,
+    0,
+    0.18
+   ],
+   "name_to": "name_L"
+  },
+  {
+   "id": "name_L",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    90,
+    838,
+    340,
+    56
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 40,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "L"
+  },
+  {
+   "id": "rank_bar_L",
+   "type": "shape",
+   "box": [
+    90,
+    912,
+    6,
+    76
+   ],
+   "radius": 3.0,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "rank_L",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    110,
+    906,
+    320,
+    88
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 70,
+   "color": "#ffe14a",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "L"
+  },
+  {
+   "id": "panel_M",
+   "type": "shape",
+   "box": [
+    482,
+    170,
+    392,
+    854
+   ],
+   "radius": 28,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_M",
+   "type": "shape",
+   "box": [
+    496,
+    184,
+    364,
+    640
+   ],
+   "radius": 20,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_M",
+   "type": "text",
+   "when_empty": "M",
+   "box": [
+    496,
+    184,
+    364,
+    640
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 80,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "M",
+   "type": "slot",
+   "label": "Middle",
+   "kind": "character",
+   "row": "Team",
+   "box": [
+    496,
+    184,
+    364,
+    640
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.12
+   ],
+   "radius": 20,
+   "fade": [
+    0,
+    0,
+    0,
+    0.18
+   ],
+   "name_to": "name_M"
+  },
+  {
+   "id": "name_M",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    508,
+    838,
+    340,
+    56
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 40,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "M"
+  },
+  {
+   "id": "rank_bar_M",
+   "type": "shape",
+   "box": [
+    508,
+    912,
+    6,
+    76
+   ],
+   "radius": 3.0,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "rank_M",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    528,
+    906,
+    320,
+    88
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 70,
+   "color": "#ffe14a",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "M"
+  },
+  {
+   "id": "panel_R",
+   "type": "shape",
+   "box": [
+    900,
+    170,
+    392,
+    854
+   ],
+   "radius": 28,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_R",
+   "type": "shape",
+   "box": [
+    914,
+    184,
+    364,
+    640
+   ],
+   "radius": 20,
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#151036"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_R",
+   "type": "text",
+   "when_empty": "R",
+   "box": [
+    914,
+    184,
+    364,
+    640
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 80,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "R",
+   "type": "slot",
+   "label": "Right",
+   "kind": "character",
+   "row": "Team",
+   "box": [
+    914,
+    184,
+    364,
+    640
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.12
+   ],
+   "radius": 20,
+   "fade": [
+    0,
+    0,
+    0,
+    0.18
+   ],
+   "name_to": "name_R"
+  },
+  {
+   "id": "name_R",
+   "type": "text",
+   "label": "Name",
+   "box": [
+    926,
+    838,
+    340,
+    56
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 40,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "R"
+  },
+  {
+   "id": "rank_bar_R",
+   "type": "shape",
+   "box": [
+    926,
+    912,
+    6,
+    76
+   ],
+   "radius": 3.0,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "rank_R",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    946,
+    906,
+    320,
+    88
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 70,
+   "color": "#ffe14a",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "R"
+  },
+  {
+   "id": "panel_boss",
+   "type": "shape",
+   "box": [
+    1318,
+    170,
+    538,
+    854
+   ],
+   "radius": 28,
+   "blur": 22,
+   "fill": "#ffffff10",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "plate_boss",
+   "type": "shape",
+   "box": [
+    1332,
+    184,
+    510,
+    400
+   ],
+   "radius": 20,
+   "gradient": {
+    "colors": [
+     "#3a1d5c",
+     "#140c30"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_boss",
+   "type": "text",
+   "when_empty": "boss",
+   "box": [
+    1332,
+    184,
+    510,
+    400
+   ],
+   "text": "BOSS",
+   "font": "Bahnschrift Bold",
+   "size": 88,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "boss",
+   "type": "slot",
+   "label": "Boss",
+   "kind": "boss",
+   "row": "Boss",
+   "box": [
+    1332,
+    184,
+    510,
+    400
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.3
+   ],
+   "radius": 20,
+   "name_to": "boss_name",
+   "fight": 0
+  },
+  {
+   "id": "boss_name",
+   "type": "text",
+   "label": "Boss name",
+   "box": [
+    1352,
+    600,
+    470,
+    96
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 46,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "top",
+   "lines": 2,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "boss",
+   "fill": "{boss}",
+   "fight": 0
+  },
+  {
+   "id": "element",
+   "type": "text",
+   "label": "Weather",
+   "box": [
+    1352,
+    718,
+    235.0,
+    40
+   ],
+   "text": "ICE",
+   "font": "Bahnschrift SemiBold",
+   "size": 30,
+   "color": "#7fe3ff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 8,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "boss"
+  },
+  {
+   "id": "level",
+   "type": "text",
+   "label": "Difficulty",
+   "box": [
+    1587.0,
+    718,
+    235.0,
+    40
+   ],
+   "text": "592D",
+   "font": "Bahnschrift SemiBold",
+   "size": 30,
+   "color": "#c9c3ef",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 8,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "boss"
+  },
+  {
+   "id": "rule",
+   "type": "shape",
+   "box": [
+    1352,
+    776,
+    470,
+    2
+   ],
+   "fill": "#ffffff30"
+  },
+  {
+   "id": "score_label",
+   "type": "text",
+   "label": "Score",
+   "box": [
+    1352,
+    802,
+    470,
+    30
+   ],
+   "text": "SCORE",
+   "font": "Bahnschrift SemiBold",
+   "size": 24,
+   "color": "#c9c3ef",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 18,
+   "fixed": true
+  },
+  {
+   "id": "score",
+   "type": "text",
+   "label": "Score",
+   "box": [
+    1352,
+    832,
+    470,
+    170
+   ],
+   "text": "831",
+   "font": "Bahnschrift Bold",
+   "size": 170,
+   "color": "#ffe14a",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "required": true,
+   "fill": "{score}",
+   "fight": 0
+  },
+  {
+   "id": "plate_astral",
+   "type": "shape",
+   "box": [
+    1706,
+    200,
+    120,
+    120
+   ],
+   "radius": 18,
+   "gradient": {
+    "colors": [
+     "#2b2a6e",
+     "#141033"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 6,
+    "radius": 12,
+    "color": "#000000",
+    "opacity": 0.5
+   }
+  },
+  {
+   "id": "empty_astral",
+   "type": "text",
+   "when_empty": "astral",
+   "box": [
+    1706,
+    200,
+    120,
+    120
+   ],
+   "text": "OP",
+   "font": "Bahnschrift Bold",
+   "size": 34,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "astral",
+   "type": "slot",
+   "label": "Astral Op",
+   "kind": "astral",
+   "row": "Boss",
+   "box": [
+    1706,
+    200,
+    120,
+    120
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.3
+   ],
+   "radius": 18
+  },
+  {
+   "id": "astral_rim",
+   "type": "shape",
+   "box": [
+    1706,
+    200,
+    120,
+    120
+   ],
+   "radius": 18,
+   "stroke": {
+    "width": 3,
+    "color": "#ffe14a"
+   }
+  }
+ ]
+}

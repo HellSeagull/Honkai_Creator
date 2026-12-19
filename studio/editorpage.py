@@ -32,7 +32,9 @@ from Template_Generator import jsontemplate as jt
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
-KINDS = ["character", "boss", "splash", "king", "logo", "weapon", "stigmata", "astral"]
+KINDS = ["character", "boss", "splash", "king", "logo", "weapon", "stigmata", "astral", "mode"]
+PRESETS = [("", "—"), ("SUPERSTRING", "Superstring"), ("MEMORIAL", "Memorial"), ("STARWARD", "Starward"),
+           ("ANOMALY", "Anomaly")]
 FONTS = ["Bahnschrift", "Bahnschrift SemiBold", "Bahnschrift Bold", "Impact", "Segoe UI Black", "Georgia Bold"]
 FONT_LABELS = {"Bahnschrift": "Bahnschrift", "Bahnschrift SemiBold": "Bahn. Semi", "Bahnschrift Bold": "Bahn. Bold",
                "Segoe UI Black": "Segoe Black"}
@@ -755,16 +757,20 @@ class EditorPage(CanvasPage, tk.Frame):
         k = self.k
         sel = self.sel
         boxes = []
+        cx0_, cy0_, cx1_, cy1_ = ox, oy, ox + W * s, oy + H * s
         for l in self.layers():
             if "box" not in l or l.get("hidden"):
                 continue
-            boxes.append((l["id"], l.get("type"), self.to_page(l["box"])))
+            if l.get("type") == "shape" and l["id"] != sel:      # drawn shapes (panels, glows): framed when selected
+                continue
+            a, b, c, d = self.to_page(l["box"])                  # kept on the card (glows reach past it)
+            boxes.append((l["id"], l.get("type"), (max(a, cx0_), max(b, cy0_), min(c, cx1_), min(d, cy1_))))
 
         def draw(cv):
             for lid, kind, (a, b, c, d) in boxes:
                 if lid == sel:
                     continue
-                col = {"slot": "#b388ff", "text": "#4fd2ff", "image": "#8f88b8"}.get(kind, "#ffffff")
+                col = {"slot": "#b388ff", "text": "#4fd2ff", "image": "#8f88b8", "shape": "#6d6799"}.get(kind, "#ffffff")
                 cv.create_rectangle(a * k, b * k, c * k, d * k, outline=col, dash=(3, 3), tags=("t",))
             for lid, kind, (a, b, c, d) in boxes:
                 if lid != sel:
@@ -795,7 +801,7 @@ class EditorPage(CanvasPage, tk.Frame):
             if on:
                 p.pill(b, (255, 255, 255, 40), False)
             hidden = lid and (self.layer(lid) or {}).get("hidden")
-            icon = {"slot": "\ue8b9", "text": "\ue8d2", "image": "\ueb9f"}.get(kind, "\ue713")
+            icon = {"slot": "\ue8b9", "text": "\ue8d2", "image": "\ueb9f", "shape": "\ue7f8"}.get(kind, "\ue713")
             p.icon(X + 7, y + 12, icon, 8, FAINT if hidden else WHITE if on else DIM)
             name = lid or "The template itself"
             nw = X1 - X - 22 - (82 if lid else 0)
@@ -865,6 +871,13 @@ class EditorPage(CanvasPage, tk.Frame):
                        vis)
         y = self.pill_row(p, X, y, X1, "Game", [("HI3", "Hi3rd"), ("HSR", "Star Rail")], t.get("game", ""),
                           lambda v: self.set(None, "game", v), "t-game", vis)
+        y = self.label(p, X, y + 2, "Used for (the Card step of this mode's runs)", vis)
+        for i in range(0, len(PRESETS), 3):
+            if vis(y, 26):
+                self.pills(p, X, y, X1 - X, PRESETS[i:i + 3], t.get("preset", ""),
+                           lambda v: self.set(None, "preset", v), f"t-preset:{i}", h=24)
+            y += 28
+        y += 4
         W, H = self.card_size()
         y = self.field(p, X, y, X1, "Width", "t:w", str(W),
                        lambda v: self.set(None, "size", [int(self.num(v, 64)), H]), vis, w=80)
@@ -880,7 +893,7 @@ class EditorPage(CanvasPage, tk.Frame):
         y = self.label(p, X, y + 6, "OUTPUT", vis)
         y = self.field(p, X, y, X1, "File name", "t:oname", out.get("name", "{title}"),
                        lambda v: set_out("name", v.strip() or "{title}"), vis)
-        ids = ", ".join("{" + l["id"] + "}" for l in self.layers() if l.get("type") in ("text", "slot"))
+        ids = ", ".join("{" + l["id"] + "}" for l in self.layers() if l.get("type") in ("text", "slot") and not jt._fixed(l))
         note = f"Parts between _ ; {{title}}, {{date}}{', ' + ids if ids else ''}."
         if vis(y, 30):
             p.text(X + 92, y - 4, note, 8, fill=FAINT, width=X1 - X - 92, lines=2)
@@ -921,7 +934,7 @@ class EditorPage(CanvasPage, tk.Frame):
 
     def layer_settings(self, p, X, y, X1, l, vis) -> float:
         lid, kind = l["id"], l.get("type")
-        y = self.label(p, X, y, {"slot": "PICTURE SLOT", "text": "TEXT", "image": "IMAGE"}.get(kind, "LAYER"), vis)
+        y = self.label(p, X, y, {"slot": "PICTURE SLOT", "text": "TEXT", "image": "IMAGE", "shape": "SHAPE"}.get(kind, "LAYER"), vis)
         y = self.field(p, X, y, X1, "Id", f"id:{lid}", lid, lambda v: self.rename_layer(lid, v), vis)
         if kind in ("slot", "text"):
             y = self.field(p, X, y, X1, "Label", f"lab:{lid}", l.get("label", ""),
@@ -931,6 +944,8 @@ class EditorPage(CanvasPage, tk.Frame):
             y = self.slot_settings(p, X, y, X1, l, vis)
         elif kind == "text":
             y = self.text_settings(p, X, y, X1, l, vis)
+        elif kind == "shape":
+            y = self.shape_settings(p, X, y, X1, l, vis)
         elif kind == "image":
             y = self.pill_row(p, X, y, X1, "Fit", [("cover", "Cover"), ("contain", "Fit in"), ("stretch", "Stretch")],
                               l.get("fit", "cover"), lambda v: self.set(lid, "fit", v), f"fit:{lid}", vis)
@@ -947,6 +962,28 @@ class EditorPage(CanvasPage, tk.Frame):
             y += 32
         y = self.slider_row(p, X, y, X1, "Opacity", f"op:{lid}", float(l.get("opacity", 1)), 0, 1, 0.01,
                             lambda v: self.set(lid, "opacity", None if v >= 1 else round(v, 2)), vis, 1)
+        return y
+
+    def shape_settings(self, p, X, y, X1, l, vis) -> float:
+        """A drawn shape (panel, bar, glow…): its colour, corners, frosting and soft edge. Gradients, outlines and
+        shadows are kept as they are (docs/template-format.md)."""
+        lid = l["id"]
+        if l.get("gradient"):
+            note = "Filled with a gradient: its colours are in template.json (Open folder)."
+            hh = p.text_h(note, 8, "", X1 - X - 92, 2)
+            if vis(y, hh):
+                p.text(X + 92, y, note, 8, fill=FAINT, width=X1 - X - 92, lines=2)
+            y += hh + 6
+        else:
+            y = self.colour(p, X, y, X1 - X, "Colour", f"fill:{lid}", l.get("fill", "#ffffff"),
+                            lambda c: self.set(lid, "fill", c)) if vis(y) else y + 34
+        if l.get("shape", "rect") == "rect":
+            y = self.slider_row(p, X, y, X1, "Corners", f"rad:{lid}", float(l.get("radius", 0)), 0, 200, 1,
+                                lambda v: self.set(lid, "radius", int(v) or None), vis, 0)
+        y = self.slider_row(p, X, y, X1, "Frosted", f"blur:{lid}", float(l.get("blur", 0)), 0, 60, 1,
+                            lambda v: self.set(lid, "blur", int(v) or None), vis, 0)
+        y = self.slider_row(p, X, y, X1, "Soft edge", f"soft:{lid}", float(l.get("soft", 0)), 0, 300, 1,
+                            lambda v: self.set(lid, "soft", int(v) or None), vis, 0)
         return y
 
     def slot_settings(self, p, X, y, X1, l, vis) -> float:

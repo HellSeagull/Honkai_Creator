@@ -1,0 +1,799 @@
+{
+ "title": "Starter Anomaly",
+ "game": "HSR",
+ "preset": "ANOMALY",
+ "size": [
+  1920,
+  1080
+ ],
+ "background": "#070b1e",
+ "output": {
+  "name": "Anomaly Arbitration_{iso_week}",
+  "format": "png",
+  "numbered": false,
+  "jpg_copy": true
+ },
+ "description": true,
+ "layers": [
+  {
+   "id": "bg",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "gradient": {
+    "colors": [
+     "#070b1e",
+     "#121a46",
+     "#0a0720"
+    ],
+    "angle": 35
+   }
+  },
+  {
+   "id": "bg_glow1",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    -230,
+    -324,
+    1190,
+    972
+   ],
+   "fill": "#4f8bff",
+   "opacity": 0.42,
+   "soft": 173
+  },
+  {
+   "id": "bg_glow2",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    1114,
+    486,
+    1152,
+    864
+   ],
+   "fill": "#b44fff",
+   "opacity": 0.22,
+   "soft": 192
+  },
+  {
+   "id": "bg_glow3",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    691,
+    -270,
+    806,
+    648
+   ],
+   "fill": "#4fffd2",
+   "opacity": 0.16,
+   "soft": 173
+  },
+  {
+   "id": "bg_stripe1",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    346,
+    0,
+    960,
+    1080
+   ],
+   "points": [
+    [
+     0.42,
+     0
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.08,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.035
+  },
+  {
+   "id": "bg_stripe2",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    998,
+    0,
+    960,
+    1080
+   ],
+   "points": [
+    [
+     0.44,
+     0
+    ],
+    [
+     0.47,
+     0
+    ],
+    [
+     0.03,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.05
+  },
+  {
+   "id": "bg_vignette",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "gradient": {
+    "type": "radial",
+    "colors": [
+     "#00000000",
+     "#00000000",
+     "#000000aa"
+    ],
+    "stops": [
+     0,
+     0.55,
+     1
+    ],
+    "center": [
+     0.5,
+     0.45
+    ],
+    "size": 0.78
+   }
+  },
+  {
+   "id": "plate_L",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    0,
+    0,
+    760,
+    1080
+   ],
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.8,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "gradient": {
+    "colors": [
+     "#ffffff0c",
+     "#ffffff02"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "L",
+   "type": "slot",
+   "label": "Left",
+   "kind": "splash",
+   "row": "Splash art",
+   "box": [
+    0,
+    0,
+    760,
+    1080
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.2
+   ],
+   "shape": "polygon",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.8,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "empty_L",
+   "type": "text",
+   "when_empty": "L",
+   "box": [
+    120,
+    250,
+    520,
+    300
+   ],
+   "text": "SPLASH",
+   "font": "Bahnschrift Bold",
+   "size": 70,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "plate_M",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    600,
+    0,
+    760,
+    1080
+   ],
+   "points": [
+    [
+     0.2,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.8,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "gradient": {
+    "colors": [
+     "#ffffff0c",
+     "#ffffff02"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "M",
+   "type": "slot",
+   "label": "Middle",
+   "kind": "splash",
+   "row": "Splash art",
+   "box": [
+    600,
+    0,
+    760,
+    1080
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.2
+   ],
+   "shape": "polygon",
+   "points": [
+    [
+     0.2,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.8,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "empty_M",
+   "type": "text",
+   "when_empty": "M",
+   "box": [
+    720,
+    250,
+    520,
+    300
+   ],
+   "text": "SPLASH",
+   "font": "Bahnschrift Bold",
+   "size": 70,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "plate_R",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    1160,
+    0,
+    760,
+    1080
+   ],
+   "points": [
+    [
+     0.2,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "gradient": {
+    "colors": [
+     "#ffffff0c",
+     "#ffffff02"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "R",
+   "type": "slot",
+   "label": "Right",
+   "kind": "splash",
+   "row": "Splash art",
+   "box": [
+    1160,
+    0,
+    760,
+    1080
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.2
+   ],
+   "shape": "polygon",
+   "points": [
+    [
+     0.2,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "empty_R",
+   "type": "text",
+   "when_empty": "R",
+   "box": [
+    1280,
+    250,
+    520,
+    300
+   ],
+   "text": "SPLASH",
+   "font": "Bahnschrift Bold",
+   "size": 70,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "edge_0",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    597,
+    0,
+    158,
+    1080
+   ],
+   "points": [
+    [
+     0.9810126582278481,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.0189873417721519,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 14,
+    "color": "#ffe14a",
+    "opacity": 0.8
+   }
+  },
+  {
+   "id": "edge_1",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    1157,
+    0,
+    158,
+    1080
+   ],
+   "points": [
+    [
+     0.9810126582278481,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.0189873417721519,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 14,
+    "color": "#ffe14a",
+    "opacity": 0.8
+   }
+  },
+  {
+   "id": "band_shade",
+   "type": "shape",
+   "box": [
+    0,
+    700,
+    1920,
+    380
+   ],
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000c8"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "band",
+   "type": "shape",
+   "box": [
+    64,
+    846,
+    1792,
+    178
+   ],
+   "radius": 30,
+   "blur": 26,
+   "fill": "#0b0b2a66",
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff2e"
+   },
+   "shadow": {
+    "x": 0,
+    "y": 14,
+    "radius": 28,
+    "color": "#000000",
+    "opacity": 0.45
+   }
+  },
+  {
+   "id": "title_bar",
+   "type": "shape",
+   "box": [
+    100,
+    880,
+    10,
+    110
+   ],
+   "radius": 5.0,
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 10,
+    "color": "#ffe14a",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "title",
+   "type": "text",
+   "label": "Title",
+   "box": [
+    134,
+    868,
+    900,
+    84
+   ],
+   "text": "Anomaly Arbitration",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 80,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 3,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   }
+  },
+  {
+   "id": "subtitle",
+   "type": "text",
+   "label": "Version / week",
+   "box": [
+    136,
+    950,
+    900,
+    40
+   ],
+   "text": "HSR 4.7  ·  WEEK 6",
+   "font": "Bahnschrift SemiBold",
+   "size": 28,
+   "color": "#c9c3ef",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 10,
+   "fill": "HSR {version}  ·  WEEK {week}"
+  },
+  {
+   "id": "plate_king",
+   "type": "shape",
+   "box": [
+    1130,
+    866,
+    138,
+    138
+   ],
+   "radius": 69,
+   "gradient": {
+    "colors": [
+     "#3a1d5c",
+     "#140c30"
+    ],
+    "angle": 90
+   },
+   "stroke": {
+    "width": 1.5,
+    "color": "#ffffff24"
+   }
+  },
+  {
+   "id": "empty_king",
+   "type": "text",
+   "when_empty": "king",
+   "box": [
+    1130,
+    866,
+    138,
+    138
+   ],
+   "text": "KING",
+   "font": "Bahnschrift Bold",
+   "size": 30,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "king",
+   "type": "slot",
+   "label": "King",
+   "kind": "king",
+   "row": "King",
+   "box": [
+    1130,
+    866,
+    138,
+    138
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.25
+   ],
+   "shape": "ellipse",
+   "name_to": "king_name",
+   "fill": "{king}"
+  },
+  {
+   "id": "rim_king",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    1130,
+    866,
+    138,
+    138
+   ],
+   "stroke": {
+    "width": 3,
+    "color": "#ffe14a"
+   }
+  },
+  {
+   "id": "king_label",
+   "type": "text",
+   "label": "King",
+   "box": [
+    1290,
+    880,
+    260,
+    30
+   ],
+   "text": "KING",
+   "font": "Bahnschrift SemiBold",
+   "size": 22,
+   "color": "#c9c3ef",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 18,
+   "fixed": true
+  },
+  {
+   "id": "king_name",
+   "type": "text",
+   "label": "King",
+   "box": [
+    1290,
+    910,
+    260,
+    80
+   ],
+   "text": "",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 40,
+   "color": "#ffffff",
+   "align": "left",
+   "valign": "top",
+   "lines": 2,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "column": "king",
+   "fill": "{king}"
+  },
+  {
+   "id": "cycles_label",
+   "type": "text",
+   "label": "Cycles",
+   "box": [
+    1560,
+    880,
+    260,
+    30
+   ],
+   "text": "CYCLES",
+   "font": "Bahnschrift SemiBold",
+   "size": 22,
+   "color": "#c9c3ef",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "tracking": 18,
+   "fixed": true
+  },
+  {
+   "id": "cycles",
+   "type": "text",
+   "label": "Cycles",
+   "box": [
+    1560,
+    906,
+    260,
+    96
+   ],
+   "text": "0 Cycle",
+   "font": "Bahnschrift Bold",
+   "size": 72,
+   "color": "#ffe14a",
+   "align": "right",
+   "valign": "middle",
+   "lines": 1,
+   "upper": false,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "fill": "{cycle}"
+  }
+ ]
+}

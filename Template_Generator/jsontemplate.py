@@ -9,6 +9,8 @@ the card:
     profile(stem)                a profiles.py-like profile (title, output name, description)
     spec(stem)                   the Card page columns (like modes/<MODE>/mode.json)
     render(stem, cfg, out, size) the card → {"ok", "output"} / {"ok": False, "error"}
+    for_preset(preset)           the templates a run preset uses as its card ("preset" in the file)
+    thumbs_for(preset)           ... and as its YouTube thumbnail ("thumbnail_for")
 """
 from __future__ import annotations
 
@@ -64,6 +66,16 @@ def layers(t: dict, kind: str | None = None) -> list:
     return [l for l in t.get("layers", []) if kind is None or l.get("type") == kind]
 
 
+def for_preset(preset: str) -> list[str]:
+    """The templates whose file says they are the card of this run preset ("preset": "SUPERSTRING")."""
+    return [s for s in stems() if preset and load(s).get("preset") == preset]
+
+
+def thumbs_for(preset: str) -> list[str]:
+    """The templates whose file says they are the YouTube thumbnail of this preset ("thumbnail_for": [...])."""
+    return [s for s in stems() if preset and preset in (load(s).get("thumbnail_for") or [])]
+
+
 def mtime(stem: str) -> float:
     """The newest change of the template (its file or a picture of it)."""
     try:
@@ -111,7 +123,8 @@ def slot_pic(t: dict, cfg: dict, sid: str) -> tuple[Path | None, dict]:
 def values(stem: str, cfg: dict) -> dict:
     """{text id: its text, slot id: the picked entry's name, title, date} (output name, description)."""
     t = load(stem)
-    out = {"title": t.get("title", stem), "date": datetime.date.today().isoformat()}
+    today = datetime.date.today()
+    out = {"title": t.get("title", stem), "date": today.isoformat(), "iso_week": str(today.isocalendar()[1])}
     for l in layers(t, "text"):
         out[l["id"]] = text_value(t, cfg, l["id"])
     for l in layers(t, "slot"):
@@ -157,12 +170,18 @@ def profile(stem: str) -> dict:
             return {"bosses": bosses, "teams": [team] if team else []}
         prof["description"] = {"game": t["game"], "chosen": chosen,
                                "vars": lambda cfg, s=stem: {k: x for k, x in values(s, cfg).items()
-                                                            if k not in ("title", "date")},
+                                                            if k not in BUILT_IN},
                                "groups": {"Bosses": ["Boss"], "Characters": ["Characters"]}}
     return prof
 
 
+BUILT_IN = ("title", "date", "iso_week")      # output name values that aren't the card's own
 ZOOMS = ["85%", "100%", "115%", "130%"]
+
+
+def _fixed(l: dict) -> bool:
+    """A text of the template itself (a caption, a placeholder): not typed on the Card page."""
+    return bool(l.get("fixed") or l.get("when_empty"))
 
 
 def spec(stem: str) -> dict:
@@ -181,7 +200,7 @@ def spec(stem: str) -> dict:
                                                                  "flip": "No"}},
                "fields": [{"key": f"text.{x['id']}", "label": x.get("label", x["id"]),
                            "required": bool(x.get("required"))} | ({"lines": True} if x.get("lines", 1) > 1 else {})
-                          for x in texts if x.get("column") == sid and not x.get("hidden")]
+                          for x in texts if x.get("column") == sid and not x.get("hidden") and not _fixed(x)]
                + [{"key": f"_upload.{sid}.zoom", "label": "Size", "pills": ZOOMS, "when": f"_upload.{sid}.pic"},
                   {"key": f"_upload.{sid}.h", "label": "Across", "pills": ["Left", "Center", "Right"],
                    "when": f"_upload.{sid}.pic"},
@@ -202,7 +221,7 @@ def spec(stem: str) -> dict:
         r["min_columns"] = 3
     card = [{"key": f"text.{x['id']}", "label": x.get("label", x["id"]), "width": "rest",
              "required": bool(x.get("required"))} | ({"lines": True} if x.get("lines", 1) > 1 else {})
-            for x in texts if not x.get("column") and not x.get("hidden")]
+            for x in texts if not x.get("column") and not x.get("hidden") and not _fixed(x)]
     return {"template": stem, "game": t.get("game", ""), "style": "", "any_style": True, "json": True,
             "rows": rows, "card": card, "replaces": []}
 
@@ -356,14 +375,19 @@ def _draw_slot(card: Image.Image, stem: str, t: dict, l: dict, cfg: dict):
     layer = Image.new("RGBA", card.size, (0, 0, 0, 0))
     layer.alpha_composite(im, dest=(max(0, px + dx), max(0, py + dy)),
                           source=(max(0, -(px + dx)), max(0, -(py + dy))))
-    if l.get("clip", True) or l.get("mask"):
+    if l.get("clip", True) or l.get("mask") or l.get("fade"):
         m = Image.new("L", card.size, 0)
         if l.get("mask") and (folder(stem) / l["mask"]).is_file():
             with Image.open(folder(stem) / l["mask"]) as mk:
                 mk = mk.convert("RGBA").getchannel("A").resize((w, h), Image.LANCZOS)
             m.paste(mk, (x, y))
+        elif l.get("clip", True):
+            m = shape_mask(card.size, {"box": [x, y, w, h], "radius": l.get("radius", 0),
+                                       "shape": l.get("shape", "rect"), "points": l.get("points", [])})
         else:
-            ImageDraw.Draw(m).rectangle((x, y, x + w - 1, y + h - 1), fill=255)
+            m = Image.new("L", card.size, 255)
+        if l.get("fade"):
+            m = _faded(m, (x, y, w, h), l["fade"])
         a = np.asarray(layer.getchannel("A"), np.float32) * (np.asarray(m, np.float32) / 255)
         layer.putalpha(Image.fromarray(a.round().astype(np.uint8), "L"))
     card.alpha_composite(_with_opacity(layer, float(l.get("opacity", 1))))
@@ -418,13 +442,18 @@ def _load_font(fp, style: str, size: int):
     return font
 
 
-def _wrap(text: str, font, width: int) -> list[str]:
+def _tlen(font, s: str, tracking: float = 0) -> float:
+    """Width of a line, with tracking (px added between letters)."""
+    return font.getlength(s) + (tracking * (len(s) - 1) if tracking and len(s) > 1 else 0)
+
+
+def _wrap(text: str, font, width: int, tracking: float = 0) -> list[str]:
     out = []
     for para in text.split("\n"):
         words, line = para.split(" "), ""
         for wd in words:
             test = f"{line} {wd}".strip()
-            if not line or font.getlength(test) <= width:
+            if not line or _tlen(font, test, tracking) <= width:
                 line = test
             else:
                 out.append(line)
@@ -442,10 +471,11 @@ def layout_text(stem: str, l: dict, text: str):
     size = int(l.get("size", 48))
     while True:
         font = _load_font(fp, style, size)
-        lines = _wrap(text, font, w - 2 * pad) if most > 1 else [text.replace("\n", " ")]
+        tr = float(l.get("tracking", 0)) * size / 100
+        lines = _wrap(text, font, w - 2 * pad, tr) if most > 1 else [text.replace("\n", " ")]
         asc, desc = font.getmetrics()
         lh = round((asc + desc) * float(l.get("line_height", 1.0)))
-        wide = max((font.getlength(s) for s in lines), default=0) + 2 * pad
+        wide = max((_tlen(font, s, tr) for s in lines), default=0) + 2 * pad
         if (len(lines) <= most and wide <= w and lh * len(lines) <= h) or size <= 6:
             return font, lines[:most], lh
         size = max(6, int(size * 0.94))
@@ -467,11 +497,18 @@ def _draw_text(card: Image.Image, stem: str, t: dict, l: dict, cfg: dict):
     va = l.get("valign", "middle")
     ty = y + (0 if va == "top" else h - total if va == "bottom" else (h - total) / 2)
     ha = l.get("align", "center")
+    tr = float(l.get("tracking", 0)) * font.size / 100
     for s in lines:
-        lw = font.getlength(s)
+        lw = _tlen(font, s, tr)
         tx = x + sw + (0 if ha == "left" else w - 2 * sw - lw if ha == "right" else (w - 2 * sw - lw) / 2)
-        d.text((tx, ty), s, font=font, fill=_rgba(l.get("color", "#ffffff")),
-               stroke_width=sw, stroke_fill=_rgba(st.get("color", "#000000")) if sw else None)
+        kw = dict(font=font, fill=_rgba(l.get("color", "#ffffff")), stroke_width=sw,
+                  stroke_fill=_rgba(st.get("color", "#000000")) if sw else None)
+        if tr:
+            for ch in s:                        # letter by letter: Pillow has no letter spacing
+                d.text((tx, ty), ch, **kw)
+                tx += font.getlength(ch) + tr
+        else:
+            d.text((tx, ty), s, **kw)
         ty += lh
     if l.get("shadow"):
         bbox = layer.getbbox()
@@ -504,15 +541,168 @@ def _draw_image(card: Image.Image, stem: str, l: dict):
     card.alpha_composite(_with_opacity(piece, float(l.get("opacity", 1))))
 
 
+SS = 4                              # shapes are drawn this many times bigger, then scaled down (smooth edges)
+
+
+def _shape_draw(d: ImageDraw.ImageDraw, l: dict, w: int, h: int, fill=None, outline=None, width=0):
+    """The layer's shape in a w × h box (already scaled by SS)."""
+    kind = l.get("shape", "rect")
+    if kind == "ellipse":
+        d.ellipse((0, 0, w - 1, h - 1), fill=fill, outline=outline, width=width)
+    elif kind == "polygon":
+        pts = [(px * (w - 1), py * (h - 1)) for px, py in l.get("points", [])]
+        if len(pts) >= 3:
+            if fill is not None:
+                d.polygon(pts, fill=fill)
+            if outline is not None and width:
+                d.line(pts + pts[:1], fill=outline, width=width, joint="curve")
+    else:
+        r = min(float(l.get("radius", 0)) * SS, w / 2, h / 2)
+        d.rounded_rectangle((0, 0, w - 1, h - 1), radius=r, fill=fill, outline=outline, width=width)
+
+
+def shape_mask(size, l: dict, outline: int = 0) -> Image.Image:
+    """A card-size mask ("L") of a shape layer (rect with "radius" / ellipse / polygon "points" as 0..1 of its box);
+    outline > 0: only its edge, that wide."""
+    x, y, w, h = [round(v) for v in l["box"]]
+    m = Image.new("L", tuple(size), 0)
+    if w < 1 or h < 1:
+        return m
+    big = Image.new("L", (w * SS, h * SS), 0)
+    d = ImageDraw.Draw(big)
+    if outline:
+        _shape_draw(d, l, w * SS, h * SS, outline=255, width=max(1, round(outline * SS)))
+    else:
+        _shape_draw(d, l, w * SS, h * SS, fill=255)
+    m.paste(big.resize((w, h), Image.LANCZOS), (x, y))
+    return m
+
+
+def _faded(m: Image.Image, box, fade) -> Image.Image:
+    """The mask fading out towards the box's edges: fade = [left, top, right, bottom], parts of the box (0..1)."""
+    x, y, w, h = [round(v) for v in box]
+    fl, ft, fr, fb = (list(fade) + [0, 0, 0, 0])[:4]
+    W, H = m.size
+    xs = (np.arange(W, dtype=np.float32) - x) / max(1, w)
+    ys = (np.arange(H, dtype=np.float32) - y) / max(1, h)
+    def ramp(v, a, b):                          # 0 → 1 over the first a, 1 → 0 over the last b
+        out = np.ones_like(v)
+        if a > 0:
+            out = np.minimum(out, np.clip(v / a, 0, 1))
+        if b > 0:
+            out = np.minimum(out, np.clip((1 - v) / b, 0, 1))
+        return out * out * (3 - 2 * out)       # smooth
+    k = ramp(ys, ft, fb)[:, None] * ramp(xs, fl, fr)[None, :]
+    a = np.asarray(m, np.float32) * k
+    return Image.fromarray(a.round().astype(np.uint8), "L")
+
+
+def _gradient(size, box, g: dict, origin=(0, 0)) -> Image.Image:
+    """An RGBA gradient of size (w, h) whose (0, 0) is the card point origin, laid over box: {"colors": [...],
+    "stops": [0..1] (even if none), "angle": degrees (0 = left to right, 90 = top to bottom), "type": "linear" /
+    "radial", "center": [x, y] 0..1 and "size" (radial)}."""
+    W, H = size
+    x, y, w, h = box
+    cols = [np.array(_rgba(c), np.float32) for c in g.get("colors", ["#000000", "#ffffff"])]
+    if len(cols) == 1:
+        cols = cols * 2
+    stops = g.get("stops") or [i / (len(cols) - 1) for i in range(len(cols))]
+    xs = (np.arange(W, dtype=np.float32) + origin[0] + 0.5 - x) / max(1, w)
+    ys = (np.arange(H, dtype=np.float32) + origin[1] + 0.5 - y) / max(1, h)
+    if g.get("type") == "radial":
+        cx, cy = g.get("center", [0.5, 0.5])
+        t = np.sqrt((xs[None, :] - cx) ** 2 + (ys[:, None] - cy) ** 2) / (float(g.get("size", 0.71)) or 1)
+    else:
+        import math
+        a = math.radians(float(g.get("angle", 90)))
+        ca, sa = math.cos(a), math.sin(a)
+        span = abs(ca) + abs(sa)
+        t = ((xs[None, :] - 0.5) * ca + (ys[:, None] - 0.5) * sa) / span + 0.5
+    t = np.clip(t, 0, 1)
+    out = np.zeros((H, W, 4), np.float32)
+    for c in range(4):
+        out[..., c] = np.interp(t, stops, [col[c] for col in cols])
+    return Image.fromarray(out.round().astype(np.uint8), "RGBA")
+
+
+def _masked(im: Image.Image, m: Image.Image, op: float = 1.0) -> Image.Image:
+    a = np.asarray(im.getchannel("A"), np.float32) * (np.asarray(m, np.float32) / 255) * op
+    im.putalpha(Image.fromarray(a.round().astype(np.uint8), "L"))
+    return im
+
+
+def _draw_shape(card: Image.Image, l: dict):
+    """A shape: filled with a colour or a gradient, optionally frosted (what is under it blurred), with an outline,
+    a soft edge and a shadow / glow. Worked on the part of the card it can reach only."""
+    from PIL import ImageFilter
+    x, y, w, h = [round(v) for v in l["box"]]
+    pad = round(float(l.get("soft", 0)) * 3 + float(l.get("blur", 0)) * 3)
+    for key in ("shadow", "glow"):
+        sh = l.get(key) or {}
+        if sh:
+            pad = max(pad, round(float(sh.get("radius", 12)) * 3 + abs(sh.get("x", 0)) + abs(sh.get("y", 0))))
+    rx0, ry0 = max(0, x - pad), max(0, y - pad)
+    rx1, ry1 = min(card.width, x + w + pad), min(card.height, y + h + pad)
+    if rx1 <= rx0 or ry1 <= ry0:
+        return
+    size = (rx1 - rx0, ry1 - ry0)
+    local = dict(l, box=[x - rx0, y - ry0, w, h])
+    region = card.crop((rx0, ry0, rx1, ry1))
+    m = shape_mask(size, local)
+    if l.get("soft"):
+        m = m.filter(ImageFilter.GaussianBlur(float(l["soft"])))
+    if l.get("fade"):
+        m = _faded(m, local["box"], l["fade"])
+    op = float(l.get("opacity", 1))
+    for key in ("shadow", "glow"):              # under the shape: its mask blurred, coloured, moved
+        sh = l.get(key)
+        if not sh:
+            continue
+        a = m.filter(ImageFilter.GaussianBlur(float(sh.get("radius", 12)))) if sh.get("radius", 12) else m
+        a = a.point(lambda v, k=float(sh.get("opacity", 0.6)) * op: round(v * k))
+        layer = Image.new("RGBA", size, _rgba(sh.get("color", "#000000"), 1)[:3] + (0,))
+        layer.putalpha(a)
+        dx, dy = round(sh.get("x", 0)), round(sh.get("y", 0))
+        if dx or dy:
+            moved = Image.new("RGBA", size, (0, 0, 0, 0))
+            moved.alpha_composite(layer, dest=(max(0, dx), max(0, dy)), source=(max(0, -dx), max(0, -dy)))
+            layer = moved
+        region.alpha_composite(layer)
+    if l.get("blur"):                            # frosted glass: the card under the shape, blurred
+        under = region.filter(ImageFilter.GaussianBlur(float(l["blur"])))
+        under.putalpha(m.point(lambda v: round(v * op)))
+        region.alpha_composite(under)
+    gb = lambda g: g.get("box") or [x, y, w, h]
+    if l.get("gradient"):
+        region.alpha_composite(_masked(_gradient(size, gb(l["gradient"]), l["gradient"], (rx0, ry0)), m, op))
+    elif l.get("fill"):
+        region.alpha_composite(_masked(Image.new("RGBA", size, _rgba(l["fill"])), m, op))
+    st = l.get("stroke") or {}
+    if st.get("width"):
+        edge = shape_mask(size, local, outline=float(st["width"]))
+        ink = (_gradient(size, gb(st["gradient"]), st["gradient"], (rx0, ry0)) if st.get("gradient")
+               else Image.new("RGBA", size, _rgba(st.get("color", "#ffffff"))))
+        region.alpha_composite(_masked(ink, edge, op))
+    card.paste(region, (rx0, ry0))
+
+
+def _empty_only(t: dict, cfg: dict, l: dict) -> bool:
+    """A layer with "when_empty": <slot id> is drawn only while that slot has no picture (a placeholder)."""
+    sid = l.get("when_empty")
+    return bool(sid) and slot_pic(t, cfg, sid)[0] is not None
+
+
 def compose(stem: str, cfg: dict) -> Image.Image:
     t = load(stem)
     w, h = t.get("size", [1920, 1080])
     card = Image.new("RGBA", (int(w), int(h)), _rgba(t.get("background", "#000000"), 1.0))
     for l in t.get("layers", []):
-        if l.get("hidden"):
+        if l.get("hidden") or _empty_only(t, cfg, l):
             continue
         kind = l.get("type")
-        if kind == "image":
+        if kind == "shape":
+            _draw_shape(card, l)
+        elif kind == "image":
             _draw_image(card, stem, l)
         elif kind == "slot":
             _draw_slot(card, stem, t, l, cfg)

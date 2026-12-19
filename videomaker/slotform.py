@@ -1198,13 +1198,15 @@ class SlotForm:
         card = spec.get("card", [])
         if card:
             x = x0
-            for f in card:
+            for i, f in enumerate(card):
                 lw = p.tw(f["label"], 9) + 10
                 opts = self._sf_opts(d, f)
                 fw = (sum(max(30, p.tw(str(f.get("labels", {}).get(o, o)), 8, "semi") + 14) + 4 for o in opts)
                       if opts else 160)
-                if f.get("width") == "rest":        # a text taking what the row has left
-                    fw = max(160, x1 - x - lw)
+                if f.get("width") == "rest":        # a text taking what the row has left (shared with the next ones)
+                    rest = [g for g in card[i:] if g.get("width") == "rest"]
+                    lws = sum(p.tw(g["label"], 9) + 10 for g in rest)
+                    fw = max(160, (x1 - x - lws - 24 * (len(rest) - 1)) / len(rest))
                 if not dry:
                     self._t(p, x, y + 12, f["label"], 9, fill=DIM, anchor="w")
                 self._sf_field(p, x + lw, y, fw, d, f, f"sf:card:{f['key']}", dry)

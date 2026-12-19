@@ -63,7 +63,11 @@ Open it from the recorder's tray (**Open Recordings**, or double-click its icon)
 Click **Card** in the left bar (or **Next: Card** when the run has no card yet). It is the Template Generator, inside this window:
 - **Tabs from the recordings**: the run's card (MEMORIAL → `Template_MA_HD`, SUPERSTRING → `Template_Abyss_HD`, STARWARD →
   `Template_HSR_Starward`, ANOMALY → `HSR_Anomaly`) and, for Hi3rd, its thumbnail (`Template_Thumbnail_MA` / `Template_Thumbnail`).
-  Before the recordings say which mode it is, every template of the game picked at the top right.
+  Before the recordings say which mode it is, every template of the game picked at the top right. The starter
+  templates made for the mode (see [Cards without GIMP](#-cards-without-gimp-starter-pack)) are tabs too; with no `.xcf`
+  the starter one is pre-selected, and clicking another card tab makes it the run's card. With no template at all for
+  the mode, the page says so, with **Open the Template Editor** / **Fill the Library**, and **Make project** goes on
+  without a card.
 - **Pictures from the Library, one column per slot**, in every template: Superstring (Boss, Left, Middle, Right, Astral Op),
   Memorial (one row per fight: boss, Astral Op, three valkyries), the two thumbnails, Starward (bosses and characters per
   side) and Anomaly (splash art per side). Click the picture (or +) and pick in the grid; for a character or boss you then
@@ -582,6 +586,35 @@ override; `--cache DIR` for HI3). It extracts into `animestudio\work\` and build
 `animestudio\work\library\` (with `index.json`; each game's pictures before its last update are kept in `index.prev.json`,
 for NEW). Both games share that folder: an update replaces only its own game's pictures and the other game's stay. It is
 rebuilt on each run, is separate from `library.json` and is re-read by the Library mode by itself.
+
+## 🧩 Cards without GIMP (starter pack)
+
+No GIMP, no `.xcf` and no game art? Cards still work out of the box. `Template_Generator\templates\` ships a starter
+template for each mode, drawn only with shapes, gradients, frosted panels and Windows fonts (Bahnschrift), rendered with
+Pillow:
+
+| Template | Mode | Picture slots | Texts | Saved as |
+|---|---|---|---|---|
+| Starter Superstring | Superstring (Hi3rd) | 3 valkyries, boss, Astral Op | names, ranks, boss name, weather, difficulty, score | `<difficulty>_<boss>_<weather>_<score>.png` |
+| Starter Memorial | Memorial Arena (Hi3rd) | per fight: 3 valkyries, Astral Op, boss | names, ranks, boss name and rank, score | `<boss>_<score>_…` (3 fights) |
+| Starter Starward | Starward (Star Rail) | game mode badge, 3 characters, 3 bosses | game mode, title, per fight score and cost | `<mode>_Starward_<n>.png` + `.jpg` |
+| Starter Anomaly | Anomaly (Star Rail) | 3 splash arts, King | title, version / week, King, cycles | `Anomaly Arbitration_<ISO week>.png` + `.jpg` |
+| Starter Thumbnail | YouTube thumbnail, 1280×720 (Hi3rd) | character, boss | rank, score, boss / difficulty | `Thumbnail_<boss>_<n>.jpg` |
+
+They are pre-filled like the GIMP ones: scores, boss names, cycles and the game mode from the recordings, the version /
+week / King from `descriptions.json`, and a boss picture when the Library has an entry of that name. An empty slot shows
+a dark panel with a faint label, so a card made before you have any pictures still looks finished.
+
+**Fill the Library with your own pictures** (Library mode, no `.xcf` needed):
+- **New** (+) in the kind's tab (Characters, Bosses, Splash art…) makes an entry: type its name;
+- **Add picture…** or **Ctrl+V** (a picture copied from a browser or a screenshot tool) adds it to the entry;
+- or straight from the Card page: click an empty slot, then **New picture…** / **Paste picture**;
+- **From game** (Hi3rd and Star Rail): the pictures of your installed game, see
+  [Pictures from the game](#pictures-from-the-game-hi3rd-and-star-rail).
+
+**Customise them** in the **Template Editor** mode: move and resize boxes, change fonts and colours, the shapes'
+colour, corners and frosting (**Used for** picks the mode whose Card step uses the template). The starter templates are
+plain `template.json` files (format: [docs/template-format.md](docs/template-format.md)); `git checkout` brings one back.
 
 ## 🧩 Templates without GIMP
 

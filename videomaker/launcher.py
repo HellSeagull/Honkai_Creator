@@ -83,6 +83,7 @@ class Recordings(RecordingsPage, CardPage, ClipsPage, MusicPage, RenderPage, Don
         self.calls: queue.Queue = queue.Queue()      # work threads -> window (callables)
         self.draft: cs.Draft | None = None
         self.draft_key = None
+        self.card_drafts: dict = {}               # the run's card templates (Card step), pre-filled
         self.widgets: list[tuple[tk.Widget, tuple]] = []   # (widget, box) placed on the canvas this redraw
         self.card_state = "edit"                     # edit | busy | done
         self.card_out = ""                           # the card just made

@@ -174,6 +174,34 @@ def templates(folder: str | Path | None = None) -> list[str]:
     return ordered + rest + [s for s in jsontemplate.stems() if s not in found]
 
 
+def card_templates(preset: str, folder: str | Path | None = None) -> list[str]:
+    """The templates a run of this preset can use as its card, the one pre-selected first: its GIMP template when
+    the .xcf is there, then the template.json ones made for it ("preset" in the file: the starter pack's)."""
+    try:
+        avail = templates(folder)
+    except Exception:
+        avail = []
+    from Template_Generator import jsontemplate
+    out = [TEMPLATE_OF[preset]] if TEMPLATE_OF.get(preset) in avail else []
+    return out + [s for s in jsontemplate.for_preset(preset) if s in avail and s not in out]
+
+
+def thumb_templates(preset: str, folder: str | Path | None = None) -> list[str]:
+    """The templates of this preset's YouTube thumbnail: its GIMP one when there, then template.json ones
+    ("thumbnail_for")."""
+    try:
+        avail = templates(folder)
+    except Exception:
+        avail = []
+    from Template_Generator import jsontemplate
+    out = [THUMB_OF[preset]] if THUMB_OF.get(preset) in avail else []
+    return out + [s for s in jsontemplate.thumbs_for(preset) if s in avail and s not in out]
+
+
+class NoTemplate(Exception):
+    """No card template at all for this preset (no .xcf, no template.json)."""
+
+
 def is_json(stem: str) -> bool:
     """A template.json template (Template_Generator/templates/<stem>/): no .xcf, rendered with Pillow."""
     from Template_Generator import jsontemplate
@@ -251,9 +279,16 @@ def reload_draft(d: Draft) -> Draft:
     return n
 
 
-def prefill(preset: str, fights: list[Fight], folder: str | Path | None = None) -> Draft:
-    d = load_draft(TEMPLATE_OF[preset], folder, preset=preset)
+def prefill(preset: str, fights: list[Fight], folder: str | Path | None = None, stem: str = "") -> Draft:
+    """The run's card (stem: one of card_templates(preset); "" = the first), filled from the recordings."""
+    stem = stem or next(iter(card_templates(preset, folder)), "")
+    if not stem:
+        raise NoTemplate(preset)
+    d = load_draft(stem, folder, preset=preset)
     d.fights = fights
+    if is_json(stem):
+        _fill_json(d)
+        return d
     {"MEMORIAL": _fill_memorial, "SUPERSTRING": _fill_superstring,
      "STARWARD": _fill_starward, "ANOMALY": _fill_anomaly}[preset](d)
     return d
@@ -386,6 +421,13 @@ def _fill_starward(d: Draft):
 def _fill_anomaly(d: Draft):
     """The card itself has nothing from the recordings (the week number names it); its description's
     {king} and {cycle} do: the King is the last fight, the cycles add up over the fights."""
+    _anomaly_values(d)
+    chars = [n for side in SIDES for n, s in d.cfg.get("splash", {}).items() if s == side]
+    d.kept.append(f"Splash art: {', '.join(chars) or '—'}")
+    d.kept.append("King and Cycles go in the YouTube description (the card is named by the week number).")
+
+
+def _anomaly_values(d: Draft):
     vals = generator().yd.load().get("Values", {}).get("HSR", {})
     king, cycle = vals.get("king", ""), vals.get("cycle", "")
     if d.fights:
@@ -400,18 +442,90 @@ def _fill_anomaly(d: Draft):
             cycle = now
     d.values = {"king": king, "cycle": cycle}
     d.editable += [("values.king", "King", king), ("values.cycle", "Cycles", cycle)]
-    chars = [n for side in SIDES for n, s in d.cfg.get("splash", {}).items() if s == side]
-    d.kept.append(f"Splash art: {', '.join(chars) or '—'}")
-    d.kept.append("King and Cycles go in the YouTube description (the card is named by the week number).")
 
 
-def prefill_thumb(preset: str, fights: list[Fight], folder: str | Path | None = None) -> Draft | None:
+def _fight_values(f: Fight | None) -> dict:
+    if f is None:
+        return {}
+    return {"boss": f.name or f.boss, "score": f.score, "mode": "" if f.mode == "Starward" else f.mode,
+            "cycles": "" if f.cycles is None else str(f.cycles)}
+
+
+def _fill_json(d: Draft):
+    """A template.json card filled from the recordings: its texts with a "fill" pattern ("{score}", "HSR {version}
+    · WEEK {week}"; a list = the first that can be filled) and its slots with a "fill" name (a boss: the Library
+    entry of that name). Values: the fight of the layer's "fight" (0 = first: {boss}, {score}, {mode}, {cycles}),
+    then descriptions.json "Values" of the template's game ({version}, {week}, {king}, {cycle}…). A pattern with
+    a value missing leaves the text as it was (typed last time, or the template's)."""
+    from Template_Generator import jsontemplate as jt
+    t = jt.load(d.stem)
+    game = t.get("game", "")
+    try:
+        vals = dict(generator().yd.load().get("Values", {}).get(game, {}))
+    except Exception:
+        vals = {}
+    if d.preset == "ANOMALY":                       # {king} / {cycle} from the fights, for the description too
+        _anomaly_values(d)
+        vals.update({k: v for k, v in d.values.items() if v})
+
+    def resolve(pats, fight):
+        f = d.fights[fight] if isinstance(fight, int) and 0 <= fight < len(d.fights) else None
+        here = {**vals, **{k: v for k, v in _fight_values(f).items() if v}}
+        for pat in ([pats] if isinstance(pats, str) else pats or []):
+            keys = re.findall(r"\{(\w+)\}", pat)
+            if all(here.get(k) for k in keys):
+                return re.sub(r"\{(\w+)\}", lambda m: str(here[m.group(1)]), pat)
+        return None
+
+    texts = d.cfg.setdefault("text", {})
+    for l in jt.layers(t, "text"):
+        now = resolve(l.get("fill"), l.get("fight"))
+        if now is None:
+            continue
+        old = _txt(texts.get(l["id"], l.get("text", "")))
+        if "{boss}" in str(l.get("fill")) and old and same_boss(now, old):
+            continue                                # same boss: the name typed last time stays
+        if old != now:
+            texts[l["id"]] = now
+            if (l.get("label", l["id"]), now) not in [(n[0], n[2]) for n in d.filled]:   # (Anomaly: noted already)
+                _note(d, l.get("label", l["id"]), old, now)
+    try:
+        from .slotform import library
+        lib = library(game)
+    except Exception:
+        lib = None
+    ups = d.cfg.setdefault("_upload", {})
+    for l in jt.layers(t, "slot"):
+        name = resolve(l.get("fill") or ("{boss}" if l.get("kind") == "boss" and "fight" in l else None),
+                       l.get("fight"))
+        if not name or lib is None:
+            continue
+        cur = ups.get(l["id"]) or {}
+        if cur.get("pic") and same_boss(name, cur.get("name") or jt.entry_name(game, cur["pic"])):
+            continue
+        it = next((i for i in lib.of_kind(l.get("kind", "character"))
+                   if any((i.get("pictures") or {}).values()) and same_boss(name, i.get("name", ""))), None)
+        if it is None:
+            continue
+        rel = next(r for rs in it["pictures"].values() for r in rs)
+        ups[l["id"]] = {"zoom": "100%", "h": "Center", "v": "Middle", "flip": "No", "pic": rel, "game": game}
+        if l.get("name_to") and not resolve(next((x.get("fill") for x in jt.layers(t, "text")
+                                                    if x["id"] == l["name_to"]), None), l.get("fight")):
+            texts[l["name_to"]] = it.get("name", "")
+        _note(d, f"{l.get('label', l['id'])} picture", cur.get("name") or "—", it.get("name", ""))
+
+
+def prefill_thumb(preset: str, fights: list[Fight], folder: str | Path | None = None,
+                  stem: str = "") -> Draft | None:
     """The run's YouTube thumbnail (Hi3rd only), with the bosses (and Memorial's scores) of the recordings."""
-    stem = THUMB_OF.get(preset)
+    stem = stem or next(iter(thumb_templates(preset, folder)), "")
     if not stem:
         return None
     d = load_draft(stem, folder, preset=preset)
     d.fights = fights
+    if is_json(stem):
+        _fill_json(d)
+        return d
     cfg = d.cfg
     if d.model is None or not fights:
         return d

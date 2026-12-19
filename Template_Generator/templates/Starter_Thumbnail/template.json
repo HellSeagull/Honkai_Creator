@@ -1,0 +1,505 @@
+{
+ "title": "Starter Thumbnail",
+ "game": "HI3",
+ "thumbnail_for": [
+  "SUPERSTRING",
+  "MEMORIAL"
+ ],
+ "size": [
+  1280,
+  720
+ ],
+ "background": "#0b0920",
+ "output": {
+  "name": "Thumbnail_{boss}",
+  "format": "jpg",
+  "numbered": true,
+  "jpg_copy": false
+ },
+ "description": false,
+ "layers": [
+  {
+   "id": "bg",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "gradient": {
+    "colors": [
+     "#0b0920",
+     "#1a1350",
+     "#0a0a24"
+    ],
+    "angle": 35
+   }
+  },
+  {
+   "id": "bg_glow1",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    -154,
+    -216,
+    794,
+    648
+   ],
+   "fill": "#7b4dff",
+   "opacity": 0.42,
+   "soft": 115
+  },
+  {
+   "id": "bg_glow2",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    742,
+    324,
+    768,
+    576
+   ],
+   "fill": "#ff4fd8",
+   "opacity": 0.22,
+   "soft": 128
+  },
+  {
+   "id": "bg_glow3",
+   "type": "shape",
+   "shape": "ellipse",
+   "box": [
+    461,
+    -180,
+    538,
+    432
+   ],
+   "fill": "#2fd3ff",
+   "opacity": 0.16,
+   "soft": 115
+  },
+  {
+   "id": "bg_stripe1",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    230,
+    0,
+    640,
+    720
+   ],
+   "points": [
+    [
+     0.42,
+     0
+    ],
+    [
+     0.5,
+     0
+    ],
+    [
+     0.08,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.035
+  },
+  {
+   "id": "bg_stripe2",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    666,
+    0,
+    640,
+    720
+   ],
+   "points": [
+    [
+     0.44,
+     0
+    ],
+    [
+     0.47,
+     0
+    ],
+    [
+     0.03,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffffff",
+   "opacity": 0.05
+  },
+  {
+   "id": "bg_vignette",
+   "type": "shape",
+   "box": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "gradient": {
+    "type": "radial",
+    "colors": [
+     "#00000000",
+     "#00000000",
+     "#000000aa"
+    ],
+    "stops": [
+     0,
+     0.55,
+     1
+    ],
+    "center": [
+     0.5,
+     0.45
+    ],
+    "size": 0.78
+   }
+  },
+  {
+   "id": "plate_char",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    0,
+    0,
+    720,
+    720
+   ],
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.84,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "gradient": {
+    "colors": [
+     "#2a2366",
+     "#120e30"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "empty_char",
+   "type": "text",
+   "when_empty": "character",
+   "box": [
+    60,
+    160,
+    520,
+    260
+   ],
+   "text": "VALK",
+   "font": "Bahnschrift Bold",
+   "size": 110,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "character",
+   "type": "slot",
+   "label": "Character",
+   "kind": "character",
+   "row": "Pictures",
+   "box": [
+    0,
+    0,
+    720,
+    720
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.15
+   ],
+   "shape": "polygon",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.84,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "plate_boss",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    604,
+    0,
+    676,
+    720
+   ],
+   "points": [
+    [
+     0.17041420118343195,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "gradient": {
+    "colors": [
+     "#3a1d5c",
+     "#140c30"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "empty_boss",
+   "type": "text",
+   "when_empty": "boss",
+   "box": [
+    760,
+    160,
+    460,
+    260
+   ],
+   "text": "BOSS",
+   "font": "Bahnschrift Bold",
+   "size": 110,
+   "fixed": true,
+   "color": "#ffffff22",
+   "align": "center",
+   "valign": "middle",
+   "upper": true,
+   "tracking": 8
+  },
+  {
+   "id": "boss",
+   "type": "slot",
+   "label": "Boss",
+   "kind": "boss",
+   "row": "Pictures",
+   "box": [
+    604,
+    0,
+    676,
+    720
+   ],
+   "fit": "cover",
+   "align": [
+    0.5,
+    0.3
+   ],
+   "shape": "polygon",
+   "points": [
+    [
+     0.17041420118343195,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fight": 0
+  },
+  {
+   "id": "edge",
+   "type": "shape",
+   "shape": "polygon",
+   "box": [
+    602,
+    0,
+    122,
+    720
+   ],
+   "points": [
+    [
+     0.9508196721311475,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     0.04918032786885246,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "fill": "#ffe14a",
+   "glow": {
+    "radius": 12,
+    "color": "#ffe14a",
+    "opacity": 0.9
+   }
+  },
+  {
+   "id": "shade",
+   "type": "shape",
+   "box": [
+    0,
+    380,
+    1280,
+    340
+   ],
+   "gradient": {
+    "colors": [
+     "#00000000",
+     "#000000d0"
+    ],
+    "angle": 90
+   }
+  },
+  {
+   "id": "rank",
+   "type": "text",
+   "label": "Rank",
+   "box": [
+    40,
+    34,
+    420,
+    110
+   ],
+   "text": "SSS",
+   "font": "Bahnschrift Bold",
+   "size": 104,
+   "color": "#ffe14a",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "stroke": {
+    "width": 6,
+    "color": "#000000"
+   }
+  },
+  {
+   "id": "score",
+   "type": "text",
+   "label": "Score",
+   "box": [
+    40,
+    500,
+    600,
+    190
+   ],
+   "text": "831",
+   "font": "Bahnschrift Bold",
+   "size": 190,
+   "color": "#ffe14a",
+   "align": "left",
+   "valign": "middle",
+   "lines": 1,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "required": true,
+   "fill": "{score}",
+   "fight": 0,
+   "stroke": {
+    "width": 8,
+    "color": "#000000"
+   }
+  },
+  {
+   "id": "boss_line",
+   "type": "text",
+   "label": "Boss / difficulty",
+   "box": [
+    660,
+    470,
+    590,
+    220
+   ],
+   "text": "SHADOW\n592D",
+   "font": "Bahnschrift Bold Condensed",
+   "size": 104,
+   "color": "#ffffff",
+   "align": "right",
+   "valign": "bottom",
+   "lines": 2,
+   "upper": true,
+   "shadow": {
+    "x": 0,
+    "y": 4,
+    "radius": 6,
+    "color": "black",
+    "opacity": 0.55
+   },
+   "line_height": 0.95,
+   "stroke": {
+    "width": 6,
+    "color": "#000000"
+   }
+  }
+ ]
+}

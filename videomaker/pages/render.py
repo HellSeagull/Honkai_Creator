@@ -70,7 +70,7 @@ class RenderPage:
             x0, y0, x1, y1 = p.B((ix0, y, ix0 + cw, y + ch))
             p.composite(rounded_picture(pic, (x1 - x0, y1 - y0), p.K(14)), x0, y0)
             is_thumb = cover == proj.thumbnail
-            tag = "THUMBNAIL" if is_thumb else "CARD  ·  no thumbnail yet" if cs.THUMB_OF.get(proj.preset) else "CARD"
+            tag = "THUMBNAIL" if is_thumb else "CARD  ·  no thumbnail yet" if cs.thumb_templates(proj.preset) else "CARD"
             tb = (ix0 + 10, y + 10, ix0 + 26 + p.tw(tag, 8, "semi"), y + 32)
             p.glass(tb, 11, tint=(10, 8, 30, 150))
             p.text(tb[0] + 8, y + 21, tag, 8, "semi", fill=GOLD_HEX, anchor="w")

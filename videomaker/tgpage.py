@@ -228,7 +228,7 @@ class TemplatePage(SlotForm):
             self.message = "⚠ Fix the problems first: " + "  ⚠ ".join((errs + warns)[:2])
             return self.redraw()
         self.tg_rendering = d
-        self.message = "Generating in GIMP…"
+        self.message = "Generating…" if cs.is_json(d.stem) else "Generating in GIMP…"
         self.redraw()
 
         def progress(m):
@@ -253,7 +253,7 @@ class TemplatePage(SlotForm):
             self.tg_rendered(d, res)
             self.tg_view(d.made)
         else:
-            self.message = "⚠ GIMP: " + (res.get("error") or "unknown error").strip().splitlines()[-1][:300]
+            self.message = ("⚠ " if cs.is_json(d.stem) else "⚠ GIMP: ") + (res.get("error") or "unknown error").strip().splitlines()[-1][:300]
         self.redraw()
 
     def tg_view(self, path: str):
@@ -1243,7 +1243,7 @@ class TemplatePage(SlotForm):
         except Exception:
             maybe = [getattr(d, "made", "") or ""]
         proj = getattr(self, "cproj", None)
-        if proj is not None and proj.card and d.stem == cs.TEMPLATE_OF.get(proj.preset):
+        if proj is not None and proj.card and d.stem in cs.card_templates(proj.preset):
             maybe.append(proj.card[0])
         return next((Path(m) for m in maybe if m and Path(m).exists() and Path(m).with_suffix(".txt").exists()), None)
 
