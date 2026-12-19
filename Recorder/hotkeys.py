@@ -69,7 +69,7 @@ class HotkeyManager(threading.Thread):
                 log.info("Hotkey %s = %s", combo, name)
             else:
                 msg = (f"Hotkey {combo} ({name}) is already used by another program "
-                       f"(GeForce/NVIDIA overlay?). Change it in config.json.")
+                       f"(GeForce/NVIDIA overlay?). Change it in Honkai Studio: Settings > Recorder.")
                 log.error(msg)
                 if self.on_error:
                     self.on_error(msg)

@@ -9,8 +9,9 @@ One window for every Honkai tool. The icon at the **top left** opens the mode sw
 - **Music Video**: a song + a list of videos → a video cut on the beat, with a circle visualizer and lyrics. See [Music Video](#-music-video).
 - **Library**: the pictures the cards use (characters, bosses, weapons, stigmata…), per game. See [Library](#library).
 - **Score History**: your score on each boss, video after video, per preset. See [Score History](#-score-history).
-- **Settings** (gear, under a line): the backdrop of every mode (see [Background](#background)).
-- **Also open**: the **Recorder** (`Recorder\`, tray app, Alt+F10 saves) stays its own program; the switcher starts it.
+- **Settings** (gear, under a line): the backdrop of every mode (see [Background](#background)), **Folders**, the
+  **Recorder**'s hotkeys / games / detected screen and encoder, and **Setup** (the first-run steps).
+- **Also open**: the **Recorder** (`Recorder\`, tray app, Alt+F10 saves by default) stays its own program; the switcher starts it.
 
 Very detailed descriptions (pixel sizes, shadow values, face ratios, OCR and phase details…) are in [`docs/`](docs/); each
 section below ends with a "Details" link.
@@ -22,7 +23,7 @@ section below ends with a "Details" link.
 | **Windows 10 or 11** | required | Windows OCR (reading recordings), the Recorder's screen capture, DirectML (BG Remover). |
 | **Python 3.12** (python.org, with the `py` launcher) | required | `Honkai Studio.bat` makes the `.venv` and installs the libraries on its first run (internet needed once). |
 | **ffmpeg** (`winget install Gyan.FFmpeg`) | for the **Recorder** | The Recorder needs a full build with `ddagrab` (found in `Recorder\config.json` `ffmpeg_path`, `Recorder\ffmpeg\bin`, PATH or winget's folder). Render and Music Video use the ffmpeg on PATH, else the copy bundled with `imageio-ffmpeg` (nothing to install). Animated lyric styles need libass (full builds have it), else lyrics are drawn plainly. |
-| **NVIDIA GPU** | optional | Recorder: NVENC (H.264 by default); without it, CPU encoding (slower, a warning says so). AMD / Intel encoders aren't used. Render: the default **AV1 GPU** needs an RTX 40 or newer; otherwise it switches to x264 by itself (you can also pick x264 / x265). |
+| **A GPU encoder** | optional | Recorder: picks the graphics card's encoder by itself (NVIDIA NVENC, AMD AMF, Intel Quick Sync, H.264 by default) when ffmpeg has it and it starts, else the CPU (slower). `Recorder\config.json` `"encoder"` forces one. Render: the default **AV1 GPU** needs an RTX 40 or newer; otherwise it switches to x264 by itself (you can also pick x264 / x265). |
 | **English game text + English Windows OCR** | for reading recordings | See [Game language, screens and servers](#game-language-screens-and-servers). Without it, takes aren't recognised and you sort them by hand. |
 | **GIMP 3** | optional | Only for your own `.xcf` templates: reading their layers and preparing them once for the fast renderer. The starter templates (`template.json`) and prepared templates render without it. When it isn't found, the Card page says *GIMP not found: Fast renderer only* and hides the GIMP-only buttons. Installed somewhere else: **Settings › Folders › GIMP 3**. |
 | **A DirectX 12 GPU** | optional | BG Remover runs on it (onnxruntime-directml), else on the CPU (slower). Its model is downloaded on first use. |
@@ -38,10 +39,10 @@ section below ends with a "Details" link.
   Without it, Recordings says so.
 - **Screens: recordings must be 16:9**, at any size (frames are read at 1280×720, the HUD places are fractions of the
   picture). A windowed game inside a black border is found and read inside its 16:9 picture. The Recorder turns other
-  screens into 16:9: by default it records the game window whose inner size is 2560×1440 (`output_width` /
-  `output_height` in `Recorder\config.json`), else it crops the screen to 16:9 (a 16:10 2560×1600 screen gives
-  2560×1440) and scales to that size. On a 1920×1080 screen set the output to 1920×1080. Tested on a 2560×1600 screen;
-  ultrawide screens are cropped at the sides, which can cut off HUD text.
+  screens into 16:9: its output size comes from your screen (the screen itself when it is 16:9, else its largest
+  16:9 area: a 16:10 2560×1600 screen gives 2560×1440), and it records the game's window, else that 16:9 area of the
+  screen. Settings › Recorder shows what it detected; `output_width` / `output_height` in `Recorder\config.json`
+  force a size. Tested on a 2560×1600 screen; ultrawide screens are cropped at the sides, which can cut off HUD text.
 - **Servers:** the OCR and the presets don't depend on the server (the English text is the same on Global servers).
   The This week mode's reset times come from `calendar.json`: one server time zone per game (shipped for Europe,
   UTC+1; times marked "check the time" are guesses). Other servers: This week › Edit calendar › Server time zone
@@ -54,14 +55,17 @@ no YouTube account.
 
 1. **Install.** Clone the repository or download it as a ZIP and unpack it somewhere you can write to. Double-click
    **`Honkai Studio.bat`**. The first run makes the `.venv`, installs the libraries (a few minutes, internet needed) and opens
-   the window; later starts are instant. Optional: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` adds
+   the window on **Setup** (five short steps, all pre-filled: your games, the Recorder's folder and hotkeys, your
+   channel / intro / outro links, the music and video folders; ✕ skips, **Settings › Setup** brings it back). Later
+   starts are instant and open the mode used last. Optional: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` adds
    **Honkai Studio** to the Start menu.
    <!-- screenshot: the empty Video Maker window on the plain violet backdrop (no picture chosen), mode switcher closed -->
 2. **First recording.** Install ffmpeg (`winget install Gyan.FFmpeg`), run `Recorder\setup.bat` once (Python environment and
    the **Honkai Recorder** shortcuts), then start **Honkai Recorder** from the Desktop or Start menu: a tray icon appears.
    Run the game **borderless / windowed fullscreen**, with English text (see above). **Alt+F9** starts / stops a recording,
-   **Alt+F10** saves the last 2 minutes, **Alt+Shift+F10** switches the instant replay on / off (change them in
-   `Recorder\config.json` if the NVIDIA overlay owns them). Clips go to `<output_dir>\<game exe>\`, by default
+   **Alt+F10** saves the last 2 minutes, **Alt+Shift+F10** switches the instant replay on / off. The NVIDIA overlay uses
+   the same keys: change them in **Settings › Recorder** (click **Change…**, press the new keys; a warning shows keys the
+   NVIDIA overlay or the Windows Game Bar use, or two actions sharing one). A running Recorder takes them within a few seconds. Clips go to `<output_dir>\<game exe>\`, by default
    `Videos\Honkai Recorder\<game exe>\`. Record each fight to its results screen.
    <!-- screenshot: the Recorder's tray menu (Open Recordings, hotkeys) over a plain desktop, no game visible -->
 3. **Sort the takes.** In the tray menu choose **Open Recordings** (or pick **Video Maker** in Honkai Studio). The page
@@ -133,6 +137,18 @@ A picture smaller than the screen is enlarged with the AI upscaler (Real-ESRGAN 
 then fitted to cover it, and saved as `icons\background.jpg`. **Brightness of the picture** (35–75 %, default 55 %, the old look was
 72 %) is kept in `studio.json`. Every picture used is kept in `icons\backgrounds\` and shown under **Used before** (click to use it
 again). **No picture** uses the violet night sky (Video Maker: a frame of the best fight in your recordings).
+
+### Settings › Folders, Recorder, Setup
+- **Folders**: every folder the app saves into or reads (recordings, cards, renders, finished videos, music library,
+  cut-outs, Star Rail cards, the game folders, GIMP 3): **Change…**, **Open**, **Default**.
+- **Recorder**: its three hotkeys (click **Change…** and press the keys: key codes, so an AZERTY number row works;
+  warnings for the NVIDIA overlay's / Windows Game Bar's keys and duplicates; saved in `Recorder\config.json`, a running
+  Recorder takes them within a few seconds), the games it follows, the screen size and encoder it detected, and
+  **Start the Recorder** when it isn't running.
+- **Setup**: the first-run steps (games, Recorder, links, folders). Shown by itself on a first run only: when
+  `studio.json` has no `"setup_done"` and `user_settings.json` holds nothing you set yet; Start or ✕ writes `"setup_done"`.
+  Links go to `user_settings.json` `channel_url` / `intro_url` / `outro_url` (a preset's own `intro_url` / `outro_url`
+  in `rules.json` still wins), the games to `games` and the Recorder's `game_process`.
 
 ### ✅ Done step
 Click **Done** once the video is rendered. It finds the project of the chosen takes and its rendered video; click the picture to watch it.

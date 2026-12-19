@@ -43,6 +43,15 @@ def read_state() -> dict:
         return {}
 
 
+def _first_run() -> bool:
+    try:
+        from studio import firstrun
+        return firstrun.needed()
+    except Exception as e:
+        print("first run check:", e)
+        return False
+
+
 class Shell(BaseTk):
     def __init__(self, mode: str = "", **opts):
         super().__init__()
@@ -60,8 +69,11 @@ class Shell(BaseTk):
         self._bound: list[str] = []
         self.flyout: switcher.Flyout | None = None
         self.protocol("WM_DELETE_WINDOW", self.close)
+        first = not mode and _first_run()
         mode = mode if mode in switcher.MODE_KEYS else read_state().get("mode", "video")
-        self.switch(mode if mode in switcher.MODE_KEYS else "video", **opts)
+        self.switch("settings" if first else mode if mode in switcher.MODE_KEYS else "video", **opts)
+        if first:                                         # Settings › Setup instead of the last mode (studio/firstrun)
+            self.views["settings"].show_page("setup")
         self.after(3000, self.round_notice)
 
     def round_notice(self):
@@ -204,7 +216,13 @@ class Shell(BaseTk):
                     os.startfile(d / "setup.bat")
                     return say("Recorder: first run, setting it up…")
                 subprocess.Popen([str(pyw), str(d / "app.py")], cwd=str(d))
-                say("Recorder started: it waits in the tray (F9 saves the last moments).")
+                try:
+                    from studio import recorderkeys as rk
+                    keys = rk.label(rk.hotkeys().get("save_replay", ""))
+                except Exception:
+                    keys = "its hotkey"
+                say(f"Recorder started: it waits in the tray ({keys} saves the last moments; "
+                    "Settings › Recorder changes the keys).")
             elif name == "templates":
                 d = ROOT / "Template_Generator"
                 os.startfile(d / "Template Generator.bat")

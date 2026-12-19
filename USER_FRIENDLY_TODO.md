@@ -34,11 +34,19 @@ than its author. From a customer-side review on 2026-12-15. Most important first
 - [x] Mark YouTube upload as **optional** early on (the `.txt` + Copy tags work for uploading by hand).
 
 ## 4. First-run setup in the app
-- [ ] A first-run panel: which games, Recorder folders, channel link, intro / outro links, music folder, render
-      folder: written to `user_settings.json`, nothing to edit by hand.
-- [ ] Recorder: detect the screen size and the GPU and choose the crop / encoder, rather than assuming 2560×1600 and
-      NVIDIA.
-- [ ] Recorder hotkeys editable in the app (and warn when the NVIDIA overlay already uses Alt+F10 / Alt+F9).
+- [x] A first-run panel: which games, Recorder folders, channel link, intro / outro links, music folder, render
+      folder: written to `user_settings.json`, nothing to edit by hand. (Settings › Setup, studio/setuppage.py +
+      studio/firstrun.py; shown on a first run only, existing users are detected and never sent through it.)
+      - The games choice drives the Recorder's `game_process` and which game folders Setup lists; the rest of the app
+        still shows both games.
+- [x] Recorder: detect the screen size and the GPU and choose the crop / encoder, rather than assuming 2560×1600 and
+      NVIDIA. (Recorder/detect.py; `output_width`/`output_height` 0 and `encoder` "auto" are the new defaults, set
+      values are kept as they are.)
+      - AMD AMF arguments are untested on real AMD hardware (no AMD card here); Quick Sync was checked on an Intel iGPU.
+- [x] Recorder hotkeys editable in the app (and warn when the NVIDIA overlay already uses Alt+F10 / Alt+F9).
+      (Settings › Recorder and Setup step 2; the Recorder re-registers changed hotkeys without a restart.)
+      - A combo the running Recorder itself holds doesn't reach the window while it runs (Windows gives global
+        hotkeys to their owner), so re-pressing a current key does nothing.
 
 ## 5. No personal habits in the defaults
 - [ ] Server tag (`[EU]` in the Superstring title) as a setting, not in the title template.

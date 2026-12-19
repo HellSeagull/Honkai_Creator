@@ -4,8 +4,10 @@ Runs in the system tray. Default hotkeys:
   Alt+F10        save the last N seconds (instant replay)
   Alt+F9         start / stop recording
   Alt+Shift+F10  turn instant replay on / off
+Change them in Honkai Studio (Settings > Recorder): a running Recorder picks the new keys up within a few seconds.
 """
 import ctypes
+import json
 import logging
 import os
 import subprocess
@@ -74,12 +76,53 @@ class App:
         self.icon = pystray.Icon("HonkaiRecorder", ICONS["idle"], APP_NAME, self._menu())
         self.engine = CaptureEngine(self.cfg, ffmpeg, self.notify, self.refresh)
         self.engine.on_saved = self.flash_saved
+        self.hotkeys = self._hotkey_manager()
+
+    def _hotkey_manager(self) -> HotkeyManager:
         hk = self.cfg["hotkeys"]
-        self.hotkeys = HotkeyManager({
+        return HotkeyManager({
             "save_replay": (hk["save_replay"], self.engine.save_replay),
             "toggle_record": (hk["toggle_record"], self.engine.toggle_record),
             "toggle_replay": (hk["toggle_replay"], self.engine.toggle_replay),
         }, on_error=lambda m: self.notify("Hotkey problem", m, error=True))
+
+    def hotkey_watch(self):
+        """Every 2 s: hotkeys changed in config.json (Honkai Studio's Settings > Recorder) are registered again,
+        no restart needed. Only the hotkeys: other settings still apply at the next start."""
+        import time
+
+        def stamp():
+            try:
+                st = CONFIG_PATH.stat()
+                return st.st_mtime_ns, st.st_size
+            except OSError:
+                return None
+        last = stamp()
+        while True:
+            time.sleep(2)
+            now = stamp()
+            if now == last:
+                continue
+            last = now
+            try:
+                user = json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig")).get("hotkeys") or {}
+            except (OSError, ValueError):
+                continue
+            hk = {**config.DEFAULTS["hotkeys"], **{k: str(v) for k, v in user.items() if k in config.DEFAULTS["hotkeys"]}}
+            if hk == self.cfg["hotkeys"]:
+                continue
+            log.info("Hotkeys changed in config.json: %s", hk)
+            old = self.hotkeys
+            old.stop()
+            old.join(3)
+            self.cfg["hotkeys"].clear()            # the same dict: the tray menu reads it
+            self.cfg["hotkeys"].update(hk)
+            self.hotkeys = self._hotkey_manager()
+            self.hotkeys.start()
+            try:
+                self.icon.update_menu()
+            except Exception:
+                pass
 
     def _menu(self):
         hk = self.cfg["hotkeys"]
@@ -167,6 +210,7 @@ class App:
         if self.cfg["replay_enabled_on_start"]:
             threading.Thread(target=self.engine.set_replay, args=(True,), daemon=True).start()
         threading.Thread(target=self.round_watch, daemon=True).start()
+        threading.Thread(target=self.hotkey_watch, daemon=True, name="hotkey-watch").start()
 
     def round_watch(self):
         """Every minute (and right after the PC wakes up): a new round (Honkai Studio's calendar.json) whose reminder

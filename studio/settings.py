@@ -3,7 +3,9 @@
            (studio.appearance, shared by every mode)
   Folders  where cards and thumbnails are saved (user_settings.json card_folder, also read by the
            Template Generator), where the Recorder saves clips (Recorder\\config.json output_dir), and the game
-           folders the picture extraction reads (studio.folders, animestudio.gamelib)"""
+           folders the picture extraction reads (studio.folders, animestudio.gamelib)
+  Recorder its hotkeys, the games it follows, the screen size and encoder it detected (studio.setuppage)
+  Setup    the first-run steps (studio.setuppage, studio.firstrun): shown instead of the last mode on a first run"""
 from __future__ import annotations
 
 import os
@@ -19,13 +21,15 @@ from studio import appearance as ap
 from studio.canvaspage import CanvasPage
 from studio.switcher import draw_switch
 from studio.folders import FOLDERS, same
+from studio.setuppage import SetupPage
 from studio.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band,
                           rounded_picture)
 from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
 PICS = [("Pictures", "*.png *.jpg *.jpeg *.webp *.bmp"), ("All files", "*.*")]
-PAGES = [("look", "\ue771", "Look"), ("folders", "folder", "Folders")]
+PAGES = [("look", "\ue771", "Look"), ("folders", "folder", "Folders"), ("recorder", "\ue714", "Recorder"),
+         ("setup", "\ue8fb", "Setup")]
 
 
 def _open(path) -> Image.Image | None:
@@ -35,9 +39,10 @@ def _open(path) -> Image.Image | None:
         return None
 
 
-class Settings(CanvasPage, tk.Frame):
+class Settings(SetupPage, CanvasPage, tk.Frame):
     notices = Recordings.notices
     round_button = Recordings.round_button
+    big_button = Recordings.big_button
     fit = Recordings.fit
 
     def __init__(self, master):
@@ -63,6 +68,7 @@ class Settings(CanvasPage, tk.Frame):
         self.cv.bind("<Button-1>", self.on_click)
         self.cv.bind("<Motion>", self.on_motion)
         self.init_canvas_page()
+        self.init_setup()
         self.after(100, self.poll)
 
     # ------------------------------------------------------------ actions
@@ -109,6 +115,8 @@ class Settings(CanvasPage, tk.Frame):
             self.apply(_open(f), Path(f).name)
 
     def paste(self):
+        if self.capturing or self.page != "look":
+            return
         try:
             got = ImageGrab.grabclipboard()
         except Exception:
@@ -136,6 +144,8 @@ class Settings(CanvasPage, tk.Frame):
 
     # ------------------------------------------------------------ folders
     def show_page(self, page: str):
+        self.commit_entries()
+        self.capturing = ""
         self.page = page
         self.message = ""
         self.redraw_later()
@@ -191,6 +201,7 @@ class Settings(CanvasPage, tk.Frame):
         return None, None
 
     def on_click(self, e):
+        self.cv.focus_set()                    # a text field being typed in is saved (setuppage.entry)
         fn, _ = self.hit(e)
         if fn and not self.busy:
             fn()
@@ -228,7 +239,7 @@ class Settings(CanvasPage, tk.Frame):
         self.begin_paint()
         p = Paint(self.base(W, H), self.k, self._base[0] if self._base else None)
         self.layout(p, W / self.k, H / self.k)
-        self.present(p)
+        self.present(p, self._base[1] if self._base else None)
 
     def pill_button(self, p, box, label, fn, key, icon=None, size=10):
         hot = self.hover_key == key and not self.busy
@@ -267,6 +278,10 @@ class Settings(CanvasPage, tk.Frame):
             p.text(SIDE_W / 2, cy + 31, name, 8, fill=DIM if active else FAINT, anchor="n")
         if self.page == "folders":
             return self.layout_folders(p, w, h)
+        if self.page == "recorder":
+            return self.layout_recorder(p, w, h)
+        if self.page == "setup":
+            return self.layout_setup(p, w, h)
 
         x0 = 128
         p.text(x0 + 2, 34, "Settings", 30, "semi", fill="#2a1f66")
@@ -382,48 +397,53 @@ class Settings(CanvasPage, tk.Frame):
         p.text(X, Y, "WHERE THINGS ARE SAVED, AND THE GAME FOLDERS READ", 10, "semi", fill=GOLD_HEX)
         X1 = px1 - 28
         LW = min(380, (X1 - X) * 0.3)                  # title + what it is
-        BW = (110, 84, 96)                             # Change…, Open, Default
-        gap = 8
-        bx = X1 - sum(BW) - gap * 2
         y = Y + 34
         # rows share the panel's height: 2-line descriptions when there is room, 1 line, else none (a row is never
         # lower than its 38-high folder box)
         rh = max(40, min(84, (py1 - 16 - y) / len(FOLDERS)))
         what_lines = 2 if rh >= 58 else 1 if rh >= 44 else 0
         for i, f in enumerate(FOLDERS):
-            got = f.get(self.shell)
-            folder = str(Path(got)) if got else ""
-            default = bool(folder) and same(folder, f.default())
             if i:
                 p.rect((X, y - 8, X1, y - 7), (255, 255, 255, 22))
-            if what_lines:
-                p.text(X, y + 4, f.title, 11, "semi")
-                p.text(X, y + 26, f.what, 8, fill=DIM, width=LW - 16, lines=what_lines)
-            else:
-                p.text(X, y + 19, self.fit(f.title, 11, "semi", LW - 16), 11, "semi", anchor="w")
-            box = (X + LW, y, bx - 14, y + 38)
-            p.glass(box, 10, tint=(10, 8, 30, 110))
-            tag_w = 56 if default else 0
-            p.icon(box[0] + 18, y + 19, "folder", 11, GOLD_HEX)
-            if folder:
-                p.text(box[0] + 36, y + 19, self.short(folder, 10, "semi", box[2] - box[0] - 50 - tag_w), 10,
-                       "semi", anchor="w")
-            else:
-                p.text(box[0] + 36, y + 19, self.fit("Not found: Change… to pick it", 10, "", box[2] - box[0] - 50),
-                       10, fill=FAINT, anchor="w")
-            if default:
-                p.text(box[2] - 12, y + 19, "default", 8, fill=FAINT, anchor="e")
-            b = bx
-            self.pill_button(p, (b, y + 2, b + BW[0], y + 36), "Change…", lambda f=f: self.pick_folder(f),
-                             f"{f.key}:pick", size=9)
-            b += BW[0] + gap
-            if folder:
-                self.pill_button(p, (b, y + 2, b + BW[1], y + 36), "Open",
-                                 lambda d=folder, c=not f.reads: self.open_folder(d, c), f"{f.key}:open", size=9)
-            b += BW[1] + gap
-            if folder and not default:
-                self.pill_button(p, (b, y + 2, b + BW[2], y + 36), "Default", lambda f=f: self.set_folder(f, ""),
-                                 f"{f.key}:default", size=9)
+            self.folder_row(p, f, X, X1, y, LW, what_lines)
             y += rh
         self.notices(p, w, h, self.message or "Every folder Honkai Studio saves into. Change… picks another one; "
                                               "files already saved stay where they are.")
+
+    def folder_row(self, p: Paint, f, X: float, X1: float, y: float, LW: float, what_lines: int):
+        """One folder: its name (and what it is, in what_lines lines), the folder, Change… / Open / Default.
+        38 high (plus the description lines under the name when what_lines)."""
+        BW = (110, 84, 96)                             # Change…, Open, Default
+        gap = 8
+        bx = X1 - sum(BW) - gap * 2
+        got = f.get(self.shell)
+        folder = str(Path(got)) if got else ""
+        default = bool(folder) and same(folder, f.default())
+        if what_lines:
+            p.text(X, y + 4, self.fit(f.title, 11, "semi", LW - 16), 11, "semi")
+            p.text(X, y + 26, f.what, 8, fill=DIM, width=LW - 16, lines=what_lines)
+        else:
+            p.text(X, y + 19, self.fit(f.title, 11, "semi", LW - 16), 11, "semi", anchor="w")
+        box = (X + LW, y, bx - 14, y + 38)
+        p.glass(box, 10, tint=(10, 8, 30, 110))
+        tag_w = 56 if default else 0
+        p.icon(box[0] + 18, y + 19, "folder", 11, GOLD_HEX)
+        if folder:
+            p.text(box[0] + 36, y + 19, self.short(folder, 10, "semi", box[2] - box[0] - 50 - tag_w), 10,
+                   "semi", anchor="w")
+        else:
+            p.text(box[0] + 36, y + 19, self.fit("Not found: Change… to pick it", 10, "", box[2] - box[0] - 50),
+                   10, fill=FAINT, anchor="w")
+        if default:
+            p.text(box[2] - 12, y + 19, "default", 8, fill=FAINT, anchor="e")
+        b = bx
+        self.pill_button(p, (b, y + 2, b + BW[0], y + 36), "Change…", lambda f=f: self.pick_folder(f),
+                         f"{f.key}:pick", size=9)
+        b += BW[0] + gap
+        if folder:
+            self.pill_button(p, (b, y + 2, b + BW[1], y + 36), "Open",
+                             lambda d=folder, c=not f.reads: self.open_folder(d, c), f"{f.key}:open", size=9)
+        b += BW[1] + gap
+        if folder and not default:
+            self.pill_button(p, (b, y + 2, b + BW[2], y + 36), "Default", lambda f=f: self.set_folder(f, ""),
+                             f"{f.key}:default", size=9)

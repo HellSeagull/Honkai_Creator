@@ -6,7 +6,8 @@ works with any game (captures the display, not the game), outputs 16:9 1440p fro
 ## How it keeps FPS high
 * **ddagrab** (Desktop Duplication API) grabs frames directly in GPU memory.
 * **NVENC** encodes on the GPU's dedicated video chip, not the 3D cores the game uses.
-* 16:10 -> 16:9 is done by cropping *at capture* (2560x1600 -> 2560x1440): no scaling pass.
+* 16:10 -> 16:9 is done by cropping *at capture* (2560x1600 -> 2560x1440): no scaling pass. The output size comes from
+  the screen (`detect.py`): the screen's size when it is 16:9, else its largest 16:9 area.
 * Instant replay and recording share one encode (rolling 2 s MPEG-TS segments), so starting a
   recording costs nothing extra.
 * The sound is stamped with the time it reaches FFmpeg (300 ms after it was heard, see the cushion below) and moved
@@ -39,12 +40,20 @@ If it warns:
 | Alt+F9 | Start / stop recording |
 | Alt+Shift+F10 | Instant replay on / off |
 
-If the NVIDIA overlay is installed it may own these keys; change them in `config.json`.
+If the NVIDIA overlay is installed it owns these keys: change them in **Honkai Studio › Settings › Recorder** (click
+**Change…**, press the keys; it warns about the NVIDIA overlay's / Windows Game Bar's keys and duplicates). They are written
+to `config.json` `hotkeys`; a running Recorder registers the new ones within a few seconds (a Recorder started before
+this version needs one restart).
 
 ## Settings (`config.json`, created on first run)
 * `aspect_mode`: `window` (default: follows your game window; a window of another shape, e.g. fullscreen 2560x1600
   on a 16:10 screen, keeps its 16:9 middle where the game draws, no black bars), `crop`, `fit` (black bars), `stretch`, `native`
-* `game_process`: list of game exe names to track, e.g. `["StarRail", "GenshinImpact"]`
+* `game_process`: list of game exe names to track, e.g. `["StarRail", "GenshinImpact"]` (Honkai Studio's Setup /
+  Settings › Recorder fill it from the games you pick)
+* `output_width` / `output_height`: `0` (default) = from the screen (see above); set both to force a size
+* `encoder`: `auto` (default) = the graphics card's encoder when ffmpeg has it and a test frame encodes: NVIDIA `nvenc`,
+  AMD `amf`, Intel `qsv` (a hybrid laptop's NVIDIA card first), else `cpu`. Or force `nvenc` / `amf` / `qsv` / `cpu`.
+  `python detect.py` prints the screen and graphics cards found. `preset` is NVENC's only.
 * `crop_offset_y`: `-1` centred; `0` keeps the top of the screen; `160` keeps the bottom
 * `codec`: `hevc` (default), `h264`, `av1`; `quality`: 16-23 (lower = better), `max_bitrate_mbps`
 * `replay_seconds`, `fps`, `record_microphone`, volumes, `audio_offset_ms`

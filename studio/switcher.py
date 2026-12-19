@@ -22,12 +22,12 @@ MODES = {
     "library": ("Library", "\ue8b9", "Characters, bosses, gear: the pictures of the cards"),
     "looks": ("Looks", "\ue790", "Colour filters, shadows, glows and outlines of card pictures"),
     "editor": ("Template Editor", "\ue70f", "Draw card templates without GIMP: picture slots, texts, images"),
-    "settings": ("Settings", "", "Background, look and folders"),
+    "settings": ("Settings", "", "Look, folders, Recorder hotkeys, setup"),
 }
 MODE_KEYS = list(MODES)
 DIVIDER_BEFORE = "settings"          # a line between the tools and Settings
 TOOLS = {   # separate programs, started from the panel
-    "recorder": ("Recorder", "", "Tray recorder (Alt+F10 saves)"),
+    "recorder": ("Recorder", "", "Tray recorder (hotkeys: Settings › Recorder)"),
 }
 CHEVRON = ""
 ICONS = "Segoe Fluent Icons"

@@ -113,10 +113,10 @@ def recorder_folder(exe: str = "BH3") -> str:
     """Where the recorder saves this game's clips: <output_dir>\\<exe> (its config.json)."""
     try:
         cfg = json.loads(RECORDER_CONFIG.read_text(encoding="utf-8-sig"))
-        base = Path(cfg.get("output_dir") or Path.home() / "Videos")
-        return str(base / exe) if cfg.get("organize_by_app", True) else str(base)
-    except Exception:
-        return str(Path.home() / "Videos" / exe)
+    except (OSError, ValueError):
+        cfg = {}
+    base = Path(recorder_base())                  # (the Recorder's own default when output_dir isn't set)
+    return str(base / exe) if cfg.get("organize_by_app", True) else str(base)
 
 
 def thumb_for(rec: Rec) -> str:

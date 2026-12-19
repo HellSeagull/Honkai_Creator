@@ -116,6 +116,24 @@ def _set_user_folder(key: str, done: str) -> Callable[[object, str], str]:
     return set_
 
 
+# ------------------------------------------------------------------ music (user_settings.json music_library)
+def _music_default() -> str:
+    m = Path.home() / "Music"
+    return str(m) if m.is_dir() else ""
+
+
+def _set_music(shell, folder: str) -> str:
+    cfg = UserConfig()
+    folder = folder or _music_default()           # (the music pages read the key itself: the default is written)
+    cfg.library = str(Path(folder)) if folder else ""
+    for key in ("video", "musicvideo"):         # the Music step / Music Video list the new folder's songs
+        v = shell.views.get(key)
+        if v is not None and hasattr(v, "redraw_later"):
+            v.redraw_later()
+    now = cfg.library or _music_default()
+    return f"Music is now picked from {now}." if now else "No music folder: Change… to pick one."
+
+
 # ------------------------------------------------------------------ BG Remover (its user_settings.json)
 def _cutout_default() -> str:
     return str(ROOT / "BG_Remover" / "output")
@@ -253,6 +271,9 @@ FOLDERS = [
            _user_folder("finished_folder", lambda: str(videos_dir())),
            _set_user_folder("finished_folder", "The Done step now moves finished videos to {folder}."),
            lambda: str(videos_dir())),
+    Folder("music", "Music library", "The songs the Music step and Music Video offer (sub-folders too). Nothing "
+           "in it is changed.", lambda shell: UserConfig().library or _music_default(), _set_music, _music_default,
+           reads=True),
     Folder("cutout", "Cut-outs", "BG Remover saves its cut-outs here.",
            _get_cutout, _set_cutout, _cutout_default),
     Folder("cardmaker", "Star Rail cards", "Card Maker saves its character card PNGs here.",

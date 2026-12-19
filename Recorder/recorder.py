@@ -26,6 +26,7 @@ from datetime import datetime
 from pathlib import Path
 
 from audio import CUSHION_S, AudioCapture, AudioFeeder, clock_anchor
+import detect
 from config import APP_DIR
 
 log = logging.getLogger("recorder")
@@ -332,6 +333,7 @@ class CaptureEngine:
         self.window_app = ""
         self._fps_warned = 0.0                      # last "couldn't keep the frame rate" warning
 
+        self._auto_size()
         enc = list_encoders(ffmpeg)
         self.encoder = self._pick_encoder(enc)
         threading.Thread(target=self._monitor_loop, daemon=True, name="segment-monitor").start()
@@ -379,16 +381,37 @@ class CaptureEngine:
                         f"{app}: capturing {crop[0]}x{crop[1]} at ({crop[2]}, {crop[3]})")
         self.on_state()
 
+    def _auto_size(self):
+        """output_width / output_height 0 (config.json): from the captured screen (detect.output_size), in memory
+        only: config.json keeps 0, so another screen gets its own size next start."""
+        cfg = self.cfg
+        if int(cfg["output_width"] or 0) > 0 and int(cfg["output_height"] or 0) > 0:
+            return
+        sizes = monitor_sizes() or [detect.primary_screen()]
+        idx = int(cfg["monitor_index"])
+        sw, sh = sizes[idx] if idx < len(sizes) else sizes[0]
+        cfg["output_width"], cfg["output_height"] = detect.output_size(sw, sh)
+        log.info("Output size from the screen (%dx%d): %dx%d", sw, sh, cfg["output_width"], cfg["output_height"])
+
     # ---------------- encoder / command line
     def _pick_encoder(self, available: str) -> str:
         codec = self.cfg["codec"]
-        if self.cfg["encoder"] == "nvenc":
-            name = f"{codec}_nvenc"
+        want = str(self.cfg["encoder"]).lower()
+        if want == "auto":
+            found = detect.vendors()
+            name = detect.auto_encoder(codec, available, self.ffmpeg, found)
+            log.info("Encoder auto: GPUs %s -> %s", ", ".join(n for _, n in detect.gpus()) or "none", name)
+            return name
+        if want in ("nvenc", "amf", "qsv"):
+            name = f"{codec}_{want}"
             if name in available:
                 return name
             log.warning("%s not available in this FFmpeg build, using CPU encoder", name)
             self.notify("Encoder", f"{name} not available - falling back to CPU encoding (slower).", error=True)
-        return {"h264": "libx264", "hevc": "libx265", "av1": "libsvtav1"}[codec]
+        return detect.CPU[codec]
+
+    def _hw(self) -> bool:
+        return self.encoder.endswith(("_nvenc", "_amf", "_qsv"))
 
     def _video_filter(self, download: bool) -> tuple[str, tuple[int, int]]:
         cfg = self.cfg
@@ -405,6 +428,7 @@ class CaptureEngine:
             src += f":video_size={cw}x{ch}:offset_x={ox}:offset_y={oy}"
 
         cpu_needed = download or geo["scale"] is not None or not self.encoder.endswith("_nvenc")
+        # (AMF / Quick Sync: frames through system RAM, no zero-copy path here)
         if not cpu_needed:
             return src, geo["size"]            # zero-copy: GPU frames straight into NVENC
 
@@ -417,9 +441,9 @@ class CaptureEngine:
                           f"pad={ow}:{oh}:-1:-1:black"]
             else:
                 chain += [f"scale={ow}:{oh}:{opts}"]
-            chain.append("format=nv12" if self.encoder.endswith("_nvenc") else "format=yuv420p")
+            chain.append("format=nv12" if self._hw() else "format=yuv420p")
         elif not self.encoder.endswith("_nvenc"):
-            chain.append("format=yuv420p")
+            chain.append("format=nv12" if self._hw() else "format=yuv420p")
         return ",".join(chain), geo["size"]
 
     def _video_args(self) -> list[str]:
@@ -434,6 +458,14 @@ class CaptureEngine:
             args += ["-preset", cfg["preset"], "-tune", "hq", "-rc", "vbr", "-cq", q, "-b:v", "0",
                      "-maxrate", maxrate, "-bufsize", bufsize, "-spatial-aq", "1"]
             if e == "h264_nvenc":
+                args += ["-profile:v", "high"]
+        elif e.endswith("_amf"):          # constant quality (quality: the same 16-23 scale as NVENC's cq)
+            args += ["-quality", "balanced", "-rc", "cqp", "-qp_i", q, "-qp_p", q]
+            if e == "h264_amf":
+                args += ["-profile:v", "high"]
+        elif e.endswith("_qsv"):
+            args += ["-preset", "medium", "-global_quality", q]
+            if e == "h264_qsv":
                 args += ["-profile:v", "high"]
         elif e == "libx264":
             args += ["-preset", "veryfast", "-crf", q, "-maxrate", maxrate, "-bufsize", bufsize]

@@ -71,6 +71,9 @@ studio/                # shell.py (window + modes), switcher.py, settings.py, ap
                         # weekpage.py (This week mode: rounds/resets from calendar.json, posted-this-round from history.json)
                         # lookspage.py (Looks mode: filters.json filters + looks, live preview on a Library picture)
                         # editorpage.py (Template Editor mode: draws Template_Generator/templates/<Name>/template.json)
+                        # setuppage.py (Settings › Setup first-run steps + Settings › Recorder; mixin of settings.py),
+                        # firstrun.py (first run detection: studio.json setup_done / user_settings.json in use),
+                        # recorderkeys.py (Recorder\config.json hotkeys / game_process, reads Recorder config.py + detect.py)
 videomaker/             # launcher.py (Recordings: the wizard's shell — loading, navigation, paint dispatch; still re-exports
                         # the look and the model), pages/ (one mixin per step: recordings, card, clips, music, render,
                         # done + PublishDialog; common.py = model, recorder folders, helpers several pages share), engine.py (render),
@@ -97,7 +100,8 @@ musicvideo/             # Music Video mode: audio.py (librosa beats/energy/spect
                         # (visualizer, logo, lyrics), asslyrics.py (animated lyric styles: an ASS file burnt in by ffmpeg/libass), render.py (ffmpeg in/out, frames drawn in Python), page.py; styles.json
 BG_Remover/bgremover/   # cut-out mode (rembg / onnxruntime-directml, upscale)
 Card_Maker/cardmaker/   # HSR card mode (HoYoLAB data, Pillow renderer)
-Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip
+Recorder/               # separate tray recorder (own .venv), writes <clip>.json next to each saved clip;
+                        # detect.py (screen size, GPU vendor -> output size / encoder "auto"; stdlib only)
 animestudio/            # AnimeStudio CLI fork: version.py (pin), install.py, cli.py (wrapper), filters/, tools/ (names + library scripts),
                         # gamelib.py + games.json (game folders detection, update_from_game pipeline), work/ (staging, gitignored)
 rules.json              # presets SUPERSTRING / MEMORIAL / STARWARD / ANOMALY: cuts, music, description, tags

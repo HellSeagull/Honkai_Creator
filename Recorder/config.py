@@ -20,10 +20,10 @@ DEFAULTS = {
     # --- Video ---
     "monitor_index": 0,          # 0 = primary display
     "fps": 60,
-    # Output frame. With a 16:10 screen (2560x1600) and "crop", the capture itself is
-    # cropped to 2560x1440: native-quality 1440p 16:9, zero scaling cost.
-    "output_width": 2560,
-    "output_height": 1440,
+    # Output frame. 0 = from the screen (detect.py): the screen's size when it is 16:9, else its largest 16:9 area
+    # (a 2560x1600 screen gives 2560x1440: native quality, zero scaling cost). Set both to force a size.
+    "output_width": 0,
+    "output_height": 0,
     # window  = find the game window whose inner (client) area is output_width x output_height
     #           (e.g. a 2560x1440 windowed game) and capture exactly that area, wherever it sits.
     #           Follows the window if you move it. Until a window is found, behaves like "crop".
@@ -40,10 +40,12 @@ DEFAULTS = {
     # h264 plays everywhere. hevc/av1 give ~30-50% smaller files but Windows needs the
     # "HEVC/AV1 Video Extensions" from the Microsoft Store to play them (VLC plays all).
     "codec": "h264",
-    "encoder": "nvenc",          # nvenc (GPU) | cpu (libx264/libx265/libsvtav1 fallback)
+    # auto = the graphics card's encoder (NVIDIA nvenc, AMD amf, Intel qsv) when FFmpeg has it and it starts, else cpu.
+    # Or force one: nvenc | amf | qsv | cpu (libx264/libx265/libsvtav1).
+    "encoder": "auto",
     "quality": 20,               # constant quality, lower = better (16 = near lossless, 23 = smaller)
     "max_bitrate_mbps": 80,
-    "preset": "p5",              # nvenc p1 (fastest) .. p7 (best)
+    "preset": "p5",              # nvenc only: p1 (fastest) .. p7 (best)
     "draw_mouse": True,
     # auto: try GPU zero-copy, fall back to copying frames through system RAM
     # (needed on some hybrid Intel+NVIDIA laptops). Or force "zerocopy" / "download".
@@ -66,7 +68,8 @@ DEFAULTS = {
     "audio_bitrate_kbps": 192,
     "audio_offset_ms": 0,        # positive = delay audio, if you notice A/V drift
 
-    # --- Hotkeys (same defaults as ShadowPlay) ---
+    # --- Hotkeys (same defaults as ShadowPlay: change them if the NVIDIA overlay is on) ---
+    # Edited in Honkai Studio (Settings > Recorder); a running Recorder picks changes up within a few seconds.
     "hotkeys": {
         "save_replay": "alt+f10",
         "toggle_record": "alt+f9",
