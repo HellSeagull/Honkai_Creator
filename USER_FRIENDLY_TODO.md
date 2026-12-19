@@ -26,9 +26,9 @@ than its author. From a customer-side review on 2026-12-15. Most important first
 
 ## 3. README for newcomers
 - [x] A **Getting started in 10 minutes** section: install → first recording → first card → first video.
-- [ ] Screenshots of each step, and a short GIF or video of the full Recordings → Publish flow. Needs captures
-      without game art (plain backdrop, starter templates, empty Library): placeholders
-      (`<!-- screenshot: ... -->`) are in README's Getting started.
+- [x] Screenshots of each step (README's Getting started and docs/guide.md, `docs/images/`): plain backdrop,
+      starter template, empty Library, example clips and `H:\` paths, no game art.
+- [ ] A short GIF or video of the full Recordings → Publish flow (same rules: no game art, no personal paths).
 - [x] Move the very detailed parts (pixel sizes, shadow values, face ratios) to `docs/` and keep the README about
       what to click.
 - [x] Mark YouTube upload as **optional** early on (the `.txt` + Copy tags work for uploading by hand).
@@ -82,7 +82,7 @@ forks: the per-game JSON design is there for it, and `CONTRIBUTING.md` › *Add 
 ## 9. Public GitHub release
 - [x] `LICENSE` file (MIT) + THIRD_PARTY_NOTICES.md (and credit nagadomi's MIT animeface cascade in a notices file).
 - [x] `requirements.txt` for the root `.venv` (the libraries are only listed in `Honkai Studio.bat` now).
-- [ ] Screenshots / banner in the README (need captures without game art). Description and topics are drafted in
-      `docs/releasing.md`, for the user to apply on GitHub.
+- [x] Screenshots / banner in the README (`docs/images/hero.png` under the pitch, one per Getting started step).
+      Description and topics are drafted in `docs/releasing.md`, for the user to apply on GitHub.
 - [x] `CONTRIBUTING.md`: how to run `tools\check.py`, how to add a preset or a game, what never to commit.
 - [x] A release zip (`tools\make_release.py`, `docs/releasing.md`; the user makes the GitHub release) for people who don't use git.

@@ -33,7 +33,7 @@ no YouTube account.
    channel / intro / outro links, the music and video folders; ✕ skips, **Settings › Setup** brings it back). Later
    starts are instant and open the mode used last. Optional: `powershell -ExecutionPolicy Bypass -File tools\make_shortcut.ps1` adds
    **Honkai Studio** to the Start menu.
-   <!-- screenshot: the empty Video Maker window on the plain violet backdrop (no picture chosen), mode switcher closed -->
+   ![The empty Video Maker window](images/step1-video-maker.png)
 2. **First recording.** Install ffmpeg (`winget install Gyan.FFmpeg`), run `Recorder\setup.bat` once (Python environment and
    the **Honkai Recorder** shortcuts), then start **Honkai Recorder** from the Desktop or Start menu: a tray icon appears.
    Run the game **borderless / windowed fullscreen**, with English text (see above). **Alt+F9** starts / stops a recording,
@@ -41,24 +41,24 @@ no YouTube account.
    the same keys: change them in **Settings › Recorder** (click **Change…**, press the new keys; a warning shows keys the
    NVIDIA overlay or the Windows Game Bar use, or two actions sharing one). A running Recorder takes them within a few seconds. Clips go to `<output_dir>\<game exe>\`, by default
    `Videos\Honkai Recorder\<game exe>\`. Record each fight to its results screen.
-   <!-- screenshot: the Recorder's tray menu (Open Recordings, hotkeys) over a plain desktop, no game visible -->
+   ![Settings › Recorder: hotkeys, screen and graphics card](images/step2-recorder-settings.png)
 3. **Sort the takes.** In the tray menu choose **Open Recordings** (or pick **Video Maker** in Honkai Studio). The page
    reads each new take by itself (boss, score, team) and groups it per fight. Pick the game with the **Honkai Impact 3rd /
    Star Rail** pills at the top; a wrong reading: click the take you want instead, or uncheck it. Then click **Next: Card**.
-   <!-- screenshot: the Recordings page with a few takes in their columns (thumbnails blurred or from a non-game recording) -->
+   ![The Recordings page with takes sorted into columns](images/step3-recordings.png)
 4. **First card.** The Card step opens with the template made for your mode already chosen (the **Starter** ones need no
    GIMP). Scores, boss names and cycles are filled from the recordings. Click an empty picture slot and pick a picture
    (**New picture…** / **Paste picture**, or one from the Library once you have filled it), or leave a slot empty: it shows
    a dark panel. Click **Generate** (a few seconds), look at the card, then **Make project**.
-   <!-- screenshot: the Card step on a Starter template with empty slots (no characters), Generate button highlighted -->
+   ![The Card step on a starter template](images/step4-card.png)
 5. **First video.** **Clips** shows the video in play order: the preset's intro and outro, the card, your clips; use **Add**
    (per section) to add your own intro / outro files, **▲ ▼** to reorder, **✕** to leave a clip out. **Next: Music** →
    **Pick…** a track (or **Add** a file), then **Auto mix** sets the volumes for you → **Next: Render** → **Render video**.
    A progress bar runs; the description `.txt` is written next to the video.
-   <!-- screenshot: the Render page with the plain-backdrop video settings and the Render video button -->
+   ![The Render page](images/step5-render.png)
 6. **Done.** The **Done** step offers **It's done · Clean up**: it moves the finished video and its `.txt` to your Videos
    folder and sends the used takes to the Recycle Bin (nothing is deleted for good).
-   <!-- screenshot: the Done step with the clean-up tick boxes -->
+   ![The Done step with its clean-up choices](images/step6-done.png)
 7. **Upload (optional).** Uploading is up to you. The `.txt` next to the video holds the title (line 1), the description and
    the tags: copy them into YouTube Studio by hand, and **Copy tags** (Render and Done steps) puts the tags on the clipboard.
    The **Publish on YouTube** button needs a Google Cloud client secret first, a one-time 10-minute setup:

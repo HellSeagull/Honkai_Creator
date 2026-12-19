@@ -3,6 +3,8 @@
 Record your Honkai runs, and Honkai Studio turns them into a score card and a finished YouTube video. It works with
 **Honkai Impact 3rd** and **Honkai: Star Rail**.
 
+![Honkai Studio: the Video Maker with the mode switcher open](docs/images/hero.png)
+
 ## What it does
 - **Records your fights** in the background and keeps the last two minutes ready to save.
 - **Reads your score** from the recording: boss, team, score and cycles.
@@ -26,23 +28,23 @@ You need no GIMP, no game art and no YouTube account.
 
 1. **Install.** Download or clone this project and double-click **`Honkai Studio.bat`**. The first start installs
    everything (a few minutes, internet needed) and opens **Setup**: five short, pre-filled steps. Later starts are instant.
-   <!-- screenshot: the empty Video Maker window on the plain violet backdrop (no picture chosen), mode switcher closed -->
+   ![The empty Video Maker window](docs/images/step1-video-maker.png)
 2. **First recording.** Install ffmpeg, run `Recorder\setup.bat` once, then start **Honkai Recorder** from the Desktop or
    Start menu. Run the game borderless / windowed fullscreen. **Alt+F9** starts / stops a recording, **Alt+F10** saves the
    last 2 minutes, **Alt+Shift+F10** switches the instant replay on / off. You can change them in **Settings › Recorder**.
-   <!-- screenshot: the Recorder's tray menu (Open Recordings, hotkeys) over a plain desktop, no game visible -->
+   ![Settings › Recorder: hotkeys, screen and graphics card](docs/images/step2-recorder-settings.png)
 3. **Sort the takes.** In the tray menu choose **Open Recordings** (or pick **Video Maker**). Each take is read by itself.
    Pick the game with the **Honkai Impact 3rd / Star Rail** pills, fix a wrong take by clicking another one, then **Next: Card**.
-   <!-- screenshot: the Recordings page with a few takes in their columns (thumbnails blurred or from a non-game recording) -->
+   ![The Recordings page with takes sorted into columns](docs/images/step3-recordings.png)
 4. **First card.** Scores, boss names and cycles are already filled in. Click an empty picture slot to add a picture, or
    leave it empty. Click **Generate**, look at the card, then **Make project**.
-   <!-- screenshot: the Card step on a Starter template with empty slots (no characters), Generate button highlighted -->
+   ![The Card step on a starter template](docs/images/step4-card.png)
 5. **First video.** On **Clips** check the order (**▲ ▼**, **✕** to leave one out), then **Next: Music** → **Pick…** a track →
    **Auto mix** → **Next: Render** → **Render video**. The description `.txt` is written next to the video.
-   <!-- screenshot: the Render page with the plain-backdrop video settings and the Render video button -->
+   ![The Render page](docs/images/step5-render.png)
 6. **Done.** **It's done · Clean up** moves the finished video to your Videos folder and sends the used takes to the
    Recycle Bin (nothing is deleted for good).
-   <!-- screenshot: the Done step with the clean-up tick boxes -->
+   ![The Done step with its clean-up choices](docs/images/step6-done.png)
 7. **Upload (optional).** Copy the title, description and tags from the `.txt` into YouTube Studio, or see
    [Publish on YouTube](#publish-on-youtube-optional).
 
