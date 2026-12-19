@@ -1,6 +1,6 @@
 # Library and pictures from the game
 
-The Library mode and the AnimeStudio-based "From game" view in detail. The short version is in the [README](../README.md#library). AnimeStudio internals for developers: [animestudio/tools/README.md](../animestudio/tools/README.md).
+The Library mode and the AnimeStudio-based "From game" view in detail. The short version is in the [user guide](guide.md#library). AnimeStudio internals for developers: [animestudio/tools/README.md](../animestudio/tools/README.md).
 
 ## Library
 

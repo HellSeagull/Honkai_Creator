@@ -1,6 +1,6 @@
 # Rules, description (.txt), codec and music rules
 
-How a video is cut and described: card and character-card sections, codec and file size, the YouTube description and tags, `rules.json` fields and music rules. The short version is in the [README](../README.md#rules-and-description).
+How a video is cut and described: card and character-card sections, codec and file size, the YouTube description and tags, `rules.json` fields and music rules. The short version is in the [user guide](guide.md#rules-and-description).
 
 ## Card and character cards
 - An image (PNG/JPG) in the recording folder goes to **Card** and shows between the intro and the content. A preset can also set a fixed `"card_image"`, used when the folder has none.

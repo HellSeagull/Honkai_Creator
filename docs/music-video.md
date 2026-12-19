@@ -1,6 +1,6 @@
 # Music Video mode
 
-Every step and setting of the Music Video mode. The short version is in the [README](../README.md#-music-video).
+Every step and setting of the Music Video mode. The short version is in the [user guide](guide.md#-music-video).
 
 ## Music Video
 A song and some videos become one video: the cuts land on the song's beats, a circle visualizer pulses around your logo, and the

@@ -1,6 +1,6 @@
 # Phase Study (fight phases)
 
-Details of the Phase Study mode. The short version is in the [README](../README.md#-phase-study).
+Details of the Phase Study mode. The short version is in the [user guide](guide.md#-phase-study).
 
 ## Phase Study
 Finds the phases of a recording (Phase 1, Transition, Phase 2, Mobs…) and learns from every video you label. It is a mode of Honkai Studio

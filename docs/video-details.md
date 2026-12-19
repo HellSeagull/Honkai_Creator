@@ -1,6 +1,6 @@
 # Clips, Music, Render and Done: details
 
-The pages after the card, in detail. The short version is in the [README](../README.md#video-maker). YouTube publishing is in the [README](../README.md#-publish-on-youtube-optional).
+The pages after the card, in detail. The short version is in the [user guide](guide.md#video-maker). YouTube publishing is in the [user guide](guide.md#-publish-on-youtube-optional).
 
 ## Clips step
 **Make project** opens the **Clips** page. It shows the video in play order: a bar of the
@@ -48,7 +48,7 @@ project wrote, or the newest `.vmproj` of the preset that uses them) and its ren
 - **Takes used in the video**, **Other takes of this run**, and (unticked by default) **Files not recognised**: to the **Recycle Bin**
   with the recorder's `.json`. Nothing is deleted for good.
 - Always kept: the card and its description, the `.vmproj`, the preset folders (`Output` included), and the test recordings
-  listed in `checks.json` (see [Checking a change](../README.md#checking-a-change)).
+  listed in `checks.json` (see [Checking a change](guide.md#checking-a-change)).
 - The run's scores go into the Score History (`history.json`); a score above your best on that boss shows **★ New best** in Notices.
 - **Make a Short** (next to Publish): a vertical 1080×1920 YouTube Short from the end of the best fight (highest score; with
   cycles, the last fight), up to the results screen: the fight in the middle over a blurred copy of itself, the title on top, the boss

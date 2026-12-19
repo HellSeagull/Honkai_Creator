@@ -1,13 +1,13 @@
 # Card step: every option
 
-The Card step in detail: Library columns, uploads, looks, face placement, pixel sizes, fast renderer. The short version is in the [README](../README.md#-card-step). Template file format: [template-format.md](template-format.md).
+The Card step in detail: Library columns, uploads, looks, face placement, pixel sizes, fast renderer. The short version is in the [user guide](guide.md#-card-step). Template file format: [template-format.md](template-format.md).
 
 ## Card step (in the same window)
 Click **Card** in the left bar (or **Next: Card** when the run has no card yet). It is the Template Generator, inside this window:
 - **Tabs from the recordings**: the run's card (MEMORIAL → `Template_MA_HD`, SUPERSTRING → `Template_Abyss_HD`, STARWARD →
   `Template_HSR_Starward`, ANOMALY → `HSR_Anomaly`) and, for Hi3rd, its thumbnail (`Template_Thumbnail_MA` / `Template_Thumbnail`).
   Before the recordings say which mode it is, every template of the game picked at the top right. The starter
-  templates made for the mode (see [Cards without GIMP](../README.md#-cards-without-gimp-starter-pack)) are tabs too; with no `.xcf`
+  templates made for the mode (see [Cards without GIMP](guide.md#-cards-without-gimp-starter-pack)) are tabs too; with no `.xcf`
   the starter one is pre-selected, and clicking another card tab makes it the run's card. With no template at all for
   the mode, the page says so, with **Open the Template Editor** / **Fill the Library**, and **Make project** goes on
   without a card.

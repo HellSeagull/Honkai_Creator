@@ -1,6 +1,6 @@
 # This week: calendar and reminders
 
-The calendar format and the new-round reminders. The short version is in the [README](../README.md#-this-week).
+The calendar format and the new-round reminders. The short version is in the [user guide](guide.md#-this-week).
 
 ## This week
 **This week** in the mode switcher. Per game (left bar), each recurring content with the time left until its round ends or

@@ -1,6 +1,6 @@
 # Template Editor and Looks
 
-The two editing modes in detail. Short version: [README](../README.md#-template-editor). Format of `template.json`: [template-format.md](template-format.md).
+The two editing modes in detail. Short version: [user guide](guide.md#-template-editor). Format of `template.json`: [template-format.md](template-format.md).
 
 ## Template Editor
 

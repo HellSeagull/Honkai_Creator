@@ -1,6 +1,6 @@
 # Recordings: how takes are read
 
-Details behind the **Recordings** page: what the OCR reads, how takes are grouped and picked. The short version is in the [README](../README.md#-recordings).
+Details behind the **Recordings** page: what the OCR reads, how takes are grouped and picked. The short version is in the [user guide](guide.md#-recordings).
 
 ## Recordings (sorts the recorder's clips)
 Open it from the recorder's tray (**Open Recordings**, or double-click its icon), or `.venv\Scripts\pythonw main.py --video`. It shows the recorder's folder of a game (`Videos\BH3` / `Videos\StarRail`, from `Recorder\config.json`): switch with the **Honkai Impact 3rd / Star Rail** pills at the top. 📁 picks another folder, F5 reads it again. The takes are on the left; Notices (what was picked, files not used) on the right.

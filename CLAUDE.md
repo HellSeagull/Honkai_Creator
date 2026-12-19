@@ -2,7 +2,7 @@
 
 One Tk window for the user's Honkai Impact 3rd / Star Rail YouTube tools: recordings → card → clips →
 music → render → done/publish, plus BG Remover, Card Maker and Template Generator as modes.
-User-facing docs are in `README.md` (and each tool's own README). Keep them up to date when behaviour changes.
+User-facing docs: `README.md` (short, for casual users; keeps a "Publish on YouTube" heading the code names), `docs/guide.md` (full guide), other `docs/` pages and each tool's own README. Keep them up to date when behaviour changes.
 
 ## Rules (must follow)
 
