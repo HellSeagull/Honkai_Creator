@@ -337,7 +337,7 @@
       "hide": [
        "Logo"
       ],
-      "shadow": "Ombre Score",
+      "shadow": "Score shadow",
       "defaults": {
        "zoom": "100%",
        "shadow": "Off"
@@ -346,7 +346,7 @@
        0.5,
        1.0
       ],
-      "shadow_switch": "Ombre Logo",
+      "shadow_switch": "Logo shadow",
       "when": "logo"
      },
      "fields": [

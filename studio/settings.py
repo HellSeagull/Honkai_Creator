@@ -4,6 +4,7 @@
   Folders  where cards and thumbnails are saved (user_settings.json card_folder, also read by the
            Template Generator), where the Recorder saves clips (Recorder\\config.json output_dir), and the game
            folders the picture extraction reads (studio.folders, animestudio.gamelib)
+  Presets  each preset's titles, tags and description lines, and the server tag of titles (studio.presetspage)
   Recorder its hotkeys, the games it follows, the screen size and encoder it detected (studio.setuppage)
   Setup    the first-run steps (studio.setuppage, studio.firstrun): shown instead of the last mode on a first run"""
 from __future__ import annotations
@@ -21,6 +22,7 @@ from studio import appearance as ap
 from studio.canvaspage import CanvasPage
 from studio.switcher import draw_switch
 from studio.folders import FOLDERS, same
+from studio.presetspage import PresetsPage
 from studio.setuppage import SetupPage
 from studio.look import (SIDE_W, SIDEBAR, DIM, FAINT, GOLD, GOLD_HEX, WHITE, YELLOW, Paint, backdrop, ribbon_band,
                           rounded_picture)
@@ -28,7 +30,8 @@ from videomaker.launcher import Recordings
 from videomaker.tgpage import PANEL_TINT
 
 PICS = [("Pictures", "*.png *.jpg *.jpeg *.webp *.bmp"), ("All files", "*.*")]
-PAGES = [("look", "\ue771", "Look"), ("folders", "folder", "Folders"), ("recorder", "\ue714", "Recorder"),
+PAGES = [("look", "\ue771", "Look"), ("folders", "folder", "Folders"), ("presets", "\ue8a5", "Presets"),
+         ("recorder", "\ue714", "Recorder"),
          ("setup", "\ue8fb", "Setup")]
 
 
@@ -39,7 +42,7 @@ def _open(path) -> Image.Image | None:
         return None
 
 
-class Settings(SetupPage, CanvasPage, tk.Frame):
+class Settings(PresetsPage, SetupPage, CanvasPage, tk.Frame):
     notices = Recordings.notices
     round_button = Recordings.round_button
     big_button = Recordings.big_button
@@ -280,6 +283,8 @@ class Settings(SetupPage, CanvasPage, tk.Frame):
             return self.layout_folders(p, w, h)
         if self.page == "recorder":
             return self.layout_recorder(p, w, h)
+        if self.page == "presets":
+            return self.layout_presets(p, w, h)
         if self.page == "setup":
             return self.layout_setup(p, w, h)
 

@@ -30,11 +30,11 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
     **Adjust** places it by hand in the triangle (drag, size, turn, Flip, Keep this: kept per King picture in
     `framing.json`, like the splash art's Adjust below; **Automatic** goes back to Zoom / Across / Down). Picking a King
     also sets the description's `{king}`, and the King column starts on the King typed there (or read from the recordings).
-    **Curve**: the "Courbe Honkai" GIMP Curves preset, the curve on every character picture of the templates (on by default,
+    **Curve**: the "Honkai curve" GIMP Curves preset, the curve on every character picture of the templates (on by default,
     **None** = the picture as it is).
   - **Logo** (Starward, Anomaly): fitted in the template logo's place, centred at its bottom (Size makes it smaller or bigger;
-    `"align"` in the column's `insert`), the template's own logos hidden, with the "Ombre Score" drop shadow (X 4.525, Y 10.498,
-    blur 0, black, opacity 0.9). **Shadow** On adds "Ombre Logo" (the column's `shadow_switch`): a big soft black shadow under
+    `"align"` in the column's `insert`), the template's own logos hidden, with the "Score shadow" drop shadow (X 4.525, Y 10.498,
+    blur 0, black, opacity 0.9). **Shadow** On adds "Logo shadow" (the column's `shadow_switch`): a big soft black shadow under
     the whole picture (grown 45 px, blur 50, opacity 0.95); Off (default) = without it. Use a transparent PNG: a white
     background is kept as it is. The **Logo** switch (Starward: Template logo, in the row under the columns; Anomaly: next to Version / Week) shows or
     hides it (the column's `"when"`). A logo whose centre is not the middle of its picture (the Star Rail clock) gets
@@ -43,13 +43,13 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
   - These looks are presets in `Template_Generator\filters.json`, named by the column in `mode.json` (`shadow`, the `look` pills).
     A GIMP Curves preset is copied in with `.venv\Scripts\python -m Template_Generator.filters import-curve "<preset name>"`
     (GIMP's own 256-step table: the same result as GIMP). Both renderers get the same picture. The file also lists the
-    looks of the templates' own character pictures (`looks`): Superstring = Courbe Honkai + "Ombre Hi3" (X 30, Y 45,
-    black, 0.9); Starward / Anomaly = Courbe Honkai + Ombre Score + "HSR AA Glow" (white, blur 4.51, grow 1, 0.454); King =
-    Courbe Honkai. A column's `shadow` can be a list (applied in order). The **Looks** mode edits all of it (see [Looks](editor-and-looks.md#looks)), and each upload column has **Look** pills once it holds a picture: the template's look (default), another
+    looks of the templates' own character pictures (`looks`): Superstring = Honkai curve + "Hi3 shadow" (X 30, Y 45,
+    black, 0.9); Starward / Anomaly = Honkai curve + Score shadow + "HSR AA Glow" (white, blur 4.51, grow 1, 0.454); King =
+    Honkai curve. A column's `shadow` can be a list (applied in order). The **Looks** mode edits all of it (see [Looks](editor-and-looks.md#looks)), and each upload column has **Look** pills once it holds a picture: the template's look (default), another
     look of filters.json, or None.
   - **Bosses and Astral Ops** (Superstring's Boss and Astral Op, Memorial's three bosses and three Astral Ops, Thumbnail's
     boss (right half, 960 × 1080) and MA Thumbnail's boss strip under each character (640 × 250)): the same
-    New picture… / Paste picture. The picture gets Courbe Honkai (look "Boss" / "Memorial"), is cut around a face when one
+    New picture… / Paste picture. The picture gets Honkai curve (look "Boss" / "Memorial"), is cut around a face when one
     is found (framed like the template's own: boss panel 3.4 × the face's height in Memorial, 2.2 in Superstring; Astral
     Op 1.6 / 1.8), else kept whole, then fills the template's picture area (Memorial boss 255 × 254, Astral Op 174 × 139;
     Superstring boss 255 × 254, Astral Op 254 × 209), cut to it (Zoom, Across, Down, Flip). Monsters and mechs often have
@@ -63,9 +63,9 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
     Left / Middle / Right, Starward and Anomaly character columns): **New picture…** /
     **Paste picture** add a character that is not a layer of the template (a new release: no GIMP needed). It is saved in the
     Library (`<name> (new).png`, in the entry of the same name or a new one) and the render gives it the look of the
-    template's own characters: Superstring = Courbe Honkai + Ombre Hi3, fitted in the slot's frame (990 × 705,
+    template's own characters: Superstring = Honkai curve + Hi3 shadow, fitted in the slot's frame (990 × 705,
     standing on the same line as the others; **Zoom**, 90% by default, **Up / Down** in pixels to line the eyes up with the
-    others, **Flip**); Starward / Anomaly = Courbe Honkai + Ombre Score +
+    others, **Flip**); Starward / Anomaly = Honkai curve + Score shadow +
     HSR AA Glow (new pictures only: the template's own pictures carry their look already). **Starward characters and
     bosses, and Anomaly splash art, are placed by their face** (`Template_Generator\autoplace.py`): any picture goes in
     any block, whatever its old `_L` / `_M` / `_R` name. Its face is scaled to the size the template's own faces have
@@ -94,8 +94,8 @@ Click **Card** in the left bar (or **Next: Card** when the run has no card yet).
     174 × 170 tile (Zoom up to 200%, Across, Down, Flip). The face is found by an anime face detector
     (`Template_Generator\tools\animeface\lbpcascade_animeface.xml`, nagadomi, MIT; read by `facecrop.py` with numpy,
     about 2 s); without it, or when no face is found, the whole picture is used;
-    Thumbnail = Courbe Honkai, covering the left half (960 × 1080; it replaces the characters ticked there) and MA Thumbnail =
-    Courbe Honkai, covering its third (640 × 1080), both cut to it (Zoom, Across, Down, Flip). For thumbnails use a full
+    Thumbnail = Honkai curve, covering the left half (960 × 1080; it replaces the characters ticked there) and MA Thumbnail =
+    Honkai curve, covering its third (640 × 1080), both cut to it (Zoom, Across, Down, Flip). For thumbnails use a full
     picture with its background (the template's own are): a cut-out leaves black around it. Use a cut-out
     (transparent PNG, e.g. from BG Remover) for Superstring. Choosing one of the template's own characters again replaces it.
     **Delete picture** (under the column) moves the uploaded picture to the Recycle Bin, takes it out of the Library

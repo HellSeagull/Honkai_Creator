@@ -46,7 +46,8 @@ section below ends with a "Details" link.
 - **Servers:** the OCR and the presets don't depend on the server (the English text is the same on Global servers).
   The This week mode's reset times come from `calendar.json`: one server time zone per game (shipped for Europe,
   UTC+1; times marked "check the time" are guesses). Other servers: This week › Edit calendar › Server time zone
-  (America −5, Asia +8). The SUPERSTRING title template has `[EU]` in `rules.json`: change it there for now.
+  (America −5, Asia +8). The server tag at the start of SUPERSTRING titles (`[EU]`) is a setting: **Settings › Presets**
+  (or Setup › Channel), *No tag* by default.
 
 ## Getting started in 10 minutes
 
@@ -138,9 +139,14 @@ then fitted to cover it, and saved as `icons\background.jpg`. **Brightness of th
 72 %) is kept in `studio.json`. Every picture used is kept in `icons\backgrounds\` and shown under **Used before** (click to use it
 again). **No picture** uses the violet night sky (Video Maker: a frame of the best fight in your recordings).
 
-### Settings › Folders, Recorder, Setup
+### Settings › Folders, Presets, Recorder, Setup
 - **Folders**: every folder the app saves into or reads (recordings, cards, renders, finished videos, music library,
   cut-outs, Star Rail cards, the game folders, GIMP 3): **Change…**, **Open**, **Default**.
+- **Presets**: each preset's video title, Short title, second line, tags and timecode lines, with a live preview
+  (sample card names, this week's values) and the placeholders it can use, plus the **server tag** (`{server_tag}`:
+  `[EU]`, `[NA]`… or none). `rules.json` keeps the defaults; your texts go to `user_settings.json` (`preset_texts`,
+  `server`), so updating the app never overwrites them. **Default** puts a text back. Details:
+  [Rules and description](docs/description-and-rules.md#your-own-titles-tags-and-server-tag).
 - **Recorder**: its three hotkeys (click **Change…** and press the keys: key codes, so an AZERTY number row works;
   warnings for the NVIDIA overlay's / Windows Game Bar's keys and duplicates; saved in `Recorder\config.json`, a running
   Recorder takes them within a few seconds), the games it follows, the screen size and encoder it detected, and

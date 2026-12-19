@@ -1548,7 +1548,7 @@ def _boost_pattern(img, layer, opacity, opts):
 
 def _drop_shadow(layer, sh):
     """GIMP's Filters > Light and Shadow > Drop Shadow (gegl:dropshadow) on layer, merged in; sh: x, y, radius,
-    grow_radius, color, opacity (a GIMP preset written as data, e.g. "Ombre Score")."""
+    grow_radius, color, opacity (a GIMP preset written as data, e.g. "Score shadow")."""
     from gi.repository import Gimp, Gegl
     f = Gimp.DrawableFilter.new(layer, "gegl:dropshadow", "Drop Shadow")
     c = f.get_config()

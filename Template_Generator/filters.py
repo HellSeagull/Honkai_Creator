@@ -43,6 +43,10 @@ DEFAULTS = {
     "inner_glow": {"color": "#ffffff", "size": 12, "opacity": 0.6},
     "shadow": {"x": 8, "y": 12, "radius": 6, "grow_radius": 0, "color": "black", "opacity": 0.8},
 }
+# old names of presets (the first ones were named in French) -> their names now: a template, mode.json, saved card
+# settings or kit that still says the old name gets the same preset
+ALIASES = {"Courbe Honkai": "Honkai curve", "Ombre Score": "Score shadow", "Ombre Hi3": "Hi3 shadow",
+           "Ombre Logo": "Logo shadow"}
 STYLE_DEFAULTS = {
     "shadow": {"x": 8, "y": 12, "radius": 6, "grow_radius": 0, "color": "black", "opacity": 0.8},
     "glow": {"x": 0, "y": 0, "radius": 10, "grow_radius": 2, "color": "white", "opacity": 0.6},
@@ -55,6 +59,11 @@ def shadow_style(v: dict) -> str:
     if float(v.get("x", 0) or 0) or float(v.get("y", 0) or 0):
         return "shadow"
     return "outline" if not float(v.get("radius", 0) or 0) and float(v.get("grow_radius", 0) or 0) else "glow"
+
+
+def canon(name):
+    """A preset's name now (an old name -> its new one); anything else as it is."""
+    return ALIASES.get(name, name) if isinstance(name, str) else name
 
 
 def presets() -> dict:
@@ -74,8 +83,8 @@ def shadow(value) -> dict | list | None:
         out = [s for s in (shadow(v) for v in value) if s]
         return out or None
     if isinstance(value, str):
-        p = presets().get(value)
-        return dict(p["values"], _preset=value) if p and p.get("kind") == "shadow" else None
+        p = presets().get(canon(value))
+        return dict(p["values"], _preset=canon(value)) if p and p.get("kind") == "shadow" else None
     return value or None
 
 
@@ -179,7 +188,7 @@ def apply(im, looks: list, table: dict | None = None):
     a = np.asarray(im.convert("RGBA"), np.float32) / 255
     table = presets() if table is None else table
     for name in looks:
-        p = name if isinstance(name, dict) else table.get(name) or {}
+        p = name if isinstance(name, dict) else table.get(canon(name)) or {}
         if p.get("kind") in COLOUR_KINDS:
             a = apply_one(a, p)
     return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype("uint8"), "RGBA")
@@ -187,7 +196,7 @@ def apply(im, looks: list, table: dict | None = None):
 
 def with_looks(path: str, looks: list[str]) -> str:
     """The path of a copy of the picture with the colour looks applied (cached), or the picture itself."""
-    looks = [n for n in looks or [] if (presets().get(n) or {}).get("kind") in COLOUR_KINDS]
+    looks = [canon(n) for n in looks or [] if (presets().get(canon(n)) or {}).get("kind") in COLOUR_KINDS]
     if not looks or not os.path.isfile(path):
         return path
     st = os.stat(path)

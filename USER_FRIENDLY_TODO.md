@@ -49,10 +49,12 @@ than its author. From a customer-side review on 2026-12-15. Most important first
         hotkeys to their owner), so re-pressing a current key does nothing.
 
 ## 5. No personal habits in the defaults
-- [ ] Server tag (`[EU]` in the Superstring title) as a setting, not in the title template.
-- [ ] Rename the French look names to English (or translatable) names: "Courbe Honkai", "Ombre Score", "Ombre Hi3",
-      "Ombre Logo".
-- [ ] The presets' titles, tags and descriptions as editable defaults in the app, not only in `rules.json`.
+- [x] Server tag (`[EU]` in the Superstring title) as a setting, not in the title template (`{server_tag}`, Settings ›
+      Presets / Setup › Channel, user_settings.json `server`).
+- [x] Rename the French look names to English (or translatable) names: "Courbe Honkai", "Ombre Score", "Ombre Hi3",
+      "Ombre Logo" (now Honkai curve, Score shadow, Hi3 shadow, Logo shadow; old names still resolve: filters.ALIASES).
+- [x] The presets' titles, tags and descriptions as editable defaults in the app, not only in `rules.json` (Settings ›
+      Presets, saved in user_settings.json `preset_texts` over rules.json's defaults).
 
 ## 6. Game data that keeps up with patches
 - [ ] Version / week (`description_vars`) found or suggested by itself (from the calendar or the recordings), not typed

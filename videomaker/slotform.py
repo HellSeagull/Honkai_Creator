@@ -1268,6 +1268,9 @@ class SlotForm:
         opts = self._sf_opts(d, f)
         if opts:
             cur = str(get(d.cfg, f["key"]) or f.get("default", ""))      # (not set yet: the default)
+            if f["key"].endswith(".look"):          # a look saved under its old name (filters.ALIASES) shows as chosen
+                from Template_Generator.filters import canon
+                cur = canon(cur)
             return self._sf_pills(p, x, y, w, opts, cur,                  # "deselect": the chosen one again = none
                                   lambda v: (put(d.cfg, f["key"], "" if f.get("deselect") and str(v) == cur else v),
                                              self.tg_changed(d)), key, dry, labels=f.get("labels"))

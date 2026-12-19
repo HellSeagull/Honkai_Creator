@@ -171,7 +171,7 @@
        "zoom": "100%",
        "h": "Center",
        "v": "Middle",
-       "look": "Courbe Honkai"
+       "look": "Honkai curve"
       }
      },
      "fields": [
@@ -207,7 +207,7 @@
        "key": "_insert.king.look",
        "label": "Curve",
        "pills": [
-        "Courbe Honkai",
+        "Honkai curve",
         "None"
        ]
       }
@@ -227,7 +227,7 @@
        "HSR Pink",
        "HSR aha"
       ],
-      "shadow": "Ombre Score",
+      "shadow": "Score shadow",
       "defaults": {
        "zoom": "100%",
        "shadow": "Off"
@@ -236,7 +236,7 @@
        0.5,
        1.0
       ],
-      "shadow_switch": "Ombre Logo",
+      "shadow_switch": "Logo shadow",
       "when": "logo"
      },
      "fields": [

@@ -68,6 +68,8 @@ studio/                # shell.py (window + modes), switcher.py, settings.py, ap
                         # jobs.py (Job: background thread + after() polling, coalesced status/progress, cancel flag),
                         # look.py (the shared look: colours, fonts, icons, glass/pill/backdrop helpers, Paint)
                         # historypage.py (Score History mode, reads videomaker/history.py → history.json, local)
+                        # presetspage.py (Settings › Presets: preset titles/tags/description lines + server tag, saved in
+                        #  user_settings.json preset_texts / server, laid over rules.json by videomaker/rules.py PresetBook)
                         # weekpage.py (This week mode: rounds/resets from calendar.json, posted-this-round from history.json)
                         # lookspage.py (Looks mode: filters.json filters + looks, live preview on a Library picture)
                         # editorpage.py (Template Editor mode: draws Template_Generator/templates/<Name>/template.json)

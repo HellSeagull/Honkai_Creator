@@ -37,6 +37,11 @@
     "            (The Repeat chosen in the 🎵 Pick… window overrides this.)",
     "   Name flag: a music file whose name starts with outro (outro_theme.mp3) plays over the outro only,",
     "            one starting with intro over the intro only. Other tracks follow the preset's 'during'.",
+    "DESCRIPTION: each preset's \"description\" block (title, subtitle, tags, timecode lines) and \"short\" title are the",
+    "   shipped defaults. Settings › Presets edits them: your texts go to user_settings.json (\"preset_texts\"), laid over",
+    "   these, so updates of this file never clash with yours. {server_tag} = the Settings › Presets server tag ([EU], or",
+    "   nothing). \"sample_cards\" = card names the Presets page previews the titles with.",
+    "",
     "MUSIC MIX: optional \"music\" block in a preset (otherwise the window's settings are used):",
     "   volume        : music level under the clips (0.35 = 35%).",
     "   clip_volume   : level of the clips' own sound.",
@@ -146,7 +151,10 @@
   "presets": {
     "SUPERSTRING": {
       "description": {
-        "title": "[EU] Nirvana {1} - {2} - {3:cap} {4} Pts | Honkai Impact 3rd {version}",
+        "title": "{server_tag} Nirvana {1} - {2} - {3:cap} {4} Pts | Honkai Impact 3rd {version}",
+        "sample_cards": [
+          "595D_Deliverance Kevin_BLEED_755"
+        ],
         "intro": "Intro",
         "each_content": false,
         "content": "content",
@@ -239,6 +247,9 @@
     "MEMORIAL": {
       "description": {
         "title": "[MA EX] {rank1} {boss1} {score1} | {rank2} {boss2} {score2} | {rank3} {boss3} {score3} | Honkai Impact 3rd {version} Week {round}",
+        "sample_cards": [
+          "Flame-Chasers Kalpas_47904_Aesir Heimdall_39960_Yae Kasumi_31840"
+        ],
         "intro": "Intro+card",
         "each_content": true,
         "content": "{pair}",
@@ -365,6 +376,10 @@
           "Memory of Chaos": "MoC 12 Starward {version} Week {week} | {mains} | {cycles} Cycles | Honkai Star Rail",
           "*": "{1} Starward {version} Week {week} | {mains} | {total} pts | Honkai Star Rail {version}"
         },
+        "sample_cards": [
+          "Memory of Chaos_Starward_1",
+          "Pure Fiction_Starward_1"
+        ],
         "game": "HSR",
         "team_size": 4,
         "intro": "Intro+card",
@@ -489,6 +504,9 @@
     "ANOMALY": {
       "description": {
         "title": "Anomaly Arbitration : King {king} | Platinum {cycle} | Honkai Star Rail v{version}",
+        "sample_cards": [
+          "Anomaly Arbitration"
+        ],
         "game": "HSR",
         "team_size": 4,
         "intro": "Intro+card",

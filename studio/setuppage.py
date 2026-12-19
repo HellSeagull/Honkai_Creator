@@ -5,7 +5,7 @@ the last mode on a first run (studio/firstrun.py decides); every value is pre-fi
 changed, in the keys the app already reads; Start (or ✕ to skip) marks setup done.
   1 Games     which games (user_settings.json games, the Recorder's game_process)
   2 Recorder  where clips are saved, its hotkeys (caught by pressing them), what it detected
-  3 Channel   channel / intro / outro links (user_settings.json)
+  3 Channel   channel / intro / outro links, the server tag of titles (user_settings.json)
   4 Folders   music, renders, cards, the chosen games' folders, GIMP (studio/folders.py rows)
   5 Ready     a summary; Start opens Video Maker
 """
@@ -52,8 +52,9 @@ class SetupPage:
     def label(self, p, x, y, text, width):
         p.text(x, y, self.fit(text, 10, "semi", width), 10, "semi", fill=GOLD_HEX)
 
-    def entry(self, key, box, value, apply):
-        """A text field placed on the page (kept between repaints); apply(text) on Return / leaving it."""
+    def entry(self, key, box, value, apply, live=False):
+        """A text field placed on the page (kept between repaints); apply(text) on Return / leaving it.
+        live: the page is drawn again as it is typed in (a preview reading the field follows it)."""
         got = self.entries.get(key)
         if got is None:
             fr = tk.Frame(self.cv, bg=FIELD_BG, highlightthickness=1, highlightbackground="#4b4385",
@@ -65,6 +66,8 @@ class SetupPage:
             e.bind("<Return>", lambda ev, k=key: (self.commit_one(k), self.cv.focus_set()))
             e.bind("<FocusOut>", lambda ev, k=key: self.commit_one(k))
             e.bind("<Escape>", lambda ev: self.cv.focus_set())
+            if live:
+                e.bind("<KeyRelease>", lambda ev: self.redraw_later(), add="+")
             got = self.entries[key] = [e, apply]
         e = got[0]
         got[1] = apply
@@ -311,6 +314,11 @@ class SetupPage:
             self.entry(f"link:{key}", box, firstrun.link(key), lambda t, k=key: firstrun.set_link(k, t))
             p.text(X + LW + 4, y + 42, self.fit(f"e.g. {hint}", 8, "", X1 - X - LW - 8), 8, fill=FAINT)
             y += 84
+        if y + 70 < bottom:                      # the server tag of titles (Settings › Presets has it too)
+            p.text(X, y + 2, self.fit("Server tag", 11, "semi", LW - 16), 11, "semi")
+            p.text(X, y + 26, "Starts titles whose template has {server_tag}, e.g. [EU]. Settings › Presets edits "
+                              "the titles.", 8, fill=DIM, width=LW - 16, lines=3)
+            self.server_chips(p, X + LW, X1, y + 3)
 
     def setup_folders(self, p, X, X1, y, bottom):
         games = firstrun.chosen_games()

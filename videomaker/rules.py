@@ -228,6 +228,50 @@ MUSIC_KEYS = {"volume": "music_volume", "clip_volume": "clip_volume", "fade_in":
               "loudness_lufs": "loudness_lufs"}
 
 
+# ------------------------------------------------------------ the user's own preset texts and server tag
+# rules.json holds the shipped defaults (tracked, updated by a git pull). What a user changes in Settings › Presets
+# is kept in user_settings.json (local, never committed), layered over them when a preset is read:
+#   "preset_texts": {"SUPERSTRING": {"description": {"title": "…"}, "short": {"title": "…"}}}
+#   "server": "EU"      -> {server_tag} = "[EU]" in titles ("" = no tag, and no double space where it was)
+# No "preset_texts" = rules.json exactly as it is.
+TEXT_KEYS = {"description": ("title", "subtitle", "tags", "intro", "content", "characters", "outro"),
+             "short": ("title",)}
+# (setting, what it is): generic server names of HoYoverse's Global servers; the tag is "[<setting>]"
+SERVERS = [("", "No tag"), ("EU", "Europe"), ("NA", "America"), ("Asia", "Asia"), ("SEA", "Southeast Asia"),
+           ("JP", "Japan"), ("KR", "Korea"), ("TW/HK/MO", "TW / HK / MO")]
+
+
+def user_settings() -> dict:
+    """user_settings.json as every mode shares it (videomaker.musicpicker.UserConfig); {} if it can't be read."""
+    try:
+        from .musicpicker import UserConfig
+        return UserConfig().data
+    except Exception:
+        return {}
+
+
+def server_tag(server: str | None = None) -> str:
+    """{server_tag}: "[EU]" for the "server" setting EU, "" when none is set."""
+    s = (user_settings().get("server", "") if server is None else server) or ""
+    return f"[{s.strip()}]" if s.strip() else ""
+
+
+def text_overrides(preset: str) -> dict:
+    """The user's own texts for a preset (user_settings.json "preset_texts"), only the keys Settings › Presets edits."""
+    got = (user_settings().get("preset_texts") or {}).get(preset) or {}
+    return {blk: {k: v for k, v in (got.get(blk) or {}).items() if k in keys and v not in (None, "")}
+            for blk, keys in TEXT_KEYS.items() if isinstance(got.get(blk), dict)}
+
+
+def layered(base: dict, over: dict) -> dict:
+    """A copy of a preset block with the user's texts over it. A per-mode title ({"Memory of Chaos": …, "*": …})
+    is merged mode by mode; anything else is replaced."""
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = {**out[k], **v} if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
 class PresetBook:
     """rules.json with one preset per subfolder (SUPERSTRING, MEMORIAL, ...)."""
 
@@ -271,14 +315,22 @@ class PresetBook:
                         out[f"duck_{k}"] = d[k]
         return out
 
-    def description(self, preset: str) -> tuple[dict, dict]:
-        """(the preset's "description" block, the shared "description_vars" like version/week).
-        The block's "descriptions_json" (Template Generator's names and tags) is made absolute."""
+    def description(self, preset: str, own: bool = True) -> tuple[dict, dict]:
+        """(the preset's "description" block, the shared "description_vars" like version/week, plus {server_tag}).
+        The block's "descriptions_json" (Template Generator's names and tags) is made absolute.
+        own: the user's texts (Settings › Presets) over rules.json's; False = rules.json's only."""
         cfg = dict(self.presets[preset].get("description", {}))
+        if own:
+            cfg = layered(cfg, text_overrides(preset).get("description", {}))
         dj = Path(self.data_descriptions_json)
         cfg["descriptions_json"] = str(dj if dj.is_absolute() else self.path.parent / dj)
         cfg["tag_names"] = self.tag_names
-        return cfg, self.description_vars
+        return cfg, {**self.description_vars, "server_tag": server_tag()}
+
+    def short(self, preset: str, own: bool = True) -> dict:
+        """The preset's "short" block (per-fight Shorts: seconds, title), with the user's title over it."""
+        cfg = dict(self.presets.get(preset, {}).get("short") or {})
+        return layered(cfg, text_overrides(preset).get("short", {})) if own and cfg else cfg
 
     def card_image(self, preset: str) -> str | None:
         """The preset's fixed card image ("card_image", relative to rules.json), if it exists."""

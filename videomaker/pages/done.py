@@ -457,7 +457,7 @@ class DonePage:
 
     # ------------------------------------------------------------ Short (videomaker/shorts.py)
     def short_cfg(self) -> dict:
-        return self.book.presets.get(self.run_preset(), {}).get("short", {}) or {}
+        return self.book.short(self.run_preset())       # with the user's Short title (Settings › Presets)
 
     def card_fight_names(self, cols) -> list[str]:
         """The boss of each fight line of the run's card .txt, in order ("Nikador ► Acheron - 0 Cycle" ->
@@ -595,7 +595,7 @@ class DonePage:
         if not take or not Path(take).exists():
             self.message = "⚠ No fight take to make a Short from (the takes were cleaned up?)."
             return self.redraw()
-        seconds = self.book.presets.get(self.preset(), {}).get("short", {}).get("seconds", shorts.DEFAULT_SECONDS)
+        seconds = self.book.short(self.preset()).get("seconds", shorts.DEFAULT_SECONDS)
         title = cleanup.title_of(video)
         self.shorting = "Short… 0 %"
         self.message = f"Making a {seconds:g} s Short from the end of {Path(take).name}…"

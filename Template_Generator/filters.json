@@ -1,7 +1,7 @@
 {
  "_help": "Looks for pictures put into a card (uploads, King, logo), edited in Honkai Studio's Looks mode. 'presets' = filters: 'curves' (GIMP Curves tables; import one with: python -m Template_Generator.filters import-curve \"<GIMP preset name>\"), 'adjust', 'colorize', 'gradient_map', 'inner_glow' (change the picture's pixels) and 'shadow' (GIMP Drop Shadow values; 'style' shadow / glow / outline). 'looks' = colour filters ('curves', in order) + 'shadows' (in order). A mode.json column names a look ('upload' → 'look') or presets ('insert' → 'look' pills, 'shadow').",
  "presets": {
-  "Ombre Score": {
+  "Score shadow": {
    "kind": "shadow",
    "values": {
     "x": 4.525,
@@ -12,7 +12,7 @@
     "opacity": 0.9
    }
   },
-  "Ombre Logo": {
+  "Logo shadow": {
    "kind": "shadow",
    "values": {
     "x": 0,
@@ -23,7 +23,7 @@
     "opacity": 0.95
    }
   },
-  "Courbe Honkai": {
+  "Honkai curve": {
    "kind": "curves",
    "from": "GIMP Curves preset",
    "channels": {
@@ -298,7 +298,7 @@
     "opacity": 0.454
    }
   },
-  "Ombre Hi3": {
+  "Hi3 shadow": {
    "kind": "shadow",
    "values": {
     "x": 30,
@@ -314,42 +314,42 @@
   "_help": "What each template's own character pictures carry (read from the templates): give the same to an uploaded one. Colour looks first, then the shadows in order.",
   "Superstring": {
    "curves": [
-    "Courbe Honkai"
+    "Honkai curve"
    ],
    "shadows": [
-    "Ombre Hi3"
+    "Hi3 shadow"
    ]
   },
   "HSR character": {
    "curves": [
-    "Courbe Honkai"
+    "Honkai curve"
    ],
    "shadows": [
-    "Ombre Score",
+    "Score shadow",
     "HSR AA Glow"
    ]
   },
   "King": {
    "curves": [
-    "Courbe Honkai"
+    "Honkai curve"
    ],
    "shadows": []
   },
   "Memorial": {
    "curves": [
-    "Courbe Honkai"
+    "Honkai curve"
    ],
    "shadows": []
   },
   "Thumbnail": {
    "curves": [
-    "Courbe Honkai"
+    "Honkai curve"
    ],
    "shadows": []
   },
   "Boss": {
    "curves": [
-    "Courbe Honkai"
+    "Honkai curve"
    ],
    "shadows": []
   }

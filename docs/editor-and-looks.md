@@ -32,6 +32,8 @@ Middle: a Library picture (Hi3rd / Star Rail, ‹ › for another) with the sele
   imported from GIMP (read only here: `python -m Template_Generator.filters import-curve "<name>"`).
 - Colours: type `#rrggbb`, click a swatch, or **Pick…**. Double-click a slider: back to its default.
 - The name field renames it in filters.json and in every `mode.json` that names it. **Delete** only works for what no
-  look or template uses; **Duplicate** copies it.
+  look or template uses; **Duplicate** copies it. The first filters had French names, renamed to `Honkai curve`,
+  `Score shadow`, `Hi3 shadow`, `Logo shadow`: an old name saved somewhere (`Courbe Honkai`, `Ombre Score`, `Ombre Hi3`,
+  `Ombre Logo`) still gets the same filter (`ALIASES` in `filters.py`).
 - Colour filters change the picture itself (a copy cached in `kits\_looks`), so GIMP and Pillow cards look the same;
   shadows are drawn by the renderers. Every change is saved at once and the file is watched.

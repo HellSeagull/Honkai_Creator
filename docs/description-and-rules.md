@@ -41,7 +41,7 @@ How a video is cut and described: card and character-card sections, codec and fi
 - **STARWARD title**, one per mode (chosen by the card's name, `Memory of Chaos_Starward_1`): `Pure Fiction Starward 4.7 Week 4 | Acheron, Cyrene, Aha | 120000 pts | Honkai Star Rail 4.7` (Apocalyptic Shadow the same), `MoC 12 Starward 4.7 Week 6 | Himeko, SW999, Phainon | 0 Cycles | Honkai Star Rail`. `{version}`/`{week}` are the Template Generator's HSR values (top of its YouTube page), `{mains}` the characters on the thumbnail, `{total}`/`{cycles}` the sum of the chapters' scores.
 - **ANOMALY title**: `Anomaly Arbitration : King Asat Pramad | Platinum 0 Cycle | Honkai Star Rail v4.7`, with the King, cycle and version from the Template Generator's HSR values.
 - The Template Generator's team line under the header (`Khaslana | SW999 | Castorice`) is replaced by one line per team from the character cards, each name with its **Eidolon and Superimposition** in front, read from the card picture: `32 Acheron | 01 Ashveil | 00 Mortenax | 00 Tribbie` (`22 Acheron` = E2 S2). The chapter lines keep plain names. E = lit Eidolon icons under the name; S = the Roman numeral next to the light cone, counted only for a 5★ light cone (yellow stars on its picture), otherwise 0 (`21 Firefly`, `10 RM`). A picture that isn't a character sheet gets no number. Cards from the **Card Maker** (`Card_Maker`, "Showcase" style, any PNG size) are recognised by their shape (1500 × 616) and read with their own layout: lit Eidolon circles in the column right of the art, the numeral on the gold badge left of `Lv. 80`, the ★ row on the light cone picture. Its default file name `acheron-card.png` works; rename the cards whose tag isn't a Template Generator key (`tohsakarin-card.png` → `Rin.png`).
-- Templates are in each preset's `"description"` block in rules.json, e.g. SUPERSTRING `595D_Deliverance Kevin_BLEED_755.png` → `[EU] Nirvana 595D - Deliverance Kevin - Bleed 755 Pts | Honkai Impact 3rd 9.1`.
+- Templates are in each preset's `"description"` block in rules.json (your own: **Settings › Presets**, below), e.g. SUPERSTRING `595D_Deliverance Kevin_BLEED_755.png` with the server tag EU → `[EU] Nirvana 595D - Deliverance Kevin - Bleed 755 Pts | Honkai Impact 3rd 9.1`.
 - **MEMORIAL title**: `[MA EX] SSS Kalpas 47904 | SSS Heimdall 39960 | SS Yae Kasumi 31840 | Honkai Impact 3rd 9.1 Week 8`. Each
   fight is `{rankN} {bossN} {scoreN}`: the card's **Boss rank**, the boss list's short name (the typed name when it is a boss entry
   itself, like `Yae Kasumi`, else the boss picture's entry: `SSS Kalpas` → Kalpas, so the game's long `Flame-Chasers: Kalpas` stays on
@@ -54,6 +54,22 @@ How a video is cut and described: card and character-card sections, codec and fi
   `0:08 - Phase 1`, `1:11 - Transition`, `1:31 - Phase 2`. The phases come from the study library below; a clip that was never studied is detected from it (scanning takes ~15 s per 2–3 min of recording the first time).
   A fight with one phase only gets the boss's name instead of `Phase 1`: `"lone_phase": "{2}"` (the card name's 2nd part).
 - MEMORIAL, STARWARD and ANOMALY have no phase lines: with `"each_content": true`, each timecode is the start of one content clip (labelled by its `{pair}` from the card name).
+
+### Your own titles, tags and server tag
+- **Settings › Presets** edits, per preset: the video title (one per card mode when the preset has several, like STARWARD's
+  `Memory of Chaos` / other modes), the per-fight Short title, the second line (`"subtitle"`), the fixed tags and the
+  timecode lines (`"intro"`, `"content"`, `"characters"`, `"outro"`). The preview fills them as you type, with the preset's
+  `"sample_cards"` (card names in rules.json; a card of that name in your card folder is used for real, with its ranks and
+  team line) and this week's values; it lists every placeholder with its value and counts YouTube's limits (100 / 500).
+- Where it is saved: `rules.json` holds the shipped defaults (tracked). What you type goes to `user_settings.json` (local, never
+  committed), laid over rules.json wherever a preset is read (`PresetBook.description` / `.short`), so a `git pull` that changes
+  rules.json never conflicts with your texts:
+  `"preset_texts": {"SUPERSTRING": {"description": {"title": "…", "tags": "…"}, "short": {"title": "…"}}}`.
+  A per-mode title is merged mode by mode. A text typed back to the default, emptied, or reset with **Default** is removed
+  (rules.json's is used again). No `preset_texts` = rules.json exactly. Both files are watched: an edit in an editor shows at once.
+- **Server tag**: `{server_tag}` in a title = `[<server>]` from `user_settings.json` `"server"` (Settings › Presets or Setup ›
+  Channel: EU, NA, Asia, SEA, JP, KR, TW/HK/MO, or none). With none it is empty and the title has no double space
+  (`Nirvana 595D - …`). SUPERSTRING's title starts with it.
 
 ## Rules
 All in **rules.json**: edit them with ✎ on the Clips / Music pages, or in any editor. Settings files (rules.json, user_settings.json,
