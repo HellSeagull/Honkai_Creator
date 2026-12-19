@@ -546,8 +546,9 @@ Game pictures can be taken from your own game install with the AnimeStudio CLI (
   (with their set) and weapons are named.
 - **Star Rail**: character splash art (skins too), light cones, relics, medals, story CGs. It reads one folder,
   **Honkai: Star Rail folder** (found from HoYoPlay): the `StarRail_Data\StreamingAssets\Asb\Windows` bundles, and the names
-  from `StarRail_Data\Persistent\DesignData\Windows` (its English text map and avatar table, found by content). Only the
-  **characters** are named; light cones and relics are sorted by their game id, medals and story CGs by folder. The first
+  from `StarRail_Data\Persistent\DesignData\Windows` (its English text map and the avatar, light cone, relic and medal
+  tables, found by content). **Characters**, **light cones**, **relics** (one folder per set, each piece with its name
+  and slot) and **medals** (named after their challenge group) are named; story CGs are sorted by folder. The first
   update first indexes all the bundles (an asset map, kept in `animestudio\work\maps\` and rebuilt only when the game's
   bundles change), so it takes longer; later ones reuse it.
 
@@ -570,7 +571,8 @@ In the Library mode, **From game** (next to *Entries*, by the title) shows them:
   pre-filled with the entry's own style), **Add to…** (the grid lists the entries of the matching kind: click one) and
   **New entry** (named after the character / set / picture, of the kind `games.json` gives the category, e.g.
   battlesuits and Star Rail characters → Characters, story CGs → Splash art; if an entry of that name is already there
-  the picture goes to it). Categories without a kind (light cones, relics, medals) still work with **Add to…**.
+  the picture goes to it). Categories without a kind (light cones, relics, medals) still work with **Add to…**; their
+  **New entry** is named after the light cone, the relic set or the medal's group.
 
 Pictures are **copied** into `Template_Generator\games\<GAME>\pictures\` like any added picture; the staging files are never
 moved or deleted. Recycle picture undoes an add. Small copies for the grid are cached in `animestudio\work\.thumbs`.

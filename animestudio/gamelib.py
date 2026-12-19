@@ -8,7 +8,8 @@ games.json. Everything is written under WORK (animestudio/work, gitignored, app-
     work/extract/<bh3|sr>_target/   CLI output (the layout build_library.py reads), one folder per game
     work/pending/                   an update's export + names, moved into extract/ and names/ once both succeeded
     work/maps/                      SR AssetMap (+ a stamp of the bundle folder: rebuilt only when it changed)
-    work/names/                     bh3_names.json, sr_textmap.json, sr_names.txt (game data: never commit)
+    work/names/                     bh3_names.json, sr_textmap.json, sr_names.txt, sr_items.json (game data: never
+                                    commit; sr_items.json = light cone / relic / medal names, optional)
     work/library/                   build_library.py output (deleted and rebuilt each run) + index.json
     work/index.prev.json            per game, its index.json entries before its last update (to tell what is new)
     work/updated.json               {game: time of its last update}
@@ -49,6 +50,8 @@ USER_SETTINGS = ROOT / "user_settings.json"     # where Settings › Folders kee
 SPRITES = Path("assets/asbres/spriteoutput")     # inside a <game>_target folder
 # Names file of each CLI game in work/names (what build_library.py gets with --bh3-names / --sr-names)
 NAMES_FILES = {"BH3": "bh3_names.json", "SR": "sr_names.txt"}
+# Optional extra names files (file, build_library.py flag): written when their step succeeds, else left out
+EXTRA_NAMES = {"SR": [("sr_items.json", "--sr-items")]}
 LIBRARY_PREFIX = {"BH3": "bh3/", "SR": "sr/"}    # each game's top folder in work/library
 SR_ROUND_ICON = b"SpriteOutput/AvatarRoundIcon/Avatar/"
 
@@ -362,6 +365,17 @@ def _names_sr(game: str, g: dict, install: str, cache: str, target: Path, out: P
                            "changed).")
     os.replace(best[1], names)
     status(f"Names: avatar table found ({best[0]} names).")
+    # light cones, relics, medals: optional (a failure leaves them sorted by id, the update goes on)
+    _check_stop(stop)
+    items = out / EXTRA_NAMES["SR"][0][0]
+    status("Naming light cones and relics…")
+    try:
+        _run_tool(TOOLS / "sr_names" / "sr_item_names.py", [tm, design, items, target / SPRITES], status, stop,
+                  "Item names")
+    except GameLibError as e:
+        if items.is_file():
+            items.unlink()
+        status(f"Light cone / relic names skipped: {str(e).splitlines()[-1]}")
     return names
 
 
@@ -471,6 +485,10 @@ def update_from_game(game: str, install: str | None = None, cache: str | None = 
     EXTRACT.mkdir(parents=True, exist_ok=True)
     os.replace(target, final)
     NAMES.mkdir(parents=True, exist_ok=True)
+    for extra, _ in EXTRA_NAMES.get(g["cli_game"], []):     # an optional file this update didn't write: drop
+        old = NAMES / extra                                  # the previous one (it may not fit these pictures)
+        if not (pnames / extra).is_file() and old.is_file():
+            old.unlink()
     for f in pnames.iterdir():
         os.replace(f, NAMES / f.name)
     _clear(PENDING)
@@ -487,6 +505,9 @@ def update_from_game(game: str, install: str | None = None, cache: str | None = 
         f = NAMES / NAMES_FILES[cg]
         if f.is_file():
             args += [flag, f]
+        for extra, xflag in EXTRA_NAMES.get(cg, []):
+            if (NAMES / extra).is_file():
+                args += [xflag, NAMES / extra]
     status("Sorting the library…")
     _run_tool(TOOLS / "library" / "build_library.py", [*args, EXTRACT, LIBRARY], status, None, "Library")
     index = LIBRARY / "index.json"
@@ -498,14 +519,21 @@ def update_from_game(game: str, install: str | None = None, cache: str | None = 
     named = {(e.get("meta") or {}).get("character") or (e.get("meta") or {}).get("name") for e in mine
              if "/characters/" in e.get("library", "") or "/battlesuits/" in e.get("library", "")}
     named.discard(None)
+    items: dict[str, int] = {}                 # SR light cones / relics / medals with a name
+    for e in mine:
+        parts = e.get("library", "").split("/")
+        if len(parts) > 2 and parts[1] in ("light_cones", "relics", "medals") and (e.get("meta") or {}).get("name"):
+            items[parts[1]] = items.get(parts[1], 0) + 1
     done = _read_json(UPDATED, {})
     done[game] = time.time()
     UPDATED.write_text(json.dumps(done), encoding="utf-8")
     summary = {"game": game, "bundles": str(bundles), "cache": str(cache), "pictures": pictures,
                "library": str(LIBRARY), "library_files": len(entries), "game_files": len(mine),
-               "named_characters": len(named), "asset_map": str(map_path) if map_path else "",
+               "named_characters": len(named), "named_items": items,
+               "asset_map": str(map_path) if map_path else "",
                "asset_map_built": map_built, "map_seconds": round(t_map, 1),
                "seconds": round(time.time() - t0, 1), "export_seconds": round(t_export, 1)}
-    status(f"{g['title']}: {pictures} pictures extracted, {len(mine)} in the library, {len(named)} characters "
-           f"named ({summary['seconds']:.0f} s).")
+    more = "".join(f", {n} {k.replace('_', ' ')}" for k, n in items.items())
+    status(f"{g['title']}: {pictures} pictures extracted, {len(mine)} in the library, {len(named)} characters"
+           f"{more} named ({summary['seconds']:.0f} s).")
     return summary

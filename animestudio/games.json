@@ -34,9 +34,9 @@
       "folder": "sr",
       "categories": {
         "characters": {"label": "Characters", "kind": "character", "name": "name"},
-        "light_cones": {"label": "Light cones"},
-        "relics": {"label": "Relics"},
-        "medals": {"label": "Medals"},
+        "light_cones": {"label": "Light cones", "name": "name"},
+        "relics": {"label": "Relics", "name": "set"},
+        "medals": {"label": "Medals", "name": "set"},
         "story_cgs": {"label": "Story CGs", "kind": "splash"},
         "_unsorted": {"label": "Unsorted"}
       }

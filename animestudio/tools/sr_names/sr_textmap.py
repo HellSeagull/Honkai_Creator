@@ -2,10 +2,13 @@
 
   python -I sr_textmap.py <textmap .bytes file> <out .json>
 
-File layout (varint stream): count, then per entry
-  [mask u8][zigzag varint hash][varint hash2 if mask&1][varint len + utf-8 text if mask&2][varint if mask&4]
-Which DesignData file is the English text map is not recorded here: pick the one that parses
-fully (the script prints how many entries it parsed and whether it reached the end of the file).
+File layout (varint stream): a count N, then two sections of N/2 entries each.
+  1. texts, per entry: [mask u8][zigzag varint hash][varint hash2 (64-bit) if mask&1]
+     [varint len + utf-8 text if mask&2][varint if mask&4]
+  2. an index: the count N again, then per entry [mask 0x0f][64-bit hash][offset][length][0] (no text).
+Only section 1 is read: it holds every text. The keys of the JSON are the 32-bit hashes the DesignData tables use.
+The English text map is the largest file of DesignData's `en` sub-folder. The script prints how many entries it
+parsed and whether it reached the index (= the whole text section).
 """
 import json
 import sys
@@ -30,8 +33,12 @@ def parse(b):
     out = {}
     masks = {}
     i = 0
+    header = b[:p]                       # the count's bytes: section 2 starts with them again
     try:
         for i in range(n):
+            if b[p] & ~7 and b.startswith(header, p):
+                print(f'index section reached after {i} entries (text section complete)', file=sys.stderr)
+                break
             m = b[p]; p += 1
             masks[m] = masks.get(m, 0) + 1
             h = zz(vi())
@@ -55,7 +62,7 @@ def main():
         sys.exit(__doc__)
     b = open(sys.argv[1], 'rb').read()
     out, n, p = parse(b)
-    print(f'declared {n}, parsed {len(out)}, reached offset {p} of {len(b)}')
+    print(f'declared {n} (2 sections), parsed {len(out)} texts, stopped at offset {p} of {len(b)}')
     with open(sys.argv[2], 'w', encoding='utf-8') as f:
         json.dump({str(k): v for k, v in out.items()}, f, ensure_ascii=False)
 
